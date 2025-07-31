@@ -1,0 +1,85 @@
+import { sql } from "drizzle-orm";
+import { pgTable, text, varchar, jsonb, timestamp, real, integer } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod";
+
+export const interviews = pgTable("interviews", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userIntent: text("user_intent").notNull(), // 'proposal' or 'case_study'
+  currentPhase: integer("current_phase").notNull().default(1),
+  currentStep: text("current_step").notNull().default("I"),
+  responses: jsonb("responses").notNull().default({}),
+  calculations: jsonb("calculations").notNull().default({}),
+  isComplete: integer("is_complete").notNull().default(0), // 0 or 1 for boolean
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertInterviewSchema = createInsertSchema(interviews).pick({
+  userIntent: true,
+  currentPhase: true,
+  currentStep: true,
+  responses: true,
+  calculations: true,
+  isComplete: true,
+});
+
+export type InsertInterview = z.infer<typeof insertInterviewSchema>;
+export type Interview = typeof interviews.$inferSelect;
+
+// Framework calculation types
+export const CalculationSchema = z.object({
+  // Phase 1: Quantify the Problem
+  manual_time_per_task: z.number().optional(),
+  task_frequency_per_month: z.number().optional(),
+  employee_hourly_rate: z.number().optional(),
+  monthly_time_cost: z.number().optional(),
+  
+  error_rate_percent: z.number().optional(),
+  rework_time_per_error: z.number().optional(),
+  direct_financial_loss_per_month: z.number().optional(),
+  monthly_rework_cost: z.number().optional(),
+  total_monthly_risk_cost: z.number().optional(),
+  
+  // Phase 2: Define the Solution
+  dev_time_hours: z.number().optional(),
+  dev_hourly_rate: z.number().optional(),
+  one_time_tooling_costs: z.number().optional(),
+  one_time_investment_cost: z.number().optional(),
+  
+  monthly_maintenance_hours: z.number().optional(),
+  monthly_platform_subscription: z.number().optional(),
+  monthly_automation_cost: z.number().optional(),
+  
+  // Phase 3: Realize the IMPACT
+  total_monthly_manual_cost: z.number().optional(),
+  net_monthly_savings: z.number().optional(),
+  annual_savings: z.number().optional(),
+  payback_period_months: z.number().optional(),
+  first_year_roi_percent: z.number().optional(),
+});
+
+export type Calculations = z.infer<typeof CalculationSchema>;
+
+export const ResponseSchema = z.object({
+  // Phase 1: Identify Manual Costs
+  manual_time_per_task: z.string().optional(),
+  task_frequency_per_month: z.string().optional(),
+  employee_hourly_rate: z.string().optional(),
+  
+  // Phase 1: Measure Manual Risk
+  error_rate_percent: z.string().optional(),
+  rework_time_per_error: z.string().optional(),
+  direct_financial_loss_per_month: z.string().optional(),
+  
+  // Phase 2: Project the Investment
+  dev_time_hours: z.string().optional(),
+  dev_hourly_rate: z.string().optional(),
+  one_time_tooling_costs: z.string().optional(),
+  
+  // Phase 2: Account for Ongoing Costs
+  monthly_maintenance_hours: z.string().optional(),
+  monthly_platform_subscription: z.string().optional(),
+});
+
+export type Responses = z.infer<typeof ResponseSchema>;

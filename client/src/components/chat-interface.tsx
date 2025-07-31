@@ -1,0 +1,312 @@
+import { useState, useEffect, useRef } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Bot, User, Send, Calculator } from "lucide-react";
+import type { ChatMessage, UserIntent, InterviewState } from "@/types/interview";
+import { IMPACT_STEPS, getNextStep, getStepByID, shouldShowFollowUp, generateFollowUpQuestion } from "@/lib/impact-framework";
+
+interface ChatInterfaceProps {
+  interviewState: InterviewState;
+  onStateUpdate: (updates: Partial<InterviewState>) => void;
+  onComplete: () => void;
+}
+
+export default function ChatInterface({ interviewState, onStateUpdate, onComplete }: ChatInterfaceProps) {
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [currentInput, setCurrentInput] = useState("");
+  const [isTyping, setIsTyping] = useState(false);
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [waitingForFollowUp, setWaitingForFollowUp] = useState(false);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    // Initialize with welcome message
+    if (messages.length === 0) {
+      addBotMessage(
+        "Welcome! I'm here to help you build a compelling business case for automation using the IMPACT framework.",
+        false,
+        <div className="mt-3 space-y-2">
+          <p className="text-slate-700 mb-3">Are you here to build a business case for a <strong>future automation (Proposal)</strong> or to tell the story of a <strong>completed automation (Case Study)</strong>?</p>
+          <div className="flex flex-col sm:flex-row gap-2">
+            <Button
+              onClick={() => handleIntentSelection('proposal')}
+              className="bg-blue-600 hover:bg-blue-700 text-white"
+            >
+              <Calculator className="w-4 h-4 mr-2" />
+              Future Automation (Proposal)
+            </Button>
+            <Button
+              onClick={() => handleIntentSelection('case_study')}
+              className="bg-blue-500 hover:bg-blue-600 text-white"
+              variant="outline"
+            >
+              📈 Completed Automation (Case Study)
+            </Button>
+          </div>
+        </div>
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages]);
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const addBotMessage = (content: string, typing: boolean = false, customContent?: React.ReactNode) => {
+    const message: ChatMessage = {
+      id: Date.now().toString(),
+      type: 'bot',
+      content,
+      timestamp: new Date(),
+      isTyping: typing
+    };
+
+    setMessages(prev => [...prev, message]);
+
+    if (customContent) {
+      setTimeout(() => {
+        setMessages(prev => prev.map(msg => 
+          msg.id === message.id 
+            ? { ...msg, content: content, isTyping: false }
+            : msg
+        ));
+      }, 100);
+    }
+
+    return message;
+  };
+
+  const addUserMessage = (content: string) => {
+    const message: ChatMessage = {
+      id: Date.now().toString(),
+      type: 'user',
+      content,
+      timestamp: new Date()
+    };
+    setMessages(prev => [...prev, message]);
+    return message;
+  };
+
+  const showTypingIndicator = () => {
+    setIsTyping(true);
+    return new Promise(resolve => {
+      setTimeout(() => {
+        setIsTyping(false);
+        resolve(void 0);
+      }, 1000 + Math.random() * 1500);
+    });
+  };
+
+  const handleIntentSelection = async (intent: UserIntent) => {
+    addUserMessage(intent === 'proposal' ? 'Future Automation (Proposal)' : 'Completed Automation (Case Study)');
+    
+    onStateUpdate({ 
+      userIntent: intent, 
+      currentPhase: 1, 
+      currentStep: 'I' 
+    });
+
+    await showTypingIndicator();
+    
+    const firstStep = IMPACT_STEPS[0];
+    const welcomeMessage = `Excellent! Let's start with **Phase 1: Quantify the Problem**.
+    
+First, I need to understand the manual process. ${firstStep.questions[0].text}
+
+*${firstStep.questions[0].example}*`;
+
+    addBotMessage(welcomeMessage);
+  };
+
+  const handleSendMessage = async () => {
+    if (!currentInput.trim() || !interviewState.userIntent) return;
+
+    const userMessage = currentInput.trim();
+    addUserMessage(userMessage);
+    setCurrentInput("");
+
+    // Process the response
+    const currentStep = getStepByID(interviewState.currentStep);
+    if (!currentStep) return;
+
+    const currentQuestion = currentStep.questions[currentQuestionIndex];
+    if (!currentQuestion) return;
+
+    // Update responses
+    const updatedResponses = {
+      ...interviewState.responses,
+      [currentQuestion.field]: userMessage
+    };
+
+    onStateUpdate({ responses: updatedResponses });
+
+    await showTypingIndicator();
+
+    // Check if we should ask a follow-up question
+    if (shouldShowFollowUp(currentQuestion, userMessage) && !waitingForFollowUp) {
+      setWaitingForFollowUp(true);
+      const followUpQuestion = generateFollowUpQuestion(currentQuestion, userMessage);
+      addBotMessage(followUpQuestion);
+      return;
+    }
+
+    setWaitingForFollowUp(false);
+
+    // Move to next question in current step
+    if (currentQuestionIndex < currentStep.questions.length - 1) {
+      const nextQuestion = currentStep.questions[currentQuestionIndex + 1];
+      setCurrentQuestionIndex(currentQuestionIndex + 1);
+      
+      addBotMessage(`${nextQuestion.text}
+
+*${nextQuestion.example}*`);
+    } else {
+      // Move to next step
+      const nextStep = getNextStep(interviewState.currentStep);
+      
+      if (nextStep) {
+        setCurrentQuestionIndex(0);
+        onStateUpdate({ 
+          currentStep: nextStep.id, 
+          currentPhase: nextStep.phase 
+        });
+
+        const phaseMessage = nextStep.phase !== currentStep.phase 
+          ? `Great! Now let's move to **Phase ${nextStep.phase}: ${nextStep.phase === 2 ? 'Define the Solution' : 'Realize the IMPACT'}**.
+
+` 
+          : '';
+
+        addBotMessage(`${phaseMessage}**${nextStep.title}**: ${nextStep.description}
+
+${nextStep.questions[0].text}
+
+*${nextStep.questions[0].example}*`);
+      } else {
+        // Interview complete
+        addBotMessage("Excellent! We've gathered all the information needed. Let me calculate your IMPACT business case...");
+        
+        await showTypingIndicator();
+        
+        addBotMessage("🎉 Your business case is ready! Check out the results below.");
+        onComplete();
+      }
+    }
+  };
+
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSendMessage();
+    }
+  };
+
+  return (
+    <Card className="h-full flex flex-col">
+      {/* Chat Header */}
+      <div className="msp-gradient px-6 py-4 wave-bg">
+        <div className="flex items-center space-x-3">
+          <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
+            <Bot className="text-white" size={20} />
+          </div>
+          <div>
+            <h2 className="text-white font-semibold">AI ROI Consultant</h2>
+            <p className="text-blue-100 text-sm">I'll guide you through the IMPACT framework</p>
+          </div>
+          {interviewState.userIntent && (
+            <Badge variant="secondary" className="ml-auto bg-white/20 text-white border-white/30">
+              {interviewState.userIntent === 'proposal' ? 'Proposal' : 'Case Study'}
+            </Badge>
+          )}
+        </div>
+      </div>
+
+      {/* Messages Area */}
+      <div className="flex-1 overflow-y-auto p-6 space-y-4 max-h-96">
+        {messages.map((message) => (
+          <div key={message.id} className={`chat-bubble ${message.type === 'user' ? 'flex justify-end' : 'flex items-start space-x-3'}`}>
+            {message.type === 'bot' && (
+              <div className="w-8 h-8 msp-gradient rounded-full flex items-center justify-center flex-shrink-0">
+                <Bot className="text-white" size={16} />
+              </div>
+            )}
+            
+            <div className={`max-w-lg ${
+              message.type === 'user' 
+                ? 'bg-blue-600 text-white px-4 py-3 rounded-2xl rounded-tr-md'
+                : 'bg-slate-100 rounded-2xl rounded-tl-md px-4 py-3'
+            }`}>
+              {message.type === 'user' ? (
+                <p>{message.content}</p>
+              ) : (
+                <div 
+                  className="text-slate-800 prose prose-sm max-w-none"
+                  dangerouslySetInnerHTML={{ 
+                    __html: message.content.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                      .replace(/\*(.*?)\*/g, '<em class="text-slate-600 text-sm">$1</em>')
+                      .replace(/\n/g, '<br/>')
+                  }}
+                />
+              )}
+            </div>
+
+            {message.type === 'user' && (
+              <div className="w-8 h-8 bg-slate-600 rounded-full flex items-center justify-center flex-shrink-0">
+                <User className="text-white" size={16} />
+              </div>
+            )}
+          </div>
+        ))}
+
+        {isTyping && (
+          <div className="chat-bubble typing-indicator">
+            <div className="flex items-start space-x-3">
+              <div className="w-8 h-8 msp-gradient rounded-full flex items-center justify-center">
+                <Bot className="text-white" size={16} />
+              </div>
+              <div className="bg-slate-100 rounded-2xl rounded-tl-md px-4 py-3">
+                <div className="flex space-x-1">
+                  <div className="w-2 h-2 bg-slate-400 rounded-full animate-bounce"></div>
+                  <div className="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style={{animationDelay: '0.1s'}}></div>
+                  <div className="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style={{animationDelay: '0.2s'}}></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+        
+        <div ref={messagesEndRef} />
+      </div>
+
+      {/* Input Area */}
+      <div className="border-t border-slate-200 p-4">
+        <div className="flex space-x-3">
+          <Input
+            value={currentInput}
+            onChange={(e) => setCurrentInput(e.target.value)}
+            onKeyPress={handleKeyPress}
+            placeholder="Type your answer here..."
+            className="flex-1"
+            disabled={!interviewState.userIntent}
+          />
+          <Button 
+            onClick={handleSendMessage}
+            disabled={!currentInput.trim() || !interviewState.userIntent}
+            className="bg-blue-600 hover:bg-blue-700"
+          >
+            <Send size={16} />
+          </Button>
+        </div>
+        <p className="text-xs text-slate-500 mt-2">
+          💡 I'll ask follow-up questions if your answer suggests complexity
+        </p>
+      </div>
+    </Card>
+  );
+}

@@ -1,0 +1,80 @@
+export type UserIntent = 'proposal' | 'case_study';
+
+export interface InterviewState {
+  id?: string;
+  userIntent: UserIntent | null;
+  currentPhase: number;
+  currentStep: string;
+  responses: Record<string, string>;
+  calculations: Calculations;
+  isComplete: boolean;
+}
+
+export interface Calculations {
+  // Phase 1: Quantify the Problem
+  manual_time_per_task?: number;
+  task_frequency_per_month?: number;
+  employee_hourly_rate?: number;
+  monthly_time_cost?: number;
+  
+  error_rate_percent?: number;
+  rework_time_per_error?: number;
+  direct_financial_loss_per_month?: number;
+  monthly_rework_cost?: number;
+  total_monthly_risk_cost?: number;
+  
+  // Phase 2: Define the Solution
+  dev_time_hours?: number;
+  dev_hourly_rate?: number;
+  one_time_tooling_costs?: number;
+  one_time_investment_cost?: number;
+  
+  monthly_maintenance_hours?: number;
+  monthly_platform_subscription?: number;
+  monthly_automation_cost?: number;
+  
+  // Phase 3: Realize the IMPACT
+  total_monthly_manual_cost?: number;
+  net_monthly_savings?: number;
+  annual_savings?: number;
+  payback_period_months?: number;
+  first_year_roi_percent?: number;
+}
+
+export interface ChatMessage {
+  id: string;
+  type: 'bot' | 'user' | 'system';
+  content: string;
+  timestamp: Date;
+  isTyping?: boolean;
+}
+
+export interface IMPACTStep {
+  id: string;
+  phase: number;
+  step: string;
+  title: string;
+  description: string;
+  questions: Question[];
+  completed: boolean;
+}
+
+export interface Question {
+  id: string;
+  text: string;
+  example?: string;
+  field: string;
+  type: 'number' | 'text';
+  validation?: {
+    required?: boolean;
+    min?: number;
+    max?: number;
+  };
+}
+
+export interface BusinessCaseNarrative {
+  problem?: string;
+  challenge?: string;
+  solution: string;
+  impact: string;
+}

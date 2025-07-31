@@ -1,0 +1,197 @@
+import { useState, useEffect } from "react";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import ChatInterface from "@/components/chat-interface";
+import ProgressSidebar from "@/components/progress-sidebar";
+import ResultsSection from "@/components/results-section";
+import type { InterviewState, BusinessCaseNarrative } from "@/types/interview";
+
+export default function Home() {
+  const { toast } = useToast();
+  const [interviewState, setInterviewState] = useState<InterviewState>({
+    userIntent: null,
+    currentPhase: 1,
+    currentStep: 'I',
+    responses: {},
+    calculations: {},
+    isComplete: false
+  });
+  const [narrative, setNarrative] = useState<BusinessCaseNarrative | null>(null);
+
+  // Create interview mutation
+  const createInterviewMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const response = await apiRequest('POST', '/api/interviews', data);
+      return response.json();
+    },
+    onSuccess: (data) => {
+      setInterviewState(prev => ({ ...prev, id: data.id }));
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to create interview session",
+        variant: "destructive",
+      });
+    }
+  });
+
+  // Update interview mutation
+  const updateInterviewMutation = useMutation({
+    mutationFn: async ({ id, updates }: { id: string, updates: any }) => {
+      const response = await apiRequest('PATCH', `/api/interviews/${id}`, updates);
+      return response.json();
+    },
+    onSuccess: (data) => {
+      setInterviewState(prev => ({
+        ...prev,
+        calculations: data.calculations || {}
+      }));
+    }
+  });
+
+  // Generate narrative mutation
+  const generateNarrativeMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const response = await apiRequest('POST', `/api/interviews/${id}/narrative`);
+      return response.json();
+    },
+    onSuccess: (data) => {
+      setNarrative(data.narrative);
+      setInterviewState(prev => ({
+        ...prev,
+        calculations: data.calculations || prev.calculations,
+        isComplete: true
+      }));
+    }
+  });
+
+  // Create interview when user intent is set
+  useEffect(() => {
+    if (interviewState.userIntent && !interviewState.id) {
+      createInterviewMutation.mutate({
+        userIntent: interviewState.userIntent,
+        currentPhase: interviewState.currentPhase,
+        currentStep: interviewState.currentStep,
+        responses: interviewState.responses,
+        calculations: interviewState.calculations,
+        isComplete: 0
+      });
+    }
+  }, [interviewState.userIntent]);
+
+  const handleStateUpdate = (updates: Partial<InterviewState>) => {
+    setInterviewState(prev => {
+      const newState = { ...prev, ...updates };
+      
+      // Update server if we have an ID and responses changed
+      if (newState.id && updates.responses) {
+        updateInterviewMutation.mutate({
+          id: newState.id,
+          updates: {
+            response: updates.responses,
+            currentPhase: newState.currentPhase,
+            currentStep: newState.currentStep
+          }
+        });
+      }
+      
+      return newState;
+    });
+  };
+
+  const handleComplete = () => {
+    if (interviewState.id) {
+      generateNarrativeMutation.mutate(interviewState.id);
+    }
+  };
+
+  const handleReset = () => {
+    setInterviewState({
+      userIntent: null,
+      currentPhase: 1,
+      currentStep: 'I',
+      responses: {},
+      calculations: {},
+      isComplete: false
+    });
+    setNarrative(null);
+    
+    toast({
+      title: "Interview Reset",
+      description: "Starting fresh interview session",
+    });
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      {/* Header */}
+      <header className="bg-white shadow-sm border-b border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            <div className="flex items-center space-x-3">
+              <div className="w-10 h-10 msp-gradient rounded-lg flex items-center justify-center">
+                <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <div>
+                <h1 className="text-xl font-bold text-slate-900">IMPACT Framework</h1>
+                <p className="text-sm text-slate-600">Automation ROI Calculator</p>
+              </div>
+            </div>
+            <div className="flex items-center space-x-4">
+              <div className="text-sm text-slate-600">
+                <span className="font-medium msp-gradient-text">MSP</span>Flow Conference
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+          {/* Main Chat Interface */}
+          <div className="lg:col-span-3">
+            <ChatInterface
+              interviewState={interviewState}
+              onStateUpdate={handleStateUpdate}
+              onComplete={handleComplete}
+            />
+          </div>
+
+          {/* Sidebar with Progress and Summary */}
+          <div className="lg:col-span-1">
+            <ProgressSidebar
+              interviewState={interviewState}
+              onReset={handleReset}
+            />
+          </div>
+        </div>
+
+        {/* Results Section */}
+        <ResultsSection 
+          interviewState={interviewState}
+          narrative={narrative}
+        />
+      </div>
+
+      {/* MSPFlow Branding Footer */}
+      <footer className="bg-white border-t border-slate-200 mt-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <div className="msp-gradient-text font-bold text-lg">MSPFlow</div>
+              <span className="text-slate-400">|</span>
+              <span className="text-slate-600">IMPACT Framework Calculator</span>
+            </div>
+            <div className="text-sm text-slate-500">
+              Powered by the MSP automation community
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
