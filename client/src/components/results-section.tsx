@@ -332,18 +332,22 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
               </div>
               
               <div>
-                <h4 className="font-semibold text-foreground mb-3">Automation Costs</h4>
+                <h4 className="font-semibold text-foreground mb-3">Investment & Returns</h4>
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">One-time Investment:</span>
+                    <span className="text-muted-foreground">Upfront Investment:</span>
                     <span className="font-medium text-foreground">{formatCurrency(calc.one_time_investment_cost)}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Monthly Operating:</span>
                     <span className="font-medium text-foreground">{formatCurrency(calc.monthly_automation_cost)}</span>
                   </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Monthly Savings:</span>
+                    <span className="font-medium text-green-400">{formatCurrency(calc.net_monthly_savings)}</span>
+                  </div>
                   <div className="flex justify-between border-t border-border pt-2 font-semibold">
-                    <span className="text-foreground">Annual Savings:</span>
+                    <span className="text-foreground">Annual ROI:</span>
                     <span className="text-green-400">{formatCurrency(calc.annual_savings)}</span>
                   </div>
                 </div>

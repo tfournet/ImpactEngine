@@ -112,6 +112,10 @@ Interview approach: First ask about the process itself, then use conversational 
 - **Fixed ROI Calculation Errors**: Implemented proper divide-by-zero protection and handling for scenarios with no upfront investment
 - **Updated Type Definitions**: Synchronized client and server type definitions to match new consolidated cost structure
 - **Enhanced Calculation Display**: Improved chat interface to show detailed cost breakdowns including additional people costs and ROI metrics
+- **Comprehensive Total Cost Calculation**: Fixed calculations to properly include ALL people (primary + additional) in total manual costs
+- **Enhanced Financial Breakdown**: Added upfront investment costs prominently in the financial summary section
+- **Advanced AI Narrative Rewriting**: Implemented sophisticated business language conversion that understands context and creates cohesive prose
+- **Strategic Future State Storytelling**: Enhanced automation solution descriptions with compelling business impact narratives beyond just numbers
 
 ### Enhanced Narrative Generation
 - **Rich Storytelling**: Upgraded from simple 3-sentence summaries to comprehensive business narratives
