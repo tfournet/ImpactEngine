@@ -99,9 +99,18 @@ Interview approach: First ask about the process itself, then use conversational 
 
 ### Recent Enhancements (July 2025)
 
+### Enhanced Discovery and Questioning (Current Session)
+- **Comprehensive People Discovery**: Added follow-up questions to identify all people involved in manual processes
+- **Enhanced Ongoing Cost Discovery**: Expanded beyond platform subscriptions to include API fees, usage costs, and other services
+- **Automation Approach Analysis**: Added questions about implementation approach, triggers, forms, and customer interaction
+- **Professional Narrative Rewriting**: Business cases now rewrite user inputs into professional language instead of copying verbatim
+- **Better Scroll Behavior**: Fixed chat interface scrolling issues to keep input area visible and prevent aggressive auto-scrolling
+
 ### Enhanced Narrative Generation
 - **Rich Storytelling**: Upgraded from simple 3-sentence summaries to comprehensive business narratives
 - **Contextual Content**: Narratives now incorporate specific process details, error types, and user responses
+- **Professional Language**: User inputs are rewritten professionally (e.g., "typos" becomes "data entry errors")
+- **Automation Details**: Business cases now include implementation approach and customer experience improvements
 - **Structured Sections**: Business cases include detailed analysis sections:
   - Current State Analysis (process, costs, risks, total cost)
   - Proposed Solution Overview (approach, investment, ongoing operations)
@@ -117,6 +126,8 @@ Interview approach: First ask about the process itself, then use conversational 
 ### Calculation Engine Improvements
 - **Real-time Display**: Calculations appear instantly in chat messages as users provide responses
 - **Enhanced Risk Assessment**: Intelligent parsing of conversational responses about error rates and impacts
+- **Additional People Costs**: Calculations now account for other team members involved in processes
+- **Comprehensive Ongoing Costs**: Includes platform licensing, API usage fees, and other operational dependencies
 - **Comprehensive Metrics**: Full ROI analysis including payback periods, annual savings, and risk costs
 
 ## Key Architectural Decisions

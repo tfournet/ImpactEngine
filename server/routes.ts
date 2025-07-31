@@ -10,15 +10,25 @@ class IMPACTCalculator {
     const calc: Calculations = {};
     
     // Phase 1: Quantify the Problem - Identify Manual Costs
-    if (data.manual_time_per_task && data.task_frequency_per_month && data.employee_hourly_rate) {
+    if (data.manual_time_per_task && data.task_frequency_per_month && data.primary_employee_hourly_rate) {
       calc.manual_time_per_task = parseFloat(data.manual_time_per_task);
       calc.task_frequency_per_month = parseFloat(data.task_frequency_per_month);
-      calc.employee_hourly_rate = parseFloat(data.employee_hourly_rate);
-      calc.monthly_time_cost = (calc.manual_time_per_task / 60) * calc.task_frequency_per_month * calc.employee_hourly_rate;
+      calc.primary_employee_hourly_rate = parseFloat(data.primary_employee_hourly_rate);
+      
+      // Calculate additional people costs if mentioned
+      calc.additional_people_cost = 0;
+      if (data.other_people_involved && data.other_people_involved.toLowerCase() !== 'no' && 
+          data.other_people_involved.toLowerCase() !== 'none' && data.other_people_involved.length > 10) {
+        // Estimate 20% additional cost for other people involved
+        calc.additional_people_cost = calc.primary_employee_hourly_rate * 0.2;
+      }
+      
+      const effectiveHourlyRate = calc.primary_employee_hourly_rate + calc.additional_people_cost;
+      calc.monthly_time_cost = (calc.manual_time_per_task / 60) * calc.task_frequency_per_month * effectiveHourlyRate;
     }
     
     // Phase 1: Quantify the Problem - Measure Manual Risk (from conversational responses)
-    if (data.error_frequency && data.fixing_errors && calc.task_frequency_per_month && calc.employee_hourly_rate) {
+    if (data.error_frequency && data.fixing_errors && calc.task_frequency_per_month && calc.primary_employee_hourly_rate) {
       // Estimate error rate from conversational description
       const errorFreq = data.error_frequency.toLowerCase();
       if (errorFreq.includes('1 in 10') || errorFreq.includes('10%')) {
@@ -59,8 +69,9 @@ class IMPACTCalculator {
       }
       
       calc.direct_financial_loss_per_month = estimatedFinancialLoss;
+      const effectiveHourlyRate = calc.primary_employee_hourly_rate + (calc.additional_people_cost || 0);
       calc.monthly_rework_cost = (calc.task_frequency_per_month * (calc.error_rate_percent / 100)) * 
-                                 (calc.rework_time_per_error / 60) * calc.employee_hourly_rate;
+                                 (calc.rework_time_per_error / 60) * effectiveHourlyRate;
       calc.total_monthly_risk_cost = calc.monthly_rework_cost + calc.direct_financial_loss_per_month;
     }
     
@@ -76,7 +87,12 @@ class IMPACTCalculator {
     if (data.monthly_maintenance_hours && calc.dev_hourly_rate) {
       calc.monthly_maintenance_hours = parseFloat(data.monthly_maintenance_hours);
       calc.monthly_platform_subscription = data.monthly_platform_subscription ? parseFloat(data.monthly_platform_subscription) : 0;
-      calc.monthly_automation_cost = (calc.monthly_maintenance_hours * calc.dev_hourly_rate) + calc.monthly_platform_subscription;
+      calc.monthly_api_and_usage_costs = data.monthly_api_and_usage_costs ? parseFloat(data.monthly_api_and_usage_costs) : 0;
+      calc.other_monthly_costs = data.other_monthly_costs ? parseFloat(data.other_monthly_costs) : 0;
+      calc.monthly_automation_cost = (calc.monthly_maintenance_hours * calc.dev_hourly_rate) + 
+                                    calc.monthly_platform_subscription + 
+                                    calc.monthly_api_and_usage_costs + 
+                                    calc.other_monthly_costs;
     }
     
     // Phase 3: Realize the IMPACT - Calculate Net Savings
@@ -182,12 +198,60 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const responses = interview.responses as any;
       const userIntent = interview.userIntent;
       
-      // Generate rich narrative based on responses
-      const processName = responses.process_description || "manual process";
-      const processSteps = responses.process_steps || "multiple manual steps";
-      const errorTypes = responses.common_errors || "various types of errors";
-      const errorDiscovery = responses.error_discovery || "issues are discovered";
-      const errorImpacts = responses.error_impact || "operational disruptions";
+      // Generate rich narrative based on responses - rewrite user inputs professionally
+      const processName = responses.process_description ? 
+        responses.process_description.toLowerCase().replace(/[^\w\s]/g, '') : "manual process";
+      
+      // Professional rewrite of process steps
+      const processSteps = responses.process_steps ? 
+        responses.process_steps.toLowerCase()
+          .replace(/^\d+\.\s*/, '') // Remove numbering
+          .replace(/,\s*\d+\.\s*/g, ', then ') // Replace numbered steps
+          .replace(/\s+/g, ' ')
+          .trim() : "multiple coordinated manual steps";
+      
+      // Professional rewrite of error types
+      const errorTypes = responses.common_errors ? 
+        responses.common_errors.toLowerCase()
+          .replace(/typos?/gi, 'data entry errors')
+          .replace(/wrong\s+/gi, 'incorrect ')
+          .replace(/forgetting/gi, 'omitting required steps such as')
+          .replace(/mistakes?/gi, 'process deviations') : "process inconsistencies and quality issues";
+      
+      // Professional rewrite of error discovery
+      const errorDiscovery = responses.error_discovery ? 
+        responses.error_discovery.toLowerCase()
+          .replace(/user calls?/gi, 'stakeholders report issues')
+          .replace(/client complains?/gi, 'customer feedback indicates problems')
+          .replace(/audit reveals?/gi, 'systematic reviews identify') : "issues are identified through various channels";
+      
+      // Professional rewrite of error impacts  
+      const errorImpacts = responses.error_impact ? 
+        responses.error_impact.toLowerCase()
+          .replace(/upset\s+/gi, 'dissatisfied ')
+          .replace(/lost\s+billable\s+time/gi, 'reduced operational efficiency')
+          .replace(/work\s+overtime/gi, 'require additional resource allocation') : "operational disruptions and stakeholder dissatisfaction";
+      
+      // Professional rewrite of automation approach
+      const automationApproach = responses.automation_approach ? 
+        responses.automation_approach.toLowerCase()
+          .replace(/form\s+submission\s+triggers?/gi, 'form-based workflow initiation')
+          .replace(/api\s+calls?/gi, 'programmatic integration')
+          .replace(/scheduled\s+to\s+run/gi, 'automated execution on a') : "systematic automated processing";
+      
+      // Professional rewrite of customer interaction improvements
+      const customerInteraction = responses.customer_interaction ? 
+        responses.customer_interaction.toLowerCase()
+          .replace(/self-service\s+portal/gi, 'customer self-service capabilities')
+          .replace(/eliminates\s+phone\s+calls?/gi, 'reduces manual communication overhead')
+          .replace(/automatic\s+notifications?/gi, 'proactive status communications') : "";
+      
+      // Professional rewrite of ongoing services
+      const ongoingServices = responses.ongoing_services_needed ? 
+        responses.ongoing_services_needed.toLowerCase()
+          .replace(/platform\s+subscription/gi, 'automation platform licensing')
+          .replace(/api\s+usage\s+fees?/gi, 'per-transaction service costs')
+          .replace(/cloud\s+storage/gi, 'cloud infrastructure resources') : "operational service dependencies";
       
       let narrative = {};
       
@@ -199,16 +263,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
           currentState: {
             title: "Current Manual Process Analysis",
             process: `The current ${processName} involves ${processSteps.toLowerCase()}. This process requires ${calc.manual_time_per_task || 0} minutes per execution and occurs ${calc.task_frequency_per_month || 0} times monthly, consuming ${(((calc.manual_time_per_task || 0) * (calc.task_frequency_per_month || 0)) / 60).toFixed(1)} hours of skilled labor.`,
-            costs: `Direct labor costs total $${calc.monthly_time_cost?.toFixed(0)} monthly at a fully-loaded rate of $${calc.employee_hourly_rate}/hour.`,
+            costs: `Direct labor costs total $${calc.monthly_time_cost?.toFixed(0)} monthly at a fully-loaded rate of $${calc.primary_employee_hourly_rate}/hour${calc.additional_people_cost ? ` plus $${calc.additional_people_cost?.toFixed(0)}/hour for additional team members involved` : ''}.`,
             risks: `Quality and operational risks add significant hidden costs. ${errorTypes.charAt(0).toUpperCase() + errorTypes.slice(1)} occur approximately ${calc.error_rate_percent}% of the time. When ${errorDiscovery.toLowerCase()}, resolution typically requires ${calc.rework_time_per_error} minutes of additional work. These errors result in ${errorImpacts.toLowerCase()}, contributing an additional $${calc.total_monthly_risk_cost?.toFixed(0)} in monthly risk-related costs.`,
             totalCost: `The total monthly cost of the current manual approach is $${calc.total_monthly_manual_cost?.toFixed(0)}, representing $${((calc.total_monthly_manual_cost || 0) * 12).toFixed(0)} annually.`
           },
           
           proposedSolution: {
             title: "Automation Solution Overview",
-            approach: `The proposed automation solution will eliminate manual intervention in ${processName}, reducing execution time to near-zero and virtually eliminating human error. The solution will require ${calc.dev_time_hours || 0} hours of development at $${calc.dev_hourly_rate || 0}/hour.`,
+            approach: `The proposed automation solution will implement ${automationApproach} to eliminate manual intervention in ${processName}. This approach will reduce execution time to near-zero and virtually eliminate human error. ${customerInteraction ? `Additionally, ${customerInteraction} will improve the overall customer experience and reduce support overhead.` : ''} The solution will require ${calc.dev_time_hours || 0} hours of development at $${calc.dev_hourly_rate || 0}/hour.`,
             investment: `Initial investment includes $${(((calc.dev_time_hours || 0) * (calc.dev_hourly_rate || 0))).toFixed(0)} for development and implementation${calc.one_time_tooling_costs ? `, plus $${calc.one_time_tooling_costs} for tooling and setup costs` : ''}. Total one-time investment: $${calc.one_time_investment_cost?.toFixed(0)}.`,
-            ongoing: `Ongoing operational costs will be minimal, requiring only ${calc.monthly_maintenance_hours || 0} hours monthly for monitoring and maintenance${calc.monthly_platform_subscription ? `, plus $${calc.monthly_platform_subscription} for platform subscriptions` : ''}. Total monthly operational cost: $${calc.monthly_automation_cost?.toFixed(0)}.`
+            ongoing: `Ongoing operational costs will be minimal, requiring only ${calc.monthly_maintenance_hours || 0} hours monthly for monitoring and maintenance. The solution will depend on ${ongoingServices} with associated costs of $${calc.monthly_platform_subscription || 0} for platform licensing${calc.monthly_api_and_usage_costs ? `, $${calc.monthly_api_and_usage_costs} for usage-based services` : ''}${calc.other_monthly_costs ? `, and $${calc.other_monthly_costs} for additional operational dependencies` : ''}. Total monthly operational cost: $${calc.monthly_automation_cost?.toFixed(0)}.`
           },
           
           impactAnalysis: {
@@ -227,15 +291,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
           
           challenge: {
             title: "Business Challenge",
-            situation: `Prior to automation, ${processName} required ${processSteps.toLowerCase()}, consuming ${(((calc.manual_time_per_task || 0) * (calc.task_frequency_per_month || 0)) / 60).toFixed(1)} hours monthly of skilled labor at $${calc.employee_hourly_rate}/hour.`,
+            situation: `Prior to automation, ${processName} required ${processSteps.toLowerCase()}, consuming ${(((calc.manual_time_per_task || 0) * (calc.task_frequency_per_month || 0)) / 60).toFixed(1)} hours monthly of skilled labor at $${calc.primary_employee_hourly_rate}/hour${calc.additional_people_cost ? ` plus additional team member costs` : ''}.`,
             problems: `The manual process suffered from quality issues including ${errorTypes.toLowerCase()}. These errors were typically discovered when ${errorDiscovery.toLowerCase()}, requiring an average of ${calc.rework_time_per_error} minutes to resolve. The resulting ${errorImpacts.toLowerCase()} created additional operational burden and costs.`,
             impact: `Total monthly cost reached $${calc.total_monthly_manual_cost?.toFixed(0)}, with $${calc.monthly_time_cost?.toFixed(0)} in direct labor and $${calc.total_monthly_risk_cost?.toFixed(0)} in risk-related expenses.`
           },
           
           solution: {
             title: "Implementation Approach",
-            deployment: `The automation solution was implemented with ${calc.dev_time_hours} hours of development effort, requiring a total investment of $${calc.one_time_investment_cost?.toFixed(0)}${calc.one_time_tooling_costs ? ` including $${calc.one_time_tooling_costs} for necessary tools and infrastructure` : ''}.`,
-            operation: `The automated system now operates with minimal oversight, requiring only ${calc.monthly_maintenance_hours} hours monthly for monitoring and maintenance, plus $${calc.monthly_platform_subscription || 0} in platform costs.`
+            deployment: `The automation solution was implemented using ${automationApproach} with ${calc.dev_time_hours} hours of development effort, requiring a total investment of $${calc.one_time_investment_cost?.toFixed(0)}${calc.one_time_tooling_costs ? ` including $${calc.one_time_tooling_costs} for necessary tools and infrastructure` : ''}. ${customerInteraction ? `The implementation included ${customerInteraction} to enhance the user experience.` : ''}`,
+            operation: `The automated system now operates with minimal oversight, requiring only ${calc.monthly_maintenance_hours} hours monthly for monitoring and maintenance. Operations depend on ${ongoingServices}, with monthly costs of $${calc.monthly_automation_cost?.toFixed(0)} total.`
           },
           
           results: {

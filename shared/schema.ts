@@ -32,7 +32,8 @@ export const CalculationSchema = z.object({
   // Phase 1: Quantify the Problem
   manual_time_per_task: z.number().optional(),
   task_frequency_per_month: z.number().optional(),
-  employee_hourly_rate: z.number().optional(),
+  primary_employee_hourly_rate: z.number().optional(),
+  additional_people_cost: z.number().optional(),
   monthly_time_cost: z.number().optional(),
   
   error_rate_percent: z.number().optional(),
@@ -49,6 +50,8 @@ export const CalculationSchema = z.object({
   
   monthly_maintenance_hours: z.number().optional(),
   monthly_platform_subscription: z.number().optional(),
+  monthly_api_and_usage_costs: z.number().optional(),
+  other_monthly_costs: z.number().optional(),
   monthly_automation_cost: z.number().optional(),
   
   // Phase 3: Realize the IMPACT
@@ -63,23 +66,37 @@ export type Calculations = z.infer<typeof CalculationSchema>;
 
 export const ResponseSchema = z.object({
   // Phase 1: Identify Manual Costs
+  process_description: z.string().optional(),
+  process_steps: z.string().optional(),
   manual_time_per_task: z.string().optional(),
   task_frequency_per_month: z.string().optional(),
-  employee_hourly_rate: z.string().optional(),
+  primary_employee_hourly_rate: z.string().optional(),
+  other_people_involved: z.string().optional(),
   
   // Phase 1: Measure Manual Risk
-  error_rate_percent: z.string().optional(),
-  rework_time_per_error: z.string().optional(),
-  direct_financial_loss_per_month: z.string().optional(),
+  common_errors: z.string().optional(),
+  error_discovery: z.string().optional(),
+  error_frequency: z.string().optional(),
+  fixing_errors: z.string().optional(),
+  error_impact: z.string().optional(),
   
   // Phase 2: Project the Investment
   dev_time_hours: z.string().optional(),
   dev_hourly_rate: z.string().optional(),
+  automation_approach: z.string().optional(),
+  customer_interaction: z.string().optional(),
   one_time_tooling_costs: z.string().optional(),
   
   // Phase 2: Account for Ongoing Costs
   monthly_maintenance_hours: z.string().optional(),
+  ongoing_services_needed: z.string().optional(),
   monthly_platform_subscription: z.string().optional(),
+  monthly_api_and_usage_costs: z.string().optional(),
+  other_monthly_costs: z.string().optional(),
+  
+  // Phase 3: Calculate and Tell the Story
+  savings_confirmation: z.string().optional(),
+  business_case_context: z.string().optional(),
 });
 
 export type Responses = z.infer<typeof ResponseSchema>;

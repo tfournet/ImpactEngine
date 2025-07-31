@@ -42,12 +42,20 @@ export const IMPACT_STEPS: IMPACTStep[] = [
         validation: { required: true, min: 1 }
       },
       {
-        id: "employee_hourly_rate",
-        text: "What is the employee's fully-loaded hourly rate?",
+        id: "primary_employee_hourly_rate",
+        text: "What is the primary employee's fully-loaded hourly rate who handles this process?",
         example: "A good estimate for a senior tech or service manager might be $60.",
-        field: "employee_hourly_rate",
+        field: "primary_employee_hourly_rate",
         type: "number",
         validation: { required: true, min: 10 }
+      },
+      {
+        id: "other_people_involved",
+        text: "Are there other people who also spend time on parts of this process that we should include in our calculations?",
+        example: "For example: 'The account manager reviews each setup', 'A security admin has to approve permissions', 'The client success team does a follow-up call'.",
+        field: "other_people_involved",
+        type: "text",
+        validation: { required: true }
       }
     ]
   },
@@ -126,8 +134,24 @@ export const IMPACT_STEPS: IMPACTStep[] = [
         validation: { required: true, min: 25 }
       },
       {
+        id: "automation_approach",
+        text: "How will (or does) this automation work? What triggers it and how do people interact with it?",
+        example: "For example: 'Form submission triggers workflow', 'Scheduled to run daily', 'API calls from other systems', 'Customer fills out self-service form'.",
+        field: "automation_approach",
+        type: "text",
+        validation: { required: true }
+      },
+      {
+        id: "customer_interaction",
+        text: "If customers or end-users are involved, how does the automation reduce their effort or friction?",
+        example: "For example: 'Self-service portal eliminates phone calls', 'Automatic notifications keep them informed', 'Single form replaces multiple emails'.",
+        field: "customer_interaction",
+        type: "text",
+        validation: { required: false }
+      },
+      {
         id: "one_time_tooling_costs",
-        text: "Are there any one-time software, setup, or API access fees?",
+        text: "Are there any one-time software, setup, or API access fees needed for this automation?",
         example: "If not, enter 0.",
         field: "one_time_tooling_costs",
         type: "number",
@@ -152,10 +176,34 @@ export const IMPACT_STEPS: IMPACTStep[] = [
         validation: { required: true, min: 0 }
       },
       {
+        id: "ongoing_services_needed",
+        text: "What ongoing services, subscriptions, or resources does this automation require to operate?",
+        example: "For example: 'Platform subscription', 'API usage fees', 'Cloud storage', 'Third-party integrations', 'SMS/email credits'.",
+        field: "ongoing_services_needed",
+        type: "text",
+        validation: { required: true }
+      },
+      {
         id: "monthly_platform_subscription",
-        text: "What is the monthly cost of the automation platform subscription?",
-        example: "Enter 0 if it's already included in your stack.",
+        text: "What is the total monthly cost for the platform subscription?",
+        example: "Enter 0 if it's already included in your current stack.",
         field: "monthly_platform_subscription",
+        type: "number",
+        validation: { min: 0 }
+      },
+      {
+        id: "monthly_api_and_usage_costs",
+        text: "What are the estimated monthly costs for API usage, transaction fees, or usage-based services?",
+        example: "For example: SMS costs, email sending fees, API call charges. Enter 0 if none apply.",
+        field: "monthly_api_and_usage_costs",
+        type: "number",
+        validation: { min: 0 }
+      },
+      {
+        id: "other_monthly_costs",
+        text: "Are there any other ongoing monthly costs we should include?",
+        example: "For example: Additional cloud storage, third-party service fees, backup services. Enter 0 if none.",
+        field: "other_monthly_costs",
         type: "number",
         validation: { min: 0 }
       }
