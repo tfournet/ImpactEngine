@@ -60,19 +60,17 @@ export default function ChatInterface({ interviewState, onStateUpdate, onComplet
   }, []);
 
   useEffect(() => {
-    scrollToBottom();
+    // Only auto-scroll if it's the first message or the user just sent a message
+    if (messages.length <= 1 || messages[messages.length - 1]?.type === 'user') {
+      scrollToBottom();
+    }
   }, [messages]);
 
   const scrollToBottom = () => {
-    // Only scroll if the user hasn't manually scrolled up
+    // Scroll within the chat container only, not the whole page
     const chatContainer = messagesEndRef.current?.parentElement;
     if (chatContainer) {
-      const { scrollTop, scrollHeight, clientHeight } = chatContainer;
-      const isAtBottom = scrollTop + clientHeight >= scrollHeight - 100; // 100px threshold
-      
-      if (isAtBottom) {
-        messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-      }
+      chatContainer.scrollTop = chatContainer.scrollHeight;
     }
   };
 
@@ -148,6 +146,9 @@ First, I need to understand the manual process. ${firstStep.questions[0].text}
     const userMessage = currentInput.trim();
     addUserMessage(userMessage);
     setCurrentInput("");
+    
+    // Manually scroll after user message to ensure it's visible
+    setTimeout(scrollToBottom, 100);
 
     // Process the response
     const currentStep = getStepByID(interviewState.currentStep);
@@ -276,7 +277,7 @@ ${nextStep.questions[0].text}
   };
 
   return (
-    <Card className="h-full flex flex-col">
+    <Card className="h-[600px] flex flex-col">
       {/* Chat Header */}
       <div className="gradient-primary px-6 py-4 wave-bg">
         <div className="flex items-center space-x-3">
