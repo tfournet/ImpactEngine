@@ -49,9 +49,7 @@ export const CalculationSchema = z.object({
   one_time_investment_cost: z.number().optional(),
   
   monthly_maintenance_hours: z.number().optional(),
-  monthly_platform_subscription: z.number().optional(),
-  monthly_api_and_usage_costs: z.number().optional(),
-  other_monthly_costs: z.number().optional(),
+  total_monthly_automation_costs: z.number().optional(),
   monthly_automation_cost: z.number().optional(),
   
   // Phase 3: Realize the IMPACT
@@ -72,6 +70,8 @@ export const ResponseSchema = z.object({
   task_frequency_per_month: z.string().optional(),
   primary_employee_hourly_rate: z.string().optional(),
   other_people_involved: z.string().optional(),
+  additional_people_time_per_task: z.string().optional(),
+  additional_people_average_hourly_rate: z.string().optional(),
   
   // Phase 1: Measure Manual Risk
   common_errors: z.string().optional(),
@@ -90,9 +90,7 @@ export const ResponseSchema = z.object({
   // Phase 2: Account for Ongoing Costs
   monthly_maintenance_hours: z.string().optional(),
   ongoing_services_needed: z.string().optional(),
-  monthly_platform_subscription: z.string().optional(),
-  monthly_api_and_usage_costs: z.string().optional(),
-  other_monthly_costs: z.string().optional(),
+  total_monthly_automation_costs: z.string().optional(),
   
   // Phase 3: Calculate and Tell the Story
   savings_confirmation: z.string().optional(),

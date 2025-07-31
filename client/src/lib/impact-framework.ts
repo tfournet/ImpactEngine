@@ -56,6 +56,22 @@ export const IMPACT_STEPS: IMPACTStep[] = [
         field: "other_people_involved",
         type: "text",
         validation: { required: true }
+      },
+      {
+        id: "additional_people_time_per_task",
+        text: "How many total minutes do these other people spend on this process per task?",
+        example: "For example, if an account manager spends 10 minutes reviewing and a security admin spends 5 minutes approving, that would be 15 minutes total.",
+        field: "additional_people_time_per_task",
+        type: "number",
+        validation: { required: true, min: 0 }
+      },
+      {
+        id: "additional_people_average_hourly_rate",
+        text: "What is the average fully-loaded hourly rate for these additional people?",
+        example: "If you have a mix of roles, estimate an average. For example, if you have senior staff at $70/hour and junior staff at $40/hour, you might estimate $55/hour.",
+        field: "additional_people_average_hourly_rate",
+        type: "number",
+        validation: { required: true, min: 10 }
       }
     ]
   },
@@ -183,29 +199,14 @@ export const IMPACT_STEPS: IMPACTStep[] = [
         type: "text",
         validation: { required: true }
       },
+
       {
-        id: "monthly_platform_subscription",
-        text: "What is the total monthly cost for the platform subscription?",
-        example: "Enter 0 if it's already included in your current stack.",
-        field: "monthly_platform_subscription",
+        id: "total_monthly_automation_costs",
+        text: "What is the total estimated monthly cost for all ongoing automation services and resources?",
+        example: "Include platform subscription, API usage fees, cloud storage, and any other recurring costs. For example: $150 for platform + $50 for API calls = $200 total.",
+        field: "total_monthly_automation_costs",
         type: "number",
-        validation: { min: 0 }
-      },
-      {
-        id: "monthly_api_and_usage_costs",
-        text: "What are the estimated monthly costs for API usage, transaction fees, or usage-based services?",
-        example: "For example: SMS costs, email sending fees, API call charges. Enter 0 if none apply.",
-        field: "monthly_api_and_usage_costs",
-        type: "number",
-        validation: { min: 0 }
-      },
-      {
-        id: "other_monthly_costs",
-        text: "Are there any other ongoing monthly costs we should include?",
-        example: "For example: Additional cloud storage, third-party service fees, backup services. Enter 0 if none.",
-        field: "other_monthly_costs",
-        type: "number",
-        validation: { min: 0 }
+        validation: { required: true, min: 0 }
       }
     ]
   },

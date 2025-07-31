@@ -193,7 +193,11 @@ First, I need to understand the manual process. ${firstStep.questions[0].text}
       let calculationMessage = "";
       
       if (currentStep.id === 'I' && calc?.monthly_time_cost) {
+        const additionalPeopleText = calc.additional_people_cost && calc.additional_people_cost > 0 
+          ? `\n- Additional people: $${calc.additional_people_cost.toFixed(0)}/month` 
+          : '';
         calculationMessage = `💰 **Current Manual Cost**: $${calc.monthly_time_cost.toFixed(0)}/month
+- Primary person time: $${((calc.monthly_time_cost - (calc.additional_people_cost || 0))).toFixed(0)}/month${additionalPeopleText}
         
 This is what you're spending on manual labor for this process each month.`;
       } else if (currentStep.id === 'M' && calc?.total_monthly_risk_cost) {
@@ -205,10 +209,15 @@ Combined with your manual costs, you're spending **$${((calc.monthly_time_cost |
         
 This is the upfront cost to build your automation solution.`;
       } else if (currentStep.id === 'A' && calc?.net_monthly_savings) {
+        const roiText = calc.first_year_roi_percent && calc.first_year_roi_percent < 999 
+          ? `\nFirst year ROI: **${calc.first_year_roi_percent.toFixed(1)}%**` 
+          : calc.first_year_roi_percent === 999 
+            ? '\nROI: **Immediate (no upfront costs)**' 
+            : '';
         calculationMessage = `🎯 **Projected Savings**: $${calc.net_monthly_savings.toFixed(0)}/month
         
 Annual savings: **$${(calc.net_monthly_savings * 12).toFixed(0)}**
-${calc.payback_period_months ? `Payback period: **${calc.payback_period_months.toFixed(1)} months**` : ''}`;
+${calc.payback_period_months ? `Payback period: **${calc.payback_period_months.toFixed(1)} months**` : ''}${roiText}`;
       }
       
       if (calculationMessage) {

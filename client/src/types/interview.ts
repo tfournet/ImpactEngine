@@ -14,7 +14,8 @@ export interface Calculations {
   // Phase 1: Quantify the Problem
   manual_time_per_task?: number;
   task_frequency_per_month?: number;
-  employee_hourly_rate?: number;
+  primary_employee_hourly_rate?: number;
+  additional_people_cost?: number;
   monthly_time_cost?: number;
   
   error_rate_percent?: number;

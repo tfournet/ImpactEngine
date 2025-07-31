@@ -15,16 +15,17 @@ class IMPACTCalculator {
       calc.task_frequency_per_month = parseFloat(data.task_frequency_per_month);
       calc.primary_employee_hourly_rate = parseFloat(data.primary_employee_hourly_rate);
       
-      // Calculate additional people costs if mentioned
-      calc.additional_people_cost = 0;
-      if (data.other_people_involved && data.other_people_involved.toLowerCase() !== 'no' && 
-          data.other_people_involved.toLowerCase() !== 'none' && data.other_people_involved.length > 10) {
-        // Estimate 20% additional cost for other people involved
-        calc.additional_people_cost = calc.primary_employee_hourly_rate * 0.2;
-      }
+      // Calculate primary person time costs
+      calc.monthly_time_cost = (calc.manual_time_per_task / 60) * calc.task_frequency_per_month * calc.primary_employee_hourly_rate;
       
-      const effectiveHourlyRate = calc.primary_employee_hourly_rate + calc.additional_people_cost;
-      calc.monthly_time_cost = (calc.manual_time_per_task / 60) * calc.task_frequency_per_month * effectiveHourlyRate;
+      // Calculate additional people costs if data provided
+      calc.additional_people_cost = 0;
+      if (data.additional_people_time_per_task && data.additional_people_average_hourly_rate) {
+        const additionalTimePerTask = parseFloat(data.additional_people_time_per_task);
+        const additionalHourlyRate = parseFloat(data.additional_people_average_hourly_rate);
+        calc.additional_people_cost = (additionalTimePerTask / 60) * calc.task_frequency_per_month * additionalHourlyRate;
+        calc.monthly_time_cost += calc.additional_people_cost;
+      }
     }
     
     // Phase 1: Quantify the Problem - Measure Manual Risk (from conversational responses)
@@ -86,13 +87,11 @@ class IMPACTCalculator {
     // Phase 2: Define the Solution - Account for Ongoing Costs
     if (data.monthly_maintenance_hours && calc.dev_hourly_rate) {
       calc.monthly_maintenance_hours = parseFloat(data.monthly_maintenance_hours);
-      calc.monthly_platform_subscription = data.monthly_platform_subscription ? parseFloat(data.monthly_platform_subscription) : 0;
-      calc.monthly_api_and_usage_costs = data.monthly_api_and_usage_costs ? parseFloat(data.monthly_api_and_usage_costs) : 0;
-      calc.other_monthly_costs = data.other_monthly_costs ? parseFloat(data.other_monthly_costs) : 0;
-      calc.monthly_automation_cost = (calc.monthly_maintenance_hours * calc.dev_hourly_rate) + 
-                                    calc.monthly_platform_subscription + 
-                                    calc.monthly_api_and_usage_costs + 
-                                    calc.other_monthly_costs;
+      const maintenanceCost = calc.monthly_maintenance_hours * calc.dev_hourly_rate;
+      
+      // Use the new consolidated monthly costs field
+      const totalMonthlyCosts = data.total_monthly_automation_costs ? parseFloat(data.total_monthly_automation_costs) : 0;
+      calc.monthly_automation_cost = maintenanceCost + totalMonthlyCosts;
     }
     
     // Phase 3: Realize the IMPACT - Calculate Net Savings
@@ -101,9 +100,14 @@ class IMPACTCalculator {
       calc.net_monthly_savings = calc.total_monthly_manual_cost - calc.monthly_automation_cost;
       calc.annual_savings = calc.net_monthly_savings * 12;
       
-      if (calc.one_time_investment_cost && calc.net_monthly_savings > 0) {
+      // Fix divide by zero and ensure proper calculation
+      if (calc.one_time_investment_cost && calc.one_time_investment_cost > 0 && calc.net_monthly_savings > 0) {
         calc.payback_period_months = calc.one_time_investment_cost / calc.net_monthly_savings;
         calc.first_year_roi_percent = ((calc.annual_savings - calc.one_time_investment_cost) / calc.one_time_investment_cost) * 100;
+      } else if (calc.net_monthly_savings > 0) {
+        // If no upfront cost, show immediate ROI
+        calc.payback_period_months = 0;
+        calc.first_year_roi_percent = 999; // Effectively infinite ROI
       }
     }
     
