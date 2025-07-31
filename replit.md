@@ -9,6 +9,7 @@ This is a full-stack web application that helps users build compelling business 
 Preferred communication style: Simple, everyday language.
 Design style: Dark theme with teal accents (inspired by MSPFlow website visual style)
 No branding references or mentions of MSPFlow in the application
+Data storage: In-memory only - no long-term data persistence required
 
 ## System Architecture
 
