@@ -64,7 +64,16 @@ export default function ChatInterface({ interviewState, onStateUpdate, onComplet
   }, [messages]);
 
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    // Only scroll if the user hasn't manually scrolled up
+    const chatContainer = messagesEndRef.current?.parentElement;
+    if (chatContainer) {
+      const { scrollTop, scrollHeight, clientHeight } = chatContainer;
+      const isAtBottom = scrollTop + clientHeight >= scrollHeight - 100; // 100px threshold
+      
+      if (isAtBottom) {
+        messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+      }
+    }
   };
 
   const addBotMessage = (content: string, typing: boolean = false, customContent?: React.ReactNode) => {
@@ -299,7 +308,7 @@ ${nextStep.questions[0].text}
       </div>
 
       {/* Messages Area */}
-      <div className="flex-1 overflow-y-auto p-6 space-y-4 max-h-96">
+      <div className="flex-1 overflow-y-auto p-6 space-y-4 min-h-0">
         {messages.map((message) => (
           <div key={message.id} className={`chat-bubble ${message.type === 'user' ? 'flex justify-end' : 'flex items-start space-x-3'}`}>
             {message.type === 'bot' && (
@@ -359,7 +368,7 @@ ${nextStep.questions[0].text}
       </div>
 
       {/* Input Area */}
-      <div className="border-t border-border p-4">
+      <div className="border-t border-border p-4 flex-shrink-0 bg-background" data-input-area>
         <div className="flex space-x-3">
           <Input
             value={currentInput}

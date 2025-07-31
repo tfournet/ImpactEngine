@@ -151,9 +151,9 @@ export default function Home() {
       </header>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 h-[calc(100vh-12rem)]">
           {/* Main Chat Interface */}
-          <div className="lg:col-span-3">
+          <div className="lg:col-span-3 h-full">
             <ChatInterface
               interviewState={interviewState}
               onStateUpdate={handleStateUpdate}
@@ -163,7 +163,7 @@ export default function Home() {
           </div>
 
           {/* Sidebar with Progress and Summary */}
-          <div className="lg:col-span-1">
+          <div className="lg:col-span-1 h-full overflow-y-auto">
             <ProgressSidebar
               interviewState={interviewState}
               onReset={handleReset}
