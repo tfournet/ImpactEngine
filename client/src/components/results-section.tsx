@@ -68,7 +68,8 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
     return "text-red-600";
   };
 
-  if (!interviewState.isComplete || !narrative) {
+  // Show results if interview has calculations and narrative (even if not marked complete)
+  if (!narrative && !interviewState.calculations?.net_monthly_savings) {
     return null;
   }
 
