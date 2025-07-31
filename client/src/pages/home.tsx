@@ -158,6 +158,7 @@ export default function Home() {
               interviewState={interviewState}
               onStateUpdate={handleStateUpdate}
               onComplete={handleComplete}
+              onReset={handleReset}
             />
           </div>
 

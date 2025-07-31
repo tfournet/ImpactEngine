@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Bot, User, Send, Calculator } from "lucide-react";
+import { Bot, User, Send, Calculator, RotateCcw } from "lucide-react";
 import type { ChatMessage, UserIntent, InterviewState } from "@/types/interview";
 import { IMPACT_STEPS, getNextStep, getStepByID, shouldShowFollowUp, generateFollowUpQuestion } from "@/lib/impact-framework";
 
@@ -11,9 +11,10 @@ interface ChatInterfaceProps {
   interviewState: InterviewState;
   onStateUpdate: (updates: Partial<InterviewState>) => void;
   onComplete: () => void;
+  onReset?: () => void;
 }
 
-export default function ChatInterface({ interviewState, onStateUpdate, onComplete }: ChatInterfaceProps) {
+export default function ChatInterface({ interviewState, onStateUpdate, onComplete, onReset }: ChatInterfaceProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [currentInput, setCurrentInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
@@ -227,11 +228,23 @@ ${nextStep.questions[0].text}
             <h2 className="text-white font-semibold">AI ROI Consultant</h2>
             <p className="text-white/80 text-sm">I'll guide you through the IMPACT framework</p>
           </div>
-          {interviewState.userIntent && (
-            <Badge variant="secondary" className="ml-auto bg-white/20 text-white border-white/30">
-              {interviewState.userIntent === 'proposal' ? 'Proposal' : 'Case Study'}
-            </Badge>
-          )}
+          <div className="flex items-center gap-2 ml-auto">
+            {interviewState.userIntent && (
+              <Badge variant="secondary" className="bg-white/20 text-white border-white/30">
+                {interviewState.userIntent === 'proposal' ? 'Proposal' : 'Case Study'}
+              </Badge>
+            )}
+            {onReset && (
+              <Button
+                onClick={onReset}
+                variant="ghost"
+                size="sm"
+                className="text-white/80 hover:text-white hover:bg-white/10"
+              >
+                <RotateCcw className="w-4 h-4" />
+              </Button>
+            )}
+          </div>
         </div>
       </div>
 
