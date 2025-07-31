@@ -26,7 +26,7 @@ export default function ChatInterface({ interviewState, onStateUpdate, onComplet
     // Initialize with welcome message
     if (messages.length === 0) {
       addBotMessage(
-        "Welcome! I'm here to help you build a compelling business case for automation using the IMPACT framework.",
+        "Hi! I'm ROI-bot, your automation business case consultant. I'll guide you through the IMPACT framework to build a compelling case for your automation project.",
         false,
         <div className="mt-4 p-4 bg-muted/50 rounded-lg border border-border">
           <p className="text-foreground mb-4 text-sm">Choose your goal to get started:</p>
@@ -225,8 +225,8 @@ ${nextStep.questions[0].text}
             <Bot className="text-white" size={20} />
           </div>
           <div>
-            <h2 className="text-white font-semibold">AI ROI Consultant</h2>
-            <p className="text-white/80 text-sm">I'll guide you through the IMPACT framework</p>
+            <h2 className="text-white font-semibold">ROI-bot</h2>
+            <p className="text-white/80 text-sm">Your automation business case consultant</p>
           </div>
           <div className="flex items-center gap-2 ml-auto">
             {interviewState.userIntent && (

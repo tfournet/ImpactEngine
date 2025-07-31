@@ -30,6 +30,7 @@ export default function ProgressSidebar({ interviewState, onReset }: ProgressSid
 
   const phase1Progress = getPhaseProgress(1);
   const phase2Progress = getPhaseProgress(2);
+  const phase3Progress = getPhaseProgress(3);
 
   return (
     <div className="space-y-6">
@@ -70,15 +71,15 @@ export default function ProgressSidebar({ interviewState, onReset }: ProgressSid
           
           <div>
             <div className="flex justify-between text-sm mb-2">
-              <span className={interviewState.isComplete ? "text-muted-foreground" : "text-muted-foreground/50"}>
+              <span className={phase3Progress.completed > 0 ? "text-muted-foreground" : "text-muted-foreground/50"}>
                 Phase 3: Realize IMPACT
               </span>
-              <Badge variant={interviewState.isComplete ? "default" : "secondary"}>
-                {interviewState.isComplete ? '2/2' : '0/2'}
+              <Badge variant={phase3Progress.completed === phase3Progress.total ? "default" : "secondary"}>
+                {phase3Progress.completed}/{phase3Progress.total}
               </Badge>
             </div>
             <Progress 
-              value={interviewState.isComplete ? 100 : 0} 
+              value={(phase3Progress.completed / phase3Progress.total) * 100} 
               className="h-2"
             />
           </div>

@@ -160,6 +160,42 @@ export const IMPACT_STEPS: IMPACTStep[] = [
         validation: { min: 0 }
       }
     ]
+  },
+  {
+    id: "C",
+    phase: 3,
+    step: "C",
+    title: "Calculate Net Savings",
+    description: "Determine the total savings from automation",
+    completed: false,
+    questions: [
+      {
+        id: "savings_confirmation",
+        text: "Based on our calculations, does this savings estimate align with your expectations?",
+        example: "We've calculated your net monthly savings and ROI. Does this seem realistic based on your experience?",
+        field: "savings_confirmation",
+        type: "text",
+        validation: { required: true }
+      }
+    ]
+  },
+  {
+    id: "T",
+    phase: 3,
+    step: "T",
+    title: "Tell the Story",
+    description: "Generate your compelling business case narrative",
+    completed: false,
+    questions: [
+      {
+        id: "business_case_context",
+        text: "Is there any additional context or stakeholder concerns we should address in the business case?",
+        example: "For example: 'Management is concerned about complexity' or 'We need to emphasize security benefits' or 'This ties into our digital transformation initiative'.",
+        field: "business_case_context",
+        type: "text",
+        validation: { required: false }
+      }
+    ]
   }
 ];
 
