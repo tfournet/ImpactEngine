@@ -4,7 +4,8 @@ import { Badge } from "@/components/ui/badge";
 import { FileText, FileSpreadsheet, Share, DollarSign, Calendar, TrendingUp, Copy } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import type { InterviewState, BusinessCaseNarrative } from "@/types/interview";
+import type { InterviewState, BusinessCaseNarrative, CaseStudyNarrative } from "@/types/interview";
+import { useState } from "react";
 
 interface ResultsSectionProps {
   interviewState: InterviewState;
@@ -14,28 +15,33 @@ interface ResultsSectionProps {
 export default function ResultsSection({ interviewState, narrative }: ResultsSectionProps) {
   const calc = interviewState.calculations;
   const { toast } = useToast();
+  const [caseStudy, setCaseStudy] = useState<CaseStudyNarrative | null>(null);
+  const [isGeneratingCaseStudy, setIsGeneratingCaseStudy] = useState(false);
 
   const handleConvertToCaseStudy = async () => {
     if (!interviewState.id) return;
     
+    setIsGeneratingCaseStudy(true);
+    
     try {
-      const caseStudyInterview = await apiRequest(`/api/interviews/${interviewState.id}/convert-to-case-study`, {
+      const response = await apiRequest(`/api/interviews/${interviewState.id}/case-study`, {
         method: 'POST'
       });
       
-      // Navigate to the new case study
-      window.location.href = `/#/interview/${caseStudyInterview.id}`;
+      setCaseStudy(response.caseStudy);
       
       toast({
-        title: "Case Study Created",
-        description: "Successfully converted your proposal into a case study!",
+        title: "Case Study Generated",
+        description: "Successfully created a case study section showing completed project results!",
       });
     } catch (error) {
       toast({
         title: "Error",
-        description: "Failed to create case study. Please try again.",
+        description: "Failed to generate case study. Please try again.",
         variant: "destructive",
       });
+    } finally {
+      setIsGeneratingCaseStudy(false);
     }
   };
   
@@ -262,7 +268,7 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
             )}
 
             {/* Legacy format fallback */}
-            {!narrative.currentState && !narrative.challenge && (narrative.problem || narrative.solution || narrative.impact) && (
+            {!narrative.currentState && !narrative.challenge && (narrative.problem || narrative.solution_simple || narrative.impact_simple) && (
               <div className="space-y-4">
                 {narrative.problem && (
                   <div>
@@ -271,17 +277,17 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
                   </div>
                 )}
                 
-                {narrative.solution && (
+                {narrative.solution_simple && (
                   <div>
                     <h4 className="font-semibold text-foreground mb-2">The Solution:</h4>
-                    <p className="text-muted-foreground">{narrative.solution}</p>
+                    <p className="text-muted-foreground">{narrative.solution_simple}</p>
                   </div>
                 )}
                 
-                {narrative.impact && (
+                {narrative.impact_simple && (
                   <div>
                     <h4 className="font-semibold text-foreground mb-2">The IMPACT:</h4>
-                    <p className="text-muted-foreground">{narrative.impact}</p>
+                    <p className="text-muted-foreground">{narrative.impact_simple}</p>
                   </div>
                 )}
               </div>
@@ -362,16 +368,93 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
           </Button>
           
           {/* Convert to Case Study - only show for proposals */}
-          {interviewState.userIntent === 'proposal' && (
+          {interviewState.userIntent === 'proposal' && !caseStudy && (
             <Button 
               onClick={handleConvertToCaseStudy}
+              disabled={isGeneratingCaseStudy}
               className="bg-blue-500 hover:bg-blue-600 text-white"
             >
               <Copy className="w-4 h-4 mr-2" />
-              Create Case Study
+              {isGeneratingCaseStudy ? 'Generating...' : 'Create Case Study'}
             </Button>
           )}
         </div>
+        
+        {/* Case Study Section - shown when generated */}
+        {caseStudy && (
+          <Card className="mt-8 border-blue-200 bg-blue-50/50">
+            <CardHeader className="bg-gradient-to-r from-blue-600 to-blue-700 text-white">
+              <CardTitle className="text-xl">{caseStudy.title}</CardTitle>
+              <p className="text-blue-100 text-sm">Completed project case study analysis</p>
+            </CardHeader>
+            
+            <CardContent className="p-6">
+              <div className="prose prose-sm max-w-none">
+                <div className="mb-6 p-4 bg-white rounded-lg border border-blue-200">
+                  <h3 className="text-blue-800 font-semibold mb-2">Executive Summary</h3>
+                  <p className="text-slate-700">{caseStudy.executiveSummary}</p>
+                </div>
+                
+                <div className="space-y-6">
+                  <div className="bg-white rounded-lg border border-blue-200 p-4">
+                    <h3 className="text-blue-800 font-semibold mb-3">{caseStudy.challenge.title}</h3>
+                    <div className="space-y-3 text-sm">
+                      <div>
+                        <h4 className="font-medium text-slate-800 mb-1">Situation:</h4>
+                        <p className="text-slate-600">{caseStudy.challenge.situation}</p>
+                      </div>
+                      <div>
+                        <h4 className="font-medium text-slate-800 mb-1">Problems:</h4>
+                        <p className="text-slate-600">{caseStudy.challenge.problems}</p>
+                      </div>
+                      <div className="p-3 bg-red-50 border border-red-200 rounded">
+                        <h4 className="font-medium text-red-800 mb-1">Impact:</h4>
+                        <p className="text-red-700 text-sm">{caseStudy.challenge.impact}</p>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="bg-white rounded-lg border border-blue-200 p-4">
+                    <h3 className="text-blue-800 font-semibold mb-3">{caseStudy.solution.title}</h3>
+                    <div className="space-y-3 text-sm">
+                      <div>
+                        <h4 className="font-medium text-slate-800 mb-1">Deployment:</h4>
+                        <p className="text-slate-600">{caseStudy.solution.deployment}</p>
+                      </div>
+                      <div>
+                        <h4 className="font-medium text-slate-800 mb-1">Operation:</h4>
+                        <p className="text-slate-600">{caseStudy.solution.operation}</p>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="bg-white rounded-lg border border-blue-200 p-4">
+                    <h3 className="text-blue-800 font-semibold mb-3">{caseStudy.results.title}</h3>
+                    <div className="space-y-3 text-sm">
+                      <div className="p-3 bg-green-50 border border-green-200 rounded">
+                        <h4 className="font-medium text-green-800 mb-1">Savings Achieved:</h4>
+                        <p className="text-green-700 text-sm">{caseStudy.results.savings}</p>
+                      </div>
+                      <div className="p-3 bg-blue-50 border border-blue-200 rounded">
+                        <h4 className="font-medium text-blue-800 mb-1">ROI Delivered:</h4>
+                        <p className="text-blue-700 text-sm">{caseStudy.results.roi}</p>
+                      </div>
+                      <div>
+                        <h4 className="font-medium text-slate-800 mb-1">Additional Benefits:</h4>
+                        <p className="text-slate-600">{caseStudy.results.benefits}</p>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                    <h3 className="text-blue-800 font-semibold mb-2">Key Learnings:</h3>
+                    <p className="text-blue-800 text-sm">{caseStudy.lessons}</p>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
       </CardContent>
     </Card>
   );

@@ -120,7 +120,6 @@ export interface BusinessCaseNarrative {
   
   // Legacy simple format (for backwards compatibility)
   problem?: string;
-  solution?: string;
-  impact?: string;
-  impact: string;
+  solution_simple?: string;
+  impact_simple?: string;
 }

@@ -319,6 +319,106 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Generate case study narrative for existing proposal
+  app.post("/api/interviews/:id/case-study", async (req, res) => {
+    try {
+      const interview = await storage.getInterview(req.params.id);
+      
+      if (!interview) {
+        return res.status(404).json({ message: "Interview not found" });
+      }
+
+      const calc = interview.calculations as Calculations;
+      const responses = interview.responses as any;
+      
+      // Generate rich narrative based on responses - rewrite user inputs professionally
+      const processName = responses.process_description ? 
+        responses.process_description.toLowerCase().replace(/[^\w\s]/g, '') : "manual process";
+      
+      // Professional rewrite of process steps
+      const processSteps = responses.process_steps ? 
+        responses.process_steps.toLowerCase()
+          .replace(/^\d+\.\s*/, '') // Remove numbering
+          .replace(/,\s*\d+\.\s*/g, ', then ') // Replace numbered steps
+          .replace(/\s+/g, ' ')
+          .trim() : "multiple coordinated manual steps";
+      
+      // Professional rewrite of error types
+      const errorTypes = responses.common_errors ? 
+        responses.common_errors.toLowerCase()
+          .replace(/typos?/gi, 'data entry errors')
+          .replace(/wrong\s+/gi, 'incorrect ')
+          .replace(/forgetting/gi, 'omitting required steps such as')
+          .replace(/mistakes?/gi, 'process deviations') : "process inconsistencies and quality issues";
+      
+      // Professional rewrite of error discovery
+      const errorDiscovery = responses.error_discovery ? 
+        responses.error_discovery.toLowerCase()
+          .replace(/user calls?/gi, 'stakeholders report issues')
+          .replace(/client complains?/gi, 'customer feedback indicates problems')
+          .replace(/audit reveals?/gi, 'systematic reviews identify') : "issues are identified through various channels";
+      
+      // Professional rewrite of error impacts  
+      const errorImpacts = responses.error_impact ? 
+        responses.error_impact.toLowerCase()
+          .replace(/upset\s+/gi, 'dissatisfied ')
+          .replace(/lost\s+billable\s+time/gi, 'reduced operational efficiency')
+          .replace(/work\s+overtime/gi, 'require additional resource allocation') : "operational disruptions and stakeholder dissatisfaction";
+      
+      // Professional rewrite of automation approach
+      const automationApproach = responses.automation_approach ? 
+        responses.automation_approach.toLowerCase()
+          .replace(/form\s+submission\s+triggers?/gi, 'form-based workflow initiation')
+          .replace(/api\s+calls?/gi, 'programmatic integration')
+          .replace(/scheduled\s+to\s+run/gi, 'automated execution on a') : "systematic automated processing";
+      
+      // Professional rewrite of customer interaction improvements
+      const customerInteraction = responses.customer_interaction ? 
+        responses.customer_interaction.toLowerCase()
+          .replace(/self-service\s+portal/gi, 'customer self-service capabilities')
+          .replace(/eliminates\s+phone\s+calls?/gi, 'reduces manual communication overhead')
+          .replace(/automatic\s+notifications?/gi, 'proactive status communications') : "";
+      
+      // Professional rewrite of ongoing services
+      const ongoingServices = responses.ongoing_services_needed ? 
+        responses.ongoing_services_needed.toLowerCase()
+          .replace(/platform\s+subscription/gi, 'automation platform licensing')
+          .replace(/api\s+usage\s+fees?/gi, 'per-transaction service costs')
+          .replace(/cloud\s+storage/gi, 'cloud infrastructure resources') : "operational service dependencies";
+
+      const caseStudy = {
+        title: `IMPACT Case Study: ${processName.charAt(0).toUpperCase() + processName.slice(1)} Automation Results`,
+        executiveSummary: `This case study documents the successful automation of ${processName}, which eliminated $${calc.total_monthly_manual_cost?.toFixed(0)} in monthly manual costs and delivered $${calc.net_monthly_savings?.toFixed(0)} in monthly savings. The project exceeded expectations with a ${calc.payback_period_months?.toFixed(1)}-month payback period.`,
+        
+        challenge: {
+          title: "Business Challenge",
+          situation: `Prior to automation, ${processName} required ${processSteps.toLowerCase()}, consuming ${(((calc.manual_time_per_task || 0) * (calc.task_frequency_per_month || 0)) / 60).toFixed(1)} hours monthly of skilled labor at $${calc.primary_employee_hourly_rate}/hour${calc.additional_people_cost ? ` plus additional team member costs` : ''}.`,
+          problems: `The manual process suffered from quality issues including ${errorTypes.toLowerCase()}. These errors were typically discovered when ${errorDiscovery.toLowerCase()}, requiring an average of ${calc.rework_time_per_error} minutes to resolve. The resulting ${errorImpacts.toLowerCase()} created additional operational burden and costs.`,
+          impact: `Total monthly cost reached $${calc.total_monthly_manual_cost?.toFixed(0)}, with $${calc.monthly_time_cost?.toFixed(0)} in direct labor and $${calc.total_monthly_risk_cost?.toFixed(0)} in risk-related expenses.`
+        },
+        
+        solution: {
+          title: "Implementation Approach",
+          deployment: `The automation solution was implemented using ${automationApproach} with ${calc.dev_time_hours} hours of development effort, requiring a total investment of $${calc.one_time_investment_cost?.toFixed(0)}${calc.one_time_tooling_costs ? ` including $${calc.one_time_tooling_costs} for necessary tools and infrastructure` : ''}. ${customerInteraction ? `The implementation included ${customerInteraction} to enhance the user experience.` : ''}`,
+          operation: `The automated system now operates with minimal oversight, requiring only ${calc.monthly_maintenance_hours} hours monthly for monitoring and maintenance. Operations depend on ${ongoingServices}, with monthly costs of $${calc.monthly_automation_cost?.toFixed(0)} total.`
+        },
+        
+        results: {
+          title: "Measured Business Impact",
+          savings: `The automation eliminated all manual processing costs while requiring only $${calc.monthly_automation_cost?.toFixed(0)} monthly for operation and maintenance. This delivered net monthly savings of $${calc.net_monthly_savings?.toFixed(0)}.`,
+          roi: `The project achieved full payback in ${calc.payback_period_months?.toFixed(1)} months and delivered a first-year ROI of ${calc.first_year_roi_percent?.toFixed(1)}%. Annual savings total $${calc.annual_savings?.toFixed(0)}.`,
+          benefits: `Beyond quantifiable savings, the automation eliminated quality risks, improved process consistency, freed up skilled team members for strategic work, and enhanced compliance reporting capabilities.`
+        },
+        
+        lessons: `This successful automation demonstrates the value of systematic process analysis and ROI-driven decision making. The IMPACT framework provided clear visibility into costs, risks, and returns, enabling confident investment decisions and measurable business results.`
+      };
+      
+      res.json({ caseStudy });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to generate case study" });
+    }
+  });
+
   // Convert proposal to case study
   app.post("/api/interviews/:id/convert-to-case-study", async (req, res) => {
     try {
