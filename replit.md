@@ -4,6 +4,10 @@
 
 This is a full-stack web application that helps users build compelling business cases for automation projects using the IMPACT framework. The application guides users through a structured interview process to calculate ROI, payback periods, and generate comprehensive business case narratives for either future automation proposals or completed automation case studies.
 
+## Configuration
+
+Bot name and messaging can be easily changed by updating `client/src/config/constants.ts` - currently set to "Roy".
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
