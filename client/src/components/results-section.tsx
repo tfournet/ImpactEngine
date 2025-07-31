@@ -4,18 +4,18 @@ import { Badge } from "@/components/ui/badge";
 import { FileText, FileSpreadsheet, Share, DollarSign, Calendar, TrendingUp, Copy } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import type { InterviewState, BusinessCaseNarrative, CaseStudyNarrative } from "@/types/interview";
+import type { InterviewState } from "@/types/interview";
 import { useState } from "react";
 
 interface ResultsSectionProps {
   interviewState: InterviewState;
-  narrative: BusinessCaseNarrative | null;
+  narrative: any;
 }
 
 export default function ResultsSection({ interviewState, narrative }: ResultsSectionProps) {
   const calc = interviewState.calculations;
   const { toast } = useToast();
-  const [caseStudy, setCaseStudy] = useState<CaseStudyNarrative | null>(null);
+  const [caseStudy, setCaseStudy] = useState<any>(null);
   const [isGeneratingCaseStudy, setIsGeneratingCaseStudy] = useState(false);
 
   const handleConvertToCaseStudy = async () => {

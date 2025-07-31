@@ -200,14 +200,7 @@ export const IMPACT_STEPS: IMPACTStep[] = [
         validation: { required: true }
       },
 
-      {
-        id: "total_monthly_automation_costs",
-        text: "What is the total estimated monthly cost for all ongoing automation services and resources?",
-        example: "Include platform subscription, API usage fees, cloud storage, and any other recurring costs. For example: $150 for platform + $50 for API calls = $200 total.",
-        field: "total_monthly_automation_costs",
-        type: "number",
-        validation: { required: true, min: 0 }
-      }
+
     ]
   },
   {

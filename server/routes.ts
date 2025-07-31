@@ -89,10 +89,25 @@ class IMPACTCalculator {
       calc.monthly_maintenance_hours = parseFloat(data.monthly_maintenance_hours);
       const maintenanceCost = calc.monthly_maintenance_hours * calc.dev_hourly_rate;
       
-      // Use the new consolidated monthly costs field
-      const totalMonthlyCosts = data.total_monthly_automation_costs ? parseFloat(data.total_monthly_automation_costs) : 0;
-      calc.total_monthly_automation_costs = totalMonthlyCosts;
-      calc.monthly_automation_cost = maintenanceCost + totalMonthlyCosts;
+      // Calculate total monthly costs from ongoing services description
+      let estimatedMonthlyCosts = 0;
+      if (data.ongoing_services_needed) {
+        const services = data.ongoing_services_needed.toLowerCase();
+        // Extract numerical values and estimate costs
+        const numbers = services.match(/\$?(\d+)/g);
+        if (numbers) {
+          estimatedMonthlyCosts = numbers.reduce((sum, num) => sum + parseInt(num.replace('$', '')), 0);
+        } else {
+          // Provide reasonable estimates based on service types mentioned
+          if (services.includes('platform') || services.includes('subscription')) estimatedMonthlyCosts += 100;
+          if (services.includes('api') || services.includes('usage')) estimatedMonthlyCosts += 50;
+          if (services.includes('storage') || services.includes('cloud')) estimatedMonthlyCosts += 25;
+          if (services.includes('sms') || services.includes('email')) estimatedMonthlyCosts += 30;
+        }
+      }
+      
+      calc.total_monthly_automation_costs = estimatedMonthlyCosts;
+      calc.monthly_automation_cost = maintenanceCost + estimatedMonthlyCosts;
     }
     
     // Phase 3: Realize the IMPACT - Calculate Net Savings
@@ -267,10 +282,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
           
           currentState: {
             title: "Current Manual Process Analysis",
-            process: `The current ${processName} involves ${processSteps.toLowerCase()}. This process requires ${calc.manual_time_per_task || 0} minutes per execution and occurs ${calc.task_frequency_per_month || 0} times monthly, consuming ${(((calc.manual_time_per_task || 0) * (calc.task_frequency_per_month || 0)) / 60).toFixed(1)} hours of skilled labor.`,
-            costs: `Direct labor costs total $${calc.monthly_time_cost?.toFixed(0)} monthly at a fully-loaded rate of $${calc.primary_employee_hourly_rate}/hour${calc.additional_people_cost ? ` plus $${calc.additional_people_cost?.toFixed(0)}/hour for additional team members involved` : ''}.`,
-            risks: `Quality and operational risks add significant hidden costs. ${errorTypes.charAt(0).toUpperCase() + errorTypes.slice(1)} occur approximately ${calc.error_rate_percent}% of the time. When ${errorDiscovery.toLowerCase()}, resolution typically requires ${calc.rework_time_per_error} minutes of additional work. These errors result in ${errorImpacts.toLowerCase()}, contributing an additional $${calc.total_monthly_risk_cost?.toFixed(0)} in monthly risk-related costs.`,
-            totalCost: `The total monthly cost of the current manual approach is $${calc.total_monthly_manual_cost?.toFixed(0)}, representing $${((calc.total_monthly_manual_cost || 0) * 12).toFixed(0)} annually.`
+            process: `Our analysis reveals that ${processName} currently operates through a series of manual interventions requiring ${processSteps.toLowerCase()}. Each execution demands ${calc.manual_time_per_task || 0} minutes of focused attention from skilled personnel. With ${calc.task_frequency_per_month || 0} monthly occurrences, this process consumes ${(((calc.manual_time_per_task || 0) * (calc.task_frequency_per_month || 0)) / 60).toFixed(1)} hours of valuable human capital that could be deployed on strategic initiatives.`,
+            costs: `The financial burden of manual execution totals $${calc.monthly_time_cost?.toFixed(0)} monthly, calculated at a fully-loaded rate of $${calc.primary_employee_hourly_rate}/hour for primary personnel${calc.additional_people_cost ? `, with additional team member involvement contributing $${calc.additional_people_cost?.toFixed(0)} monthly in collaborative overhead` : ''}. This represents a significant recurring operational expense that scales directly with process volume.`,
+            risks: `Beyond direct labor costs, the manual nature of this process introduces substantial quality and operational risks. Our assessment identifies ${errorTypes.toLowerCase()} occurring at approximately ${calc.error_rate_percent}% frequency across all process executions. When ${errorDiscovery.toLowerCase()}, remediation efforts typically consume ${calc.rework_time_per_error} minutes of unplanned work. The resulting ${errorImpacts.toLowerCase()} create cascading operational disruptions, generating an additional $${calc.total_monthly_risk_cost?.toFixed(0)} monthly in hidden costs through reduced efficiency, stakeholder management, and corrective actions.`,
+            totalCost: `The comprehensive monthly cost of maintaining the current manual approach reaches $${calc.total_monthly_manual_cost?.toFixed(0)}, representing an annual operational burden of $${((calc.total_monthly_manual_cost || 0) * 12).toFixed(0)}. This substantial investment in manual processes presents a compelling automation opportunity.`
           },
           
           proposedSolution: {
