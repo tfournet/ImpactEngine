@@ -91,6 +91,7 @@ class IMPACTCalculator {
       
       // Use the new consolidated monthly costs field
       const totalMonthlyCosts = data.total_monthly_automation_costs ? parseFloat(data.total_monthly_automation_costs) : 0;
+      calc.total_monthly_automation_costs = totalMonthlyCosts;
       calc.monthly_automation_cost = maintenanceCost + totalMonthlyCosts;
     }
     
@@ -276,7 +277,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             title: "Automation Solution Overview",
             approach: `The proposed automation solution will implement ${automationApproach} to eliminate manual intervention in ${processName}. This approach will reduce execution time to near-zero and virtually eliminate human error. ${customerInteraction ? `Additionally, ${customerInteraction} will improve the overall customer experience and reduce support overhead.` : ''} The solution will require ${calc.dev_time_hours || 0} hours of development at $${calc.dev_hourly_rate || 0}/hour.`,
             investment: `Initial investment includes $${(((calc.dev_time_hours || 0) * (calc.dev_hourly_rate || 0))).toFixed(0)} for development and implementation${calc.one_time_tooling_costs ? `, plus $${calc.one_time_tooling_costs} for tooling and setup costs` : ''}. Total one-time investment: $${calc.one_time_investment_cost?.toFixed(0)}.`,
-            ongoing: `Ongoing operational costs will be minimal, requiring only ${calc.monthly_maintenance_hours || 0} hours monthly for monitoring and maintenance. The solution will depend on ${ongoingServices} with associated costs of $${calc.monthly_platform_subscription || 0} for platform licensing${calc.monthly_api_and_usage_costs ? `, $${calc.monthly_api_and_usage_costs} for usage-based services` : ''}${calc.other_monthly_costs ? `, and $${calc.other_monthly_costs} for additional operational dependencies` : ''}. Total monthly operational cost: $${calc.monthly_automation_cost?.toFixed(0)}.`
+            ongoing: `Ongoing operational costs will be minimal, requiring only ${calc.monthly_maintenance_hours || 0} hours monthly for monitoring and maintenance. The solution will depend on ${ongoingServices} with total monthly service costs of $${calc.total_monthly_automation_costs || 0}. Total monthly operational cost: $${calc.monthly_automation_cost?.toFixed(0)}.`
           },
           
           impactAnalysis: {

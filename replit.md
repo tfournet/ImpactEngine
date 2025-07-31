@@ -106,6 +106,13 @@ Interview approach: First ask about the process itself, then use conversational 
 - **Professional Narrative Rewriting**: Business cases now rewrite user inputs into professional language instead of copying verbatim
 - **Better Scroll Behavior**: Fixed chat interface scrolling issues to keep input area visible and prevent aggressive auto-scrolling
 
+### Technical Fixes (Current Session)
+- **Consolidated Ongoing Costs**: Replaced individual cost fields (platform subscription, API usage, other costs) with single consolidated field to eliminate duplicate questions
+- **Enhanced Additional People Calculation**: Added proper calculation support for additional people costs with dedicated time and hourly rate tracking
+- **Fixed ROI Calculation Errors**: Implemented proper divide-by-zero protection and handling for scenarios with no upfront investment
+- **Updated Type Definitions**: Synchronized client and server type definitions to match new consolidated cost structure
+- **Enhanced Calculation Display**: Improved chat interface to show detailed cost breakdowns including additional people costs and ROI metrics
+
 ### Enhanced Narrative Generation
 - **Rich Storytelling**: Upgraded from simple 3-sentence summaries to comprehensive business narratives
 - **Contextual Content**: Narratives now incorporate specific process details, error types, and user responses
