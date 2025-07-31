@@ -28,18 +28,18 @@ export default function ChatInterface({ interviewState, onStateUpdate, onComplet
         "Welcome! I'm here to help you build a compelling business case for automation using the IMPACT framework.",
         false,
         <div className="mt-3 space-y-2">
-          <p className="text-slate-700 mb-3">Are you here to build a business case for a <strong>future automation (Proposal)</strong> or to tell the story of a <strong>completed automation (Case Study)</strong>?</p>
+          <p className="text-card-foreground mb-3">Are you here to build a business case for a <strong>future automation (Proposal)</strong> or to tell the story of a <strong>completed automation (Case Study)</strong>?</p>
           <div className="flex flex-col sm:flex-row gap-2">
             <Button
               onClick={() => handleIntentSelection('proposal')}
-              className="bg-blue-600 hover:bg-blue-700 text-white"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground"
             >
               <Calculator className="w-4 h-4 mr-2" />
               Future Automation (Proposal)
             </Button>
             <Button
               onClick={() => handleIntentSelection('case_study')}
-              className="bg-blue-500 hover:bg-blue-600 text-white"
+              className="bg-secondary hover:bg-secondary/90 text-secondary-foreground border-primary"
               variant="outline"
             >
               📈 Completed Automation (Case Study)
@@ -210,14 +210,14 @@ ${nextStep.questions[0].text}
   return (
     <Card className="h-full flex flex-col">
       {/* Chat Header */}
-      <div className="msp-gradient px-6 py-4 wave-bg">
+      <div className="gradient-primary px-6 py-4 wave-bg">
         <div className="flex items-center space-x-3">
           <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
             <Bot className="text-white" size={20} />
           </div>
           <div>
             <h2 className="text-white font-semibold">AI ROI Consultant</h2>
-            <p className="text-blue-100 text-sm">I'll guide you through the IMPACT framework</p>
+            <p className="text-white/80 text-sm">I'll guide you through the IMPACT framework</p>
           </div>
           {interviewState.userIntent && (
             <Badge variant="secondary" className="ml-auto bg-white/20 text-white border-white/30">
@@ -232,24 +232,24 @@ ${nextStep.questions[0].text}
         {messages.map((message) => (
           <div key={message.id} className={`chat-bubble ${message.type === 'user' ? 'flex justify-end' : 'flex items-start space-x-3'}`}>
             {message.type === 'bot' && (
-              <div className="w-8 h-8 msp-gradient rounded-full flex items-center justify-center flex-shrink-0">
+              <div className="w-8 h-8 gradient-primary rounded-full flex items-center justify-center flex-shrink-0">
                 <Bot className="text-white" size={16} />
               </div>
             )}
             
             <div className={`max-w-lg ${
               message.type === 'user' 
-                ? 'bg-blue-600 text-white px-4 py-3 rounded-2xl rounded-tr-md'
-                : 'bg-slate-100 rounded-2xl rounded-tl-md px-4 py-3'
+                ? 'bg-primary text-primary-foreground px-4 py-3 rounded-2xl rounded-tr-md'
+                : 'bg-card text-card-foreground rounded-2xl rounded-tl-md px-4 py-3 border border-border'
             }`}>
               {message.type === 'user' ? (
                 <p>{message.content}</p>
               ) : (
                 <div 
-                  className="text-slate-800 prose prose-sm max-w-none"
+                  className="prose prose-sm max-w-none prose-invert"
                   dangerouslySetInnerHTML={{ 
                     __html: message.content.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-                      .replace(/\*(.*?)\*/g, '<em class="text-slate-600 text-sm">$1</em>')
+                      .replace(/\*(.*?)\*/g, '<em class="text-muted-foreground text-sm">$1</em>')
                       .replace(/\n/g, '<br/>')
                   }}
                 />
@@ -257,8 +257,8 @@ ${nextStep.questions[0].text}
             </div>
 
             {message.type === 'user' && (
-              <div className="w-8 h-8 bg-slate-600 rounded-full flex items-center justify-center flex-shrink-0">
-                <User className="text-white" size={16} />
+              <div className="w-8 h-8 bg-muted rounded-full flex items-center justify-center flex-shrink-0">
+                <User className="text-muted-foreground" size={16} />
               </div>
             )}
           </div>
@@ -267,14 +267,14 @@ ${nextStep.questions[0].text}
         {isTyping && (
           <div className="chat-bubble typing-indicator">
             <div className="flex items-start space-x-3">
-              <div className="w-8 h-8 msp-gradient rounded-full flex items-center justify-center">
+              <div className="w-8 h-8 gradient-primary rounded-full flex items-center justify-center">
                 <Bot className="text-white" size={16} />
               </div>
-              <div className="bg-slate-100 rounded-2xl rounded-tl-md px-4 py-3">
+              <div className="bg-card border border-border rounded-2xl rounded-tl-md px-4 py-3">
                 <div className="flex space-x-1">
-                  <div className="w-2 h-2 bg-slate-400 rounded-full animate-bounce"></div>
-                  <div className="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style={{animationDelay: '0.1s'}}></div>
-                  <div className="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style={{animationDelay: '0.2s'}}></div>
+                  <div className="w-2 h-2 bg-primary rounded-full animate-bounce"></div>
+                  <div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{animationDelay: '0.1s'}}></div>
+                  <div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{animationDelay: '0.2s'}}></div>
                 </div>
               </div>
             </div>
@@ -285,7 +285,7 @@ ${nextStep.questions[0].text}
       </div>
 
       {/* Input Area */}
-      <div className="border-t border-slate-200 p-4">
+      <div className="border-t border-border p-4">
         <div className="flex space-x-3">
           <Input
             value={currentInput}
@@ -298,13 +298,13 @@ ${nextStep.questions[0].text}
           <Button 
             onClick={handleSendMessage}
             disabled={!currentInput.trim() || !interviewState.userIntent}
-            className="bg-blue-600 hover:bg-blue-700"
+            className="bg-primary hover:bg-primary/90"
           >
             <Send size={16} />
           </Button>
         </div>
-        <p className="text-xs text-slate-500 mt-2">
-          💡 I'll ask follow-up questions if your answer suggests complexity
+        <p className="text-xs text-muted-foreground mt-2">
+          I'll ask follow-up questions if your answer suggests complexity
         </p>
       </div>
     </Card>

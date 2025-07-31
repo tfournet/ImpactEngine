@@ -125,25 +125,25 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-background">
       {/* Header */}
-      <header className="bg-white shadow-sm border-b border-slate-200">
+      <header className="bg-card shadow-sm border-b border-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 msp-gradient rounded-lg flex items-center justify-center">
+              <div className="w-10 h-10 gradient-primary rounded-lg flex items-center justify-center">
                 <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
                   <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
               </div>
               <div>
-                <h1 className="text-xl font-bold text-slate-900">IMPACT Framework</h1>
-                <p className="text-sm text-slate-600">Automation ROI Calculator</p>
+                <h1 className="text-xl font-bold text-foreground">IMPACT Framework</h1>
+                <p className="text-sm text-muted-foreground">Automation ROI Calculator</p>
               </div>
             </div>
             <div className="flex items-center space-x-4">
-              <div className="text-sm text-slate-600">
-                <span className="font-medium msp-gradient-text">MSP</span>Flow Conference
+              <div className="text-sm text-muted-foreground">
+                <span className="font-medium gradient-text">Business Case Builder</span>
               </div>
             </div>
           </div>
@@ -177,17 +177,17 @@ export default function Home() {
         />
       </div>
 
-      {/* MSPFlow Branding Footer */}
-      <footer className="bg-white border-t border-slate-200 mt-16">
+      {/* Footer */}
+      <footer className="bg-card border-t border-border mt-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
-              <div className="msp-gradient-text font-bold text-lg">MSPFlow</div>
-              <span className="text-slate-400">|</span>
-              <span className="text-slate-600">IMPACT Framework Calculator</span>
+              <div className="gradient-text font-bold text-lg">IMPACT</div>
+              <span className="text-muted-foreground">|</span>
+              <span className="text-muted-foreground">Automation ROI Framework</span>
             </div>
-            <div className="text-sm text-slate-500">
-              Powered by the MSP automation community
+            <div className="text-sm text-muted-foreground">
+              Built for automation professionals
             </div>
           </div>
         </div>

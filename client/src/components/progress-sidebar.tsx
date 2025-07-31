@@ -36,13 +36,13 @@ export default function ProgressSidebar({ interviewState, onReset }: ProgressSid
       {/* Progress Card */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-slate-900">Interview Progress</CardTitle>
+          <CardTitle className="text-foreground">Interview Progress</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           {/* Phase Progress */}
           <div>
             <div className="flex justify-between text-sm mb-2">
-              <span className="text-slate-600">Phase 1: Quantify Problem</span>
+              <span className="text-muted-foreground">Phase 1: Quantify Problem</span>
               <Badge variant={phase1Progress.completed === phase1Progress.total ? "default" : "secondary"}>
                 {phase1Progress.completed}/{phase1Progress.total}
               </Badge>
@@ -55,7 +55,7 @@ export default function ProgressSidebar({ interviewState, onReset }: ProgressSid
           
           <div>
             <div className="flex justify-between text-sm mb-2">
-              <span className={phase2Progress.completed > 0 ? "text-slate-600" : "text-slate-400"}>
+              <span className={phase2Progress.completed > 0 ? "text-muted-foreground" : "text-muted-foreground/50"}>
                 Phase 2: Define Solution
               </span>
               <Badge variant={phase2Progress.completed === phase2Progress.total ? "default" : "secondary"}>
@@ -70,7 +70,7 @@ export default function ProgressSidebar({ interviewState, onReset }: ProgressSid
           
           <div>
             <div className="flex justify-between text-sm mb-2">
-              <span className={interviewState.isComplete ? "text-slate-600" : "text-slate-400"}>
+              <span className={interviewState.isComplete ? "text-muted-foreground" : "text-muted-foreground/50"}>
                 Phase 3: Realize IMPACT
               </span>
               <Badge variant={interviewState.isComplete ? "default" : "secondary"}>
@@ -84,10 +84,10 @@ export default function ProgressSidebar({ interviewState, onReset }: ProgressSid
           </div>
 
           {/* Overall Progress */}
-          <div className="pt-4 border-t border-slate-200">
+          <div className="pt-4 border-t border-border">
             <div className="flex justify-between text-sm mb-2">
-              <span className="font-medium text-slate-900">Overall Progress</span>
-              <span className="font-medium text-blue-600">{Math.round(overallProgress)}%</span>
+              <span className="font-medium text-foreground">Overall Progress</span>
+              <span className="font-medium text-primary">{Math.round(overallProgress)}%</span>
             </div>
             <Progress value={overallProgress} className="h-3" />
           </div>
@@ -97,33 +97,33 @@ export default function ProgressSidebar({ interviewState, onReset }: ProgressSid
       {/* Current Calculations Card */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-slate-900">Live Calculations</CardTitle>
+          <CardTitle className="text-foreground">Live Calculations</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          <div className="flex justify-between items-center py-2 border-b border-slate-100">
-            <span className="text-sm text-slate-600">Monthly Manual Cost</span>
-            <span className="font-medium text-slate-900">
+          <div className="flex justify-between items-center py-2 border-b border-border">
+            <span className="text-sm text-muted-foreground">Monthly Manual Cost</span>
+            <span className="font-medium text-foreground">
               {formatCurrency(interviewState.calculations.total_monthly_manual_cost)}
             </span>
           </div>
           
-          <div className="flex justify-between items-center py-2 border-b border-slate-100">
-            <span className="text-sm text-slate-600">Monthly Risk Cost</span>
-            <span className="font-medium text-slate-900">
+          <div className="flex justify-between items-center py-2 border-b border-border">
+            <span className="text-sm text-muted-foreground">Monthly Risk Cost</span>
+            <span className="font-medium text-foreground">
               {formatCurrency(interviewState.calculations.total_monthly_risk_cost)}
             </span>
           </div>
           
-          <div className="flex justify-between items-center py-2 border-b border-slate-100">
-            <span className="text-sm text-slate-600">Implementation Cost</span>
-            <span className="font-medium text-slate-900">
+          <div className="flex justify-between items-center py-2 border-b border-border">
+            <span className="text-sm text-muted-foreground">Implementation Cost</span>
+            <span className="font-medium text-foreground">
               {formatCurrency(interviewState.calculations.one_time_investment_cost)}
             </span>
           </div>
           
-          <div className="flex justify-between items-center py-3 bg-gradient-to-r from-green-50 to-blue-50 rounded-lg px-3">
-            <span className="text-sm font-medium text-slate-900">Net Monthly Savings</span>
-            <span className="font-bold text-green-600">
+          <div className="flex justify-between items-center py-3 bg-primary/10 rounded-lg px-3 border border-primary/20">
+            <span className="text-sm font-medium text-foreground">Net Monthly Savings</span>
+            <span className="font-bold text-primary">
               {formatCurrency(interviewState.calculations.net_monthly_savings)}
             </span>
           </div>
@@ -133,7 +133,7 @@ export default function ProgressSidebar({ interviewState, onReset }: ProgressSid
       {/* Framework Steps Card */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-slate-900">IMPACT Steps</CardTitle>
+          <CardTitle className="text-foreground">IMPACT Steps</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3 text-sm">
           {IMPACT_STEPS.map((step) => {
@@ -146,17 +146,17 @@ export default function ProgressSidebar({ interviewState, onReset }: ProgressSid
                   completed 
                     ? 'bg-green-500 text-white' 
                     : current 
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-slate-300 text-slate-600'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-muted text-muted-foreground'
                 }`}>
                   {step.id}
                 </div>
                 <span className={`${
                   completed 
-                    ? 'text-green-700' 
+                    ? 'text-green-400' 
                     : current 
-                      ? 'text-blue-700 font-medium'
-                      : 'text-slate-400'
+                      ? 'text-primary font-medium'
+                      : 'text-muted-foreground/70'
                 }`}>
                   {step.title}
                 </span>
@@ -169,7 +169,7 @@ export default function ProgressSidebar({ interviewState, onReset }: ProgressSid
       {/* Quick Actions */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-slate-900">Quick Actions</CardTitle>
+          <CardTitle className="text-foreground">Quick Actions</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           <Button 
@@ -192,7 +192,7 @@ export default function ProgressSidebar({ interviewState, onReset }: ProgressSid
           
           <Button 
             variant="outline" 
-            className="w-full justify-start text-blue-600 hover:text-blue-700"
+            className="w-full justify-start text-primary hover:text-primary/80"
             onClick={onReset}
           >
             <RotateCcw className="w-4 h-4 mr-3" />

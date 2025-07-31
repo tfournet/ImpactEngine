@@ -3,58 +3,60 @@
 @tailwind utilities;
 
 :root {
-  --background: hsl(0, 0%, 100%);
-  --foreground: hsl(20, 14.3%, 4.1%);
-  --muted: hsl(60, 4.8%, 95.9%);
-  --muted-foreground: hsl(25, 5.3%, 44.7%);
-  --popover: hsl(0, 0%, 100%);
-  --popover-foreground: hsl(20, 14.3%, 4.1%);
-  --card: hsl(0, 0%, 100%);
-  --card-foreground: hsl(20, 14.3%, 4.1%);
-  --border: hsl(20, 5.9%, 90%);
-  --input: hsl(20, 5.9%, 90%);
-  --primary: hsl(30, 100%, 50%);
-  --primary-foreground: hsl(0, 0%, 100%);
-  --secondary: hsl(60, 4.8%, 95.9%);
-  --secondary-foreground: hsl(24, 9.8%, 10%);
-  --accent: hsl(60, 4.8%, 95.9%);
-  --accent-foreground: hsl(24, 9.8%, 10%);
+  --background: hsl(220, 26%, 14%);
+  --foreground: hsl(0, 0%, 98%);
+  --muted: hsl(220, 26%, 18%);
+  --muted-foreground: hsl(220, 9%, 46%);
+  --popover: hsl(220, 26%, 14%);
+  --popover-foreground: hsl(0, 0%, 98%);
+  --card: hsl(220, 26%, 18%);
+  --card-foreground: hsl(0, 0%, 98%);
+  --border: hsl(220, 13%, 28%);
+  --input: hsl(220, 13%, 28%);
+  --primary: hsl(188, 94%, 43%);
+  --primary-foreground: hsl(220, 26%, 14%);
+  --secondary: hsl(220, 26%, 18%);
+  --secondary-foreground: hsl(0, 0%, 98%);
+  --accent: hsl(220, 26%, 18%);
+  --accent-foreground: hsl(0, 0%, 98%);
   --destructive: hsl(0, 84.2%, 60.2%);
   --destructive-foreground: hsl(60, 9.1%, 97.8%);
-  --ring: hsl(20, 14.3%, 4.1%);
+  --ring: hsl(188, 94%, 43%);
   --radius: 0.5rem;
   
-  /* MSPFlow-inspired colors */
-  --msp-blue: hsl(225, 73%, 57%);
-  --msp-light-blue: hsl(217, 91%, 60%);
-  --msp-cyan: hsl(188, 94%, 43%);
-  --msp-dark-blue: hsl(225, 73%, 45%);
+  /* Dark theme colors */
+  --dark-blue: hsl(220, 26%, 14%);
+  --darker-blue: hsl(220, 26%, 10%);
+  --teal: hsl(188, 94%, 43%);
+  --light-teal: hsl(188, 94%, 55%);
+  --dark-gray: hsl(220, 13%, 28%);
 }
 
 .dark {
-  --background: hsl(240, 10%, 3.9%);
+  --background: hsl(220, 26%, 14%);
   --foreground: hsl(0, 0%, 98%);
-  --muted: hsl(240, 3.7%, 15.9%);
-  --muted-foreground: hsl(240, 5%, 64.9%);
-  --popover: hsl(240, 10%, 3.9%);
+  --muted: hsl(220, 26%, 18%);
+  --muted-foreground: hsl(220, 9%, 46%);
+  --popover: hsl(220, 26%, 14%);
   --popover-foreground: hsl(0, 0%, 98%);
-  --card: hsl(240, 10%, 3.9%);
+  --card: hsl(220, 26%, 18%);
   --card-foreground: hsl(0, 0%, 98%);
-  --border: hsl(240, 3.7%, 15.9%);
-  --input: hsl(240, 3.7%, 15.9%);
-  --primary: hsl(30, 100%, 50%);
-  --primary-foreground: hsl(0, 0%, 100%);
-  --secondary: hsl(240, 3.7%, 15.9%);
+  --border: hsl(220, 13%, 28%);
+  --input: hsl(220, 13%, 28%);
+  --primary: hsl(188, 94%, 43%);
+  --primary-foreground: hsl(220, 26%, 14%);
+  --secondary: hsl(220, 26%, 18%);
   --secondary-foreground: hsl(0, 0%, 98%);
-  --accent: hsl(240, 3.7%, 15.9%);
+  --accent: hsl(220, 26%, 18%);
   --accent-foreground: hsl(0, 0%, 98%);
   --destructive: hsl(0, 62.8%, 30.6%);
   --destructive-foreground: hsl(0, 0%, 98%);
-  --ring: hsl(240, 4.9%, 83.9%);
-  --msp-blue: hsl(225, 73%, 57%);
-  --msp-light-blue: hsl(217, 91%, 60%);
-  --msp-cyan: hsl(188, 94%, 43%);
-  --msp-dark-blue: hsl(225, 73%, 45%);
+  --ring: hsl(188, 94%, 43%);
+  --dark-blue: hsl(220, 26%, 14%);
+  --darker-blue: hsl(220, 26%, 10%);
+  --teal: hsl(188, 94%, 43%);
+  --light-teal: hsl(188, 94%, 55%);
+  --dark-gray: hsl(220, 13%, 28%);
 }
 
 @layer base {
@@ -69,19 +71,19 @@
 }
 
 @layer components {
-  .msp-gradient {
-    background: linear-gradient(135deg, var(--msp-blue), var(--msp-cyan));
+  .gradient-primary {
+    background: linear-gradient(135deg, var(--dark-blue), var(--teal));
   }
   
-  .msp-gradient-text {
-    background: linear-gradient(135deg, var(--msp-blue), var(--msp-cyan));
+  .gradient-text {
+    background: linear-gradient(135deg, var(--light-teal), var(--teal));
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
   
   .wave-bg {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120'%3E%3Cpath d='M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z' fill='%23f0f9ff'%3E%3C/path%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120'%3E%3Cpath d='M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z' fill='rgba(14, 165, 233, 0.1)'%3E%3C/path%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-size: cover;
   }
@@ -92,6 +94,22 @@
   
   .typing-indicator {
     animation: pulse 1.5s ease-in-out infinite;
+  }
+
+  .bg-dark-primary {
+    background-color: var(--dark-blue);
+  }
+
+  .bg-darker-primary {
+    background-color: var(--darker-blue);
+  }
+
+  .text-teal {
+    color: var(--teal);
+  }
+
+  .border-dark {
+    border-color: var(--dark-gray);
   }
 }
 

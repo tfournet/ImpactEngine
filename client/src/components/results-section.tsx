@@ -41,9 +41,9 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
 
   return (
     <Card className="mt-8">
-      <CardHeader className="msp-gradient text-white">
+      <CardHeader className="gradient-primary text-white">
         <CardTitle className="text-xl">Your IMPACT Business Case</CardTitle>
-        <p className="text-blue-100">Complete ROI analysis and narrative</p>
+        <p className="text-white/80">Complete ROI analysis and narrative</p>
       </CardHeader>
       
       <CardContent className="p-6">
@@ -87,41 +87,41 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
         </div>
 
         {/* Business Case Narrative */}
-        <Card className="bg-slate-50 border-slate-200 mb-6">
+        <Card className="bg-card border-border mb-6">
           <CardHeader>
-            <CardTitle className="text-slate-900">Executive Summary</CardTitle>
+            <CardTitle className="text-foreground">Executive Summary</CardTitle>
           </CardHeader>
-          <CardContent className="prose prose-slate max-w-none">
+          <CardContent className="prose prose-invert max-w-none">
             <div className="space-y-4">
               {narrative.problem && (
                 <div>
-                  <h4 className="font-semibold text-slate-900 mb-2">The Problem:</h4>
-                  <p className="text-slate-700">{narrative.problem}</p>
+                  <h4 className="font-semibold text-foreground mb-2">The Problem:</h4>
+                  <p className="text-muted-foreground">{narrative.problem}</p>
                 </div>
               )}
               
               {narrative.challenge && (
                 <div>
-                  <h4 className="font-semibold text-slate-900 mb-2">The Challenge:</h4>
-                  <p className="text-slate-700">{narrative.challenge}</p>
+                  <h4 className="font-semibold text-foreground mb-2">The Challenge:</h4>
+                  <p className="text-muted-foreground">{narrative.challenge}</p>
                 </div>
               )}
               
               <div>
-                <h4 className="font-semibold text-slate-900 mb-2">The Solution:</h4>
-                <p className="text-slate-700">{narrative.solution}</p>
+                <h4 className="font-semibold text-foreground mb-2">The Solution:</h4>
+                <p className="text-muted-foreground">{narrative.solution}</p>
               </div>
               
               <div>
-                <h4 className="font-semibold text-slate-900 mb-2">The IMPACT:</h4>
-                <p className="text-slate-700">{narrative.impact}</p>
+                <h4 className="font-semibold text-foreground mb-2">The IMPACT:</h4>
+                <p className="text-muted-foreground">{narrative.impact}</p>
               </div>
             </div>
             
             {/* Intangible Benefits */}
-            <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
-              <h4 className="font-semibold text-blue-900 mb-3">Additional Intangible Benefits:</h4>
-              <ul className="text-blue-800 space-y-1 text-sm">
+            <div className="mt-6 p-4 bg-primary/10 rounded-lg border border-primary/20">
+              <h4 className="font-semibold text-primary mb-3">Additional Intangible Benefits:</h4>
+              <ul className="text-primary/80 space-y-1 text-sm">
                 <li>• Improved employee morale (freeing staff from tedious work)</li>
                 <li>• Enhanced service quality and consistency</li>
                 <li>• Increased security and compliance</li>
@@ -134,42 +134,42 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
         {/* Detailed Breakdown */}
         <Card className="mb-6">
           <CardHeader>
-            <CardTitle className="text-slate-900">Detailed Financial Breakdown</CardTitle>
+            <CardTitle className="text-foreground">Detailed Financial Breakdown</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <h4 className="font-semibold text-slate-900 mb-3">Current Costs (Monthly)</h4>
+                <h4 className="font-semibold text-foreground mb-3">Current Costs (Monthly)</h4>
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
-                    <span className="text-slate-600">Labor Cost:</span>
-                    <span className="font-medium">{formatCurrency(calc.monthly_time_cost)}</span>
+                    <span className="text-muted-foreground">Labor Cost:</span>
+                    <span className="font-medium text-foreground">{formatCurrency(calc.monthly_time_cost)}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-600">Risk/Error Cost:</span>
-                    <span className="font-medium">{formatCurrency(calc.total_monthly_risk_cost)}</span>
+                    <span className="text-muted-foreground">Risk/Error Cost:</span>
+                    <span className="font-medium text-foreground">{formatCurrency(calc.total_monthly_risk_cost)}</span>
                   </div>
-                  <div className="flex justify-between border-t pt-2 font-semibold">
-                    <span>Total Manual Cost:</span>
-                    <span className="text-red-600">{formatCurrency(calc.total_monthly_manual_cost)}</span>
+                  <div className="flex justify-between border-t border-border pt-2 font-semibold">
+                    <span className="text-foreground">Total Manual Cost:</span>
+                    <span className="text-red-400">{formatCurrency(calc.total_monthly_manual_cost)}</span>
                   </div>
                 </div>
               </div>
               
               <div>
-                <h4 className="font-semibold text-slate-900 mb-3">Automation Costs</h4>
+                <h4 className="font-semibold text-foreground mb-3">Automation Costs</h4>
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
-                    <span className="text-slate-600">One-time Investment:</span>
-                    <span className="font-medium">{formatCurrency(calc.one_time_investment_cost)}</span>
+                    <span className="text-muted-foreground">One-time Investment:</span>
+                    <span className="font-medium text-foreground">{formatCurrency(calc.one_time_investment_cost)}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-600">Monthly Operating:</span>
-                    <span className="font-medium">{formatCurrency(calc.monthly_automation_cost)}</span>
+                    <span className="text-muted-foreground">Monthly Operating:</span>
+                    <span className="font-medium text-foreground">{formatCurrency(calc.monthly_automation_cost)}</span>
                   </div>
-                  <div className="flex justify-between border-t pt-2 font-semibold">
-                    <span>Annual Savings:</span>
-                    <span className="text-green-600">{formatCurrency(calc.annual_savings)}</span>
+                  <div className="flex justify-between border-t border-border pt-2 font-semibold">
+                    <span className="text-foreground">Annual Savings:</span>
+                    <span className="text-green-400">{formatCurrency(calc.annual_savings)}</span>
                   </div>
                 </div>
               </div>
@@ -179,11 +179,11 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
 
         {/* Export Options */}
         <div className="flex flex-wrap gap-3">
-          <Button className="bg-red-600 hover:bg-red-700 text-white">
+          <Button className="bg-red-500 hover:bg-red-600 text-white">
             <FileText className="w-4 h-4 mr-2" />
             Export as PDF
           </Button>
-          <Button className="bg-green-600 hover:bg-green-700 text-white">
+          <Button className="bg-green-500 hover:bg-green-600 text-white">
             <FileSpreadsheet className="w-4 h-4 mr-2" />
             Export to Excel
           </Button>

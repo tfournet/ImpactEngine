@@ -22,8 +22,13 @@ export class MemStorage implements IStorage {
   async createInterview(insertInterview: InsertInterview): Promise<Interview> {
     const id = randomUUID();
     const interview: Interview = { 
-      ...insertInterview, 
       id,
+      userIntent: insertInterview.userIntent,
+      currentPhase: insertInterview.currentPhase ?? 1,
+      currentStep: insertInterview.currentStep ?? 'I',
+      responses: insertInterview.responses ?? {},
+      calculations: insertInterview.calculations ?? {},
+      isComplete: insertInterview.isComplete ?? 0,
       createdAt: new Date(),
       updatedAt: new Date()
     };
