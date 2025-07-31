@@ -10,6 +10,7 @@ Preferred communication style: Simple, everyday language.
 Design style: Dark theme with teal accents (inspired by MSPFlow website visual style)
 No branding references or mentions of MSPFlow in the application
 Data storage: In-memory only - no long-term data persistence required
+Interview approach: First ask about the process itself, then use conversational questions about risks rather than asking users to calculate percentages
 
 ## System Architecture
 

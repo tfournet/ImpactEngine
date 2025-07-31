@@ -17,12 +17,48 @@ class IMPACTCalculator {
       calc.monthly_time_cost = (calc.manual_time_per_task / 60) * calc.task_frequency_per_month * calc.employee_hourly_rate;
     }
     
-    // Phase 1: Quantify the Problem - Measure Manual Risk
-    if (data.error_rate_percent && data.rework_time_per_error && calc.task_frequency_per_month && calc.employee_hourly_rate) {
-      calc.error_rate_percent = parseFloat(data.error_rate_percent);
-      calc.rework_time_per_error = parseFloat(data.rework_time_per_error);
-      calc.direct_financial_loss_per_month = data.direct_financial_loss_per_month ? parseFloat(data.direct_financial_loss_per_month) : 0;
+    // Phase 1: Quantify the Problem - Measure Manual Risk (from conversational responses)
+    if (data.error_frequency && data.fixing_errors && calc.task_frequency_per_month && calc.employee_hourly_rate) {
+      // Estimate error rate from conversational description
+      const errorFreq = data.error_frequency.toLowerCase();
+      if (errorFreq.includes('1 in 10') || errorFreq.includes('10%')) {
+        calc.error_rate_percent = 10;
+      } else if (errorFreq.includes('1 in 20') || errorFreq.includes('5%')) {
+        calc.error_rate_percent = 5;
+      } else if (errorFreq.includes('20%') || errorFreq.includes('1 in 5')) {
+        calc.error_rate_percent = 20;
+      } else if (errorFreq.includes('rarely') || errorFreq.includes('uncommon')) {
+        calc.error_rate_percent = 2;
+      } else if (errorFreq.includes('often') || errorFreq.includes('frequent')) {
+        calc.error_rate_percent = 15;
+      } else {
+        calc.error_rate_percent = 8; // Default reasonable estimate
+      }
       
+      // Estimate rework time from conversational description
+      const fixingTime = data.fixing_errors.toLowerCase();
+      if (fixingTime.includes('5') || fixingTime.includes('quick')) {
+        calc.rework_time_per_error = 5;
+      } else if (fixingTime.includes('30') || fixingTime.includes('half hour')) {
+        calc.rework_time_per_error = 30;
+      } else if (fixingTime.includes('hour') || fixingTime.includes('60')) {
+        calc.rework_time_per_error = 60;
+      } else if (fixingTime.includes('15') || fixingTime.includes('quarter')) {
+        calc.rework_time_per_error = 15;
+      } else {
+        calc.rework_time_per_error = 20; // Default reasonable estimate
+      }
+      
+      // Estimate financial impact from error impact description
+      const errorImpact = data.error_impact ? data.error_impact.toLowerCase() : '';
+      let estimatedFinancialLoss = 0;
+      if (errorImpact.includes('revenue') || errorImpact.includes('billing') || errorImpact.includes('lost')) {
+        estimatedFinancialLoss = calc.monthly_time_cost * 0.1; // 10% of time cost as financial impact
+      } else if (errorImpact.includes('overtime') || errorImpact.includes('extra work')) {
+        estimatedFinancialLoss = calc.monthly_time_cost * 0.05; // 5% additional cost
+      }
+      
+      calc.direct_financial_loss_per_month = estimatedFinancialLoss;
       calc.monthly_rework_cost = (calc.task_frequency_per_month * (calc.error_rate_percent / 100)) * 
                                  (calc.rework_time_per_error / 60) * calc.employee_hourly_rate;
       calc.total_monthly_risk_cost = calc.monthly_rework_cost + calc.direct_financial_loss_per_month;

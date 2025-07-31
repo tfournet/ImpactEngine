@@ -5,13 +5,29 @@ export const IMPACT_STEPS: IMPACTStep[] = [
     id: "I",
     phase: 1,
     step: "I",
-    title: "Identify Manual Costs",
-    description: "Quantify the time and labor costs of the current manual process",
+    title: "Identify the Process",
+    description: "Understand the manual process and quantify its time and labor costs",
     completed: false,
     questions: [
       {
+        id: "process_description",
+        text: "What specific manual process are you looking to automate?",
+        example: "For example: 'User onboarding for new employees' or 'Monthly license reconciliation' or 'Client offboarding process'.",
+        field: "process_description",
+        type: "text",
+        validation: { required: true }
+      },
+      {
+        id: "process_steps",
+        text: "Can you walk me through the main steps of this process?",
+        example: "For example: '1. Receive new hire form, 2. Create AD account, 3. Assign to groups, 4. Set up email, 5. Configure software access, 6. Send welcome email'.",
+        field: "process_steps",
+        type: "text",
+        validation: { required: true }
+      },
+      {
         id: "manual_time_per_task",
-        text: "How many minutes does it take a person to complete this process correctly one time?",
+        text: "How many minutes does it take a person to complete this entire process correctly one time?",
         example: "For example, for user onboarding, this might be 45 minutes.",
         field: "manual_time_per_task",
         type: "number",
@@ -40,32 +56,48 @@ export const IMPACT_STEPS: IMPACTStep[] = [
     phase: 1,
     step: "M",
     title: "Measure Manual Risk",
-    description: "Calculate the cost of errors and rework in manual processes",
+    description: "Explore the types of errors that occur and their impact",
     completed: false,
     questions: [
       {
-        id: "error_rate_percent",
-        text: "What percentage of the time does this manual process result in a mistake?",
-        example: "For example, if 1 in 20 onboardings has an error, the rate is 5%.",
-        field: "error_rate_percent",
-        type: "number",
-        validation: { required: true, min: 0, max: 100 }
+        id: "common_errors",
+        text: "What kinds of mistakes or errors typically happen when this process is done manually?",
+        example: "For example: 'Wrong permissions assigned', 'Typos in email addresses', 'Forgetting to add to security groups', 'Missing steps in checklist'.",
+        field: "common_errors",
+        type: "text",
+        validation: { required: true }
       },
       {
-        id: "rework_time_per_error",
-        text: "When a mistake happens, how many minutes does it take to fix it?",
-        example: "For example, fixing a wrong permission group might take 30 minutes.",
-        field: "rework_time_per_error",
-        type: "number",
-        validation: { required: true, min: 1 }
+        id: "error_discovery",
+        text: "How do you usually find out when these errors have occurred?",
+        example: "For example: 'User calls saying they can't access something', 'Monthly audit reveals discrepancies', 'Client complains about billing issues'.",
+        field: "error_discovery",
+        type: "text",
+        validation: { required: true }
       },
       {
-        id: "direct_financial_loss_per_month",
-        text: "What is the average monthly financial loss from these errors?",
-        example: "For example, for license reconciliation, this could be '$175 in unbilled licenses'; for client offboarding, it could be '$250 in uncaptured final billable items'.",
-        field: "direct_financial_loss_per_month",
-        type: "number",
-        validation: { min: 0 }
+        id: "error_frequency",
+        text: "Thinking about the last few months, how often do these types of errors happen?",
+        example: "For example: 'About 1 in every 10 times', 'Maybe 20% of the time', 'Rarely, but when they do it's a big problem'.",
+        field: "error_frequency",
+        type: "text",
+        validation: { required: true }
+      },
+      {
+        id: "fixing_errors",
+        text: "When an error is discovered, what does it typically take to fix it?",
+        example: "For example: 'Quick 5-minute fix', 'Usually takes an hour to research and correct', 'Sometimes requires calling the client and explaining'.",
+        field: "fixing_errors",
+        type: "text",
+        validation: { required: true }
+      },
+      {
+        id: "error_impact",
+        text: "Beyond the time to fix errors, what other impacts do these mistakes have?",
+        example: "For example: 'Upset clients', 'Lost billable time', 'Security concerns', 'Team has to work overtime', 'Lost revenue opportunities'.",
+        field: "error_impact",
+        type: "text",
+        validation: { required: true }
       }
     ]
   },
