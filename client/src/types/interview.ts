@@ -73,8 +73,54 @@ export interface Question {
 }
 
 export interface BusinessCaseNarrative {
+  title?: string;
+  executiveSummary?: string;
+  
+  // For proposals
+  currentState?: {
+    title: string;
+    process: string;
+    costs: string;
+    risks: string;
+    totalCost: string;
+  };
+  proposedSolution?: {
+    title: string;
+    approach: string;
+    investment: string;
+    ongoing: string;
+  };
+  impactAnalysis?: {
+    title: string;
+    savings: string;
+    roi: string;
+    benefits: string;
+  };
+  recommendation?: string;
+  
+  // For case studies
+  challenge?: {
+    title: string;
+    situation: string;
+    problems: string;
+    impact: string;
+  };
+  solution?: {
+    title: string;
+    deployment: string;
+    operation: string;
+  };
+  results?: {
+    title: string;
+    savings: string;
+    roi: string;
+    benefits: string;
+  };
+  lessons?: string;
+  
+  // Legacy simple format (for backwards compatibility)
   problem?: string;
-  challenge?: string;
-  solution: string;
+  solution?: string;
+  impact?: string;
   impact: string;
 }

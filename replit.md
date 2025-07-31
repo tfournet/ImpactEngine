@@ -97,7 +97,29 @@ Interview approach: First ask about the process itself, then use conversational 
 - **NODE_ENV**: Environment detection for development vs production behavior
 - **Session Configuration**: Secure session management with PostgreSQL store
 
-### Key Architectural Decisions
+### Recent Enhancements (July 2025)
+
+### Enhanced Narrative Generation
+- **Rich Storytelling**: Upgraded from simple 3-sentence summaries to comprehensive business narratives
+- **Contextual Content**: Narratives now incorporate specific process details, error types, and user responses
+- **Structured Sections**: Business cases include detailed analysis sections:
+  - Current State Analysis (process, costs, risks, total cost)
+  - Proposed Solution Overview (approach, investment, ongoing operations)
+  - Financial Impact & ROI Analysis (savings, roi, additional benefits)
+  - Executive recommendations
+
+### Case Study Generation
+- **Dual Format Support**: System now generates both proposals (future) and case studies (completed projects)
+- **Conversion Feature**: Users can convert completed proposals into case studies with one click
+- **Case Study Structure**: Includes challenge, solution, results, and key learnings sections
+- **Past-tense Narrative**: Automatically adjusts language to reflect completed automation results
+
+### Calculation Engine Improvements
+- **Real-time Display**: Calculations appear instantly in chat messages as users provide responses
+- **Enhanced Risk Assessment**: Intelligent parsing of conversational responses about error rates and impacts
+- **Comprehensive Metrics**: Full ROI analysis including payback periods, annual savings, and risk costs
+
+## Key Architectural Decisions
 
 1. **Monorepo Structure**: Client, server, and shared code in single repository for easier development and deployment
 2. **Shared Schema**: Zod schemas in `/shared` directory ensure type safety between client and server
@@ -105,3 +127,5 @@ Interview approach: First ask about the process itself, then use conversational 
 4. **Chat-based UX**: Conversational interface makes complex business calculations more approachable
 5. **Real-time Calculations**: Server-side calculation engine ensures accuracy and provides immediate feedback
 6. **Framework-based Methodology**: IMPACT framework provides structured approach to business case development
+7. **Rich Narrative Engine**: Advanced storytelling system creates compelling business cases using user responses
+8. **Dual Intent Support**: Single framework supports both future proposals and completed case study documentation

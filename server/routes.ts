@@ -179,27 +179,109 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const calc = interview.calculations as Calculations;
+      const responses = interview.responses as any;
       const userIntent = interview.userIntent;
+      
+      // Generate rich narrative based on responses
+      const processName = responses.process_description || "manual process";
+      const processSteps = responses.process_steps || "multiple manual steps";
+      const errorTypes = responses.common_errors || "various types of errors";
+      const errorDiscovery = responses.error_discovery || "issues are discovered";
+      const errorImpacts = responses.error_impact || "operational disruptions";
       
       let narrative = {};
       
       if (userIntent === 'proposal') {
         narrative = {
-          problem: `Currently, the manual process is costing you $${calc.total_monthly_manual_cost?.toFixed(2) || '0'} every month, combining direct labor with the significant financial and operational risks from errors.`,
-          solution: `We propose a solution that requires a one-time investment of $${calc.one_time_investment_cost?.toFixed(2) || '0'} and will have an ongoing operational cost of only $${calc.monthly_automation_cost?.toFixed(2) || '0'} per month.`,
-          impact: `This automation will deliver a net savings of $${calc.net_monthly_savings?.toFixed(2) || '0'} per month, which translates to $${calc.annual_savings?.toFixed(2) || '0'} in annual savings. You will achieve a full payback on your investment in just ${calc.payback_period_months?.toFixed(1) || '0'} months, with a first-year ROI of ${calc.first_year_roi_percent?.toFixed(1) || '0'}%.`
+          title: `IMPACT Business Case: ${processName.charAt(0).toUpperCase() + processName.slice(1)} Automation`,
+          executiveSummary: `This business case analyzes the automation opportunity for ${processName}, which currently costs $${calc.total_monthly_manual_cost?.toFixed(0)} monthly through direct labor and risk-related expenses. The proposed automation will deliver $${calc.net_monthly_savings?.toFixed(0)} in monthly savings with a payback period of ${calc.payback_period_months?.toFixed(1)} months.`,
+          
+          currentState: {
+            title: "Current Manual Process Analysis",
+            process: `The current ${processName} involves ${processSteps.toLowerCase()}. This process requires ${calc.manual_time_per_task || 0} minutes per execution and occurs ${calc.task_frequency_per_month || 0} times monthly, consuming ${(((calc.manual_time_per_task || 0) * (calc.task_frequency_per_month || 0)) / 60).toFixed(1)} hours of skilled labor.`,
+            costs: `Direct labor costs total $${calc.monthly_time_cost?.toFixed(0)} monthly at a fully-loaded rate of $${calc.employee_hourly_rate}/hour.`,
+            risks: `Quality and operational risks add significant hidden costs. ${errorTypes.charAt(0).toUpperCase() + errorTypes.slice(1)} occur approximately ${calc.error_rate_percent}% of the time. When ${errorDiscovery.toLowerCase()}, resolution typically requires ${calc.rework_time_per_error} minutes of additional work. These errors result in ${errorImpacts.toLowerCase()}, contributing an additional $${calc.total_monthly_risk_cost?.toFixed(0)} in monthly risk-related costs.`,
+            totalCost: `The total monthly cost of the current manual approach is $${calc.total_monthly_manual_cost?.toFixed(0)}, representing $${((calc.total_monthly_manual_cost || 0) * 12).toFixed(0)} annually.`
+          },
+          
+          proposedSolution: {
+            title: "Automation Solution Overview",
+            approach: `The proposed automation solution will eliminate manual intervention in ${processName}, reducing execution time to near-zero and virtually eliminating human error. The solution will require ${calc.dev_time_hours || 0} hours of development at $${calc.dev_hourly_rate || 0}/hour.`,
+            investment: `Initial investment includes $${(((calc.dev_time_hours || 0) * (calc.dev_hourly_rate || 0))).toFixed(0)} for development and implementation${calc.one_time_tooling_costs ? `, plus $${calc.one_time_tooling_costs} for tooling and setup costs` : ''}. Total one-time investment: $${calc.one_time_investment_cost?.toFixed(0)}.`,
+            ongoing: `Ongoing operational costs will be minimal, requiring only ${calc.monthly_maintenance_hours || 0} hours monthly for monitoring and maintenance${calc.monthly_platform_subscription ? `, plus $${calc.monthly_platform_subscription} for platform subscriptions` : ''}. Total monthly operational cost: $${calc.monthly_automation_cost?.toFixed(0)}.`
+          },
+          
+          impactAnalysis: {
+            title: "Financial Impact & ROI Analysis",
+            savings: `The automation will eliminate $${calc.total_monthly_manual_cost?.toFixed(0)} in monthly manual costs while incurring only $${calc.monthly_automation_cost?.toFixed(0)} in operational expenses, delivering net monthly savings of $${calc.net_monthly_savings?.toFixed(0)}.`,
+            roi: `Annual savings total $${calc.annual_savings?.toFixed(0)}. With an initial investment of $${calc.one_time_investment_cost?.toFixed(0)}, the solution will achieve full payback in ${calc.payback_period_months?.toFixed(1)} months and deliver a first-year ROI of ${calc.first_year_roi_percent?.toFixed(1)}%.`,
+            benefits: `Beyond direct cost savings, automation will eliminate quality risks, improve process consistency, free up skilled resources for higher-value activities, and provide better audit trails and compliance reporting.`
+          },
+          
+          recommendation: `We recommend immediate approval of this automation initiative. The compelling financial returns, combined with operational improvements and risk reduction, make this a strategic investment that will pay dividends well beyond the first year.`
         };
       } else {
         narrative = {
-          challenge: `The manual process was costing the business $${calc.total_monthly_manual_cost?.toFixed(2) || '0'} every month, combining direct labor with the significant financial and operational risks from errors.`,
-          solution: `An automation was deployed with a one-time investment of $${calc.one_time_investment_cost?.toFixed(2) || '0'} and has an ongoing operational cost of only $${calc.monthly_automation_cost?.toFixed(2) || '0'} per month.`,
-          impact: `This automation delivered a net savings of $${calc.net_monthly_savings?.toFixed(2) || '0'} per month, which translated to $${calc.annual_savings?.toFixed(2) || '0'} in annual savings. The business achieved a full payback on its investment in just ${calc.payback_period_months?.toFixed(1) || '0'} months, with a first-year ROI of ${calc.first_year_roi_percent?.toFixed(1) || '0'}%.`
+          title: `IMPACT Case Study: ${processName.charAt(0).toUpperCase() + processName.slice(1)} Automation Results`,
+          executiveSummary: `This case study documents the successful automation of ${processName}, which eliminated $${calc.total_monthly_manual_cost?.toFixed(0)} in monthly manual costs and delivered $${calc.net_monthly_savings?.toFixed(0)} in monthly savings. The project exceeded expectations with a ${calc.payback_period_months?.toFixed(1)}-month payback period.`,
+          
+          challenge: {
+            title: "Business Challenge",
+            situation: `Prior to automation, ${processName} required ${processSteps.toLowerCase()}, consuming ${(((calc.manual_time_per_task || 0) * (calc.task_frequency_per_month || 0)) / 60).toFixed(1)} hours monthly of skilled labor at $${calc.employee_hourly_rate}/hour.`,
+            problems: `The manual process suffered from quality issues including ${errorTypes.toLowerCase()}. These errors were typically discovered when ${errorDiscovery.toLowerCase()}, requiring an average of ${calc.rework_time_per_error} minutes to resolve. The resulting ${errorImpacts.toLowerCase()} created additional operational burden and costs.`,
+            impact: `Total monthly cost reached $${calc.total_monthly_manual_cost?.toFixed(0)}, with $${calc.monthly_time_cost?.toFixed(0)} in direct labor and $${calc.total_monthly_risk_cost?.toFixed(0)} in risk-related expenses.`
+          },
+          
+          solution: {
+            title: "Implementation Approach",
+            deployment: `The automation solution was implemented with ${calc.dev_time_hours} hours of development effort, requiring a total investment of $${calc.one_time_investment_cost?.toFixed(0)}${calc.one_time_tooling_costs ? ` including $${calc.one_time_tooling_costs} for necessary tools and infrastructure` : ''}.`,
+            operation: `The automated system now operates with minimal oversight, requiring only ${calc.monthly_maintenance_hours} hours monthly for monitoring and maintenance, plus $${calc.monthly_platform_subscription || 0} in platform costs.`
+          },
+          
+          results: {
+            title: "Measured Business Impact",
+            savings: `The automation eliminated all manual processing costs while requiring only $${calc.monthly_automation_cost?.toFixed(0)} monthly for operation and maintenance. This delivered net monthly savings of $${calc.net_monthly_savings?.toFixed(0)}.`,
+            roi: `The project achieved full payback in ${calc.payback_period_months?.toFixed(1)} months and delivered a first-year ROI of ${calc.first_year_roi_percent?.toFixed(1)}%. Annual savings total $${calc.annual_savings?.toFixed(0)}.`,
+            benefits: `Beyond quantifiable savings, the automation eliminated quality risks, improved process consistency, freed up skilled team members for strategic work, and enhanced compliance reporting capabilities.`
+          },
+          
+          lessons: `This successful automation demonstrates the value of systematic process analysis and ROI-driven decision making. The IMPACT framework provided clear visibility into costs, risks, and returns, enabling confident investment decisions and measurable business results.`
         };
       }
       
       res.json({ narrative, calculations: calc });
     } catch (error) {
       res.status(500).json({ message: "Failed to generate narrative" });
+    }
+  });
+
+  // Convert proposal to case study
+  app.post("/api/interviews/:id/convert-to-case-study", async (req, res) => {
+    try {
+      const interview = await storage.getInterview(req.params.id);
+      
+      if (!interview) {
+        return res.status(404).json({ message: "Interview not found" });
+      }
+
+      if (interview.userIntent !== 'proposal') {
+        return res.status(400).json({ message: "Can only convert proposals to case studies" });
+      }
+
+      // Create new interview as case study with same data
+      const caseStudyData = {
+        userIntent: 'case_study' as const,
+        currentPhase: interview.currentPhase,
+        currentStep: interview.currentStep,
+        responses: interview.responses as Record<string, any>,
+        calculations: interview.calculations as Calculations,
+        isComplete: interview.isComplete
+      };
+
+      const caseStudyInterview = await storage.createInterview(caseStudyData);
+      res.json(caseStudyInterview);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to convert to case study" });
     }
   });
 

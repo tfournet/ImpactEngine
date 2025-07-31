@@ -1,7 +1,9 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { FileText, FileSpreadsheet, Share, DollarSign, Calendar, TrendingUp } from "lucide-react";
+import { FileText, FileSpreadsheet, Share, DollarSign, Calendar, TrendingUp, Copy } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 import type { InterviewState, BusinessCaseNarrative } from "@/types/interview";
 
 interface ResultsSectionProps {
@@ -11,6 +13,31 @@ interface ResultsSectionProps {
 
 export default function ResultsSection({ interviewState, narrative }: ResultsSectionProps) {
   const calc = interviewState.calculations;
+  const { toast } = useToast();
+
+  const handleConvertToCaseStudy = async () => {
+    if (!interviewState.id) return;
+    
+    try {
+      const caseStudyInterview = await apiRequest(`/api/interviews/${interviewState.id}/convert-to-case-study`, {
+        method: 'POST'
+      });
+      
+      // Navigate to the new case study
+      window.location.href = `/#/interview/${caseStudyInterview.id}`;
+      
+      toast({
+        title: "Case Study Created",
+        description: "Successfully converted your proposal into a case study!",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to create case study. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
   
   const formatCurrency = (value?: number) => {
     if (value === undefined || value === null) return "$0";
@@ -89,34 +116,176 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
         {/* Business Case Narrative */}
         <Card className="bg-card border-border mb-6">
           <CardHeader>
-            <CardTitle className="text-foreground">Executive Summary</CardTitle>
+            <CardTitle className="text-foreground">
+              {narrative.title || 'Executive Summary'}
+            </CardTitle>
+            {narrative.executiveSummary && (
+              <p className="text-muted-foreground text-sm mt-2">{narrative.executiveSummary}</p>
+            )}
           </CardHeader>
-          <CardContent className="prose prose-invert max-w-none">
-            <div className="space-y-4">
-              {narrative.problem && (
-                <div>
-                  <h4 className="font-semibold text-foreground mb-2">The Problem:</h4>
-                  <p className="text-muted-foreground">{narrative.problem}</p>
+          
+          <CardContent className="space-y-6">
+            {/* Rich narrative sections for proposals */}
+            {narrative.currentState && (
+              <div className="space-y-4">
+                <h4 className="font-semibold text-foreground text-lg">{narrative.currentState.title}</h4>
+                <div className="grid gap-4 text-sm">
+                  <div>
+                    <h5 className="font-medium text-foreground mb-2">Process Analysis:</h5>
+                    <p className="text-muted-foreground">{narrative.currentState.process}</p>
+                  </div>
+                  <div>
+                    <h5 className="font-medium text-foreground mb-2">Labor Costs:</h5>
+                    <p className="text-muted-foreground">{narrative.currentState.costs}</p>
+                  </div>
+                  <div>
+                    <h5 className="font-medium text-foreground mb-2">Risk Assessment:</h5>
+                    <p className="text-muted-foreground">{narrative.currentState.risks}</p>
+                  </div>
+                  <div className="p-3 bg-red-500/10 border border-red-500/20 rounded">
+                    <h5 className="font-medium text-red-400 mb-2">Total Current Cost:</h5>
+                    <p className="text-red-300 text-sm">{narrative.currentState.totalCost}</p>
+                  </div>
                 </div>
-              )}
-              
-              {narrative.challenge && (
-                <div>
-                  <h4 className="font-semibold text-foreground mb-2">The Challenge:</h4>
-                  <p className="text-muted-foreground">{narrative.challenge}</p>
+              </div>
+            )}
+
+            {narrative.proposedSolution && (
+              <div className="space-y-4">
+                <h4 className="font-semibold text-foreground text-lg">{narrative.proposedSolution.title}</h4>
+                <div className="grid gap-4 text-sm">
+                  <div>
+                    <h5 className="font-medium text-foreground mb-2">Approach:</h5>
+                    <p className="text-muted-foreground">{narrative.proposedSolution.approach}</p>
+                  </div>
+                  <div>
+                    <h5 className="font-medium text-foreground mb-2">Investment Required:</h5>
+                    <p className="text-muted-foreground">{narrative.proposedSolution.investment}</p>
+                  </div>
+                  <div>
+                    <h5 className="font-medium text-foreground mb-2">Ongoing Operations:</h5>
+                    <p className="text-muted-foreground">{narrative.proposedSolution.ongoing}</p>
+                  </div>
                 </div>
-              )}
-              
-              <div>
-                <h4 className="font-semibold text-foreground mb-2">The Solution:</h4>
-                <p className="text-muted-foreground">{narrative.solution}</p>
               </div>
-              
-              <div>
-                <h4 className="font-semibold text-foreground mb-2">The IMPACT:</h4>
-                <p className="text-muted-foreground">{narrative.impact}</p>
+            )}
+
+            {narrative.impactAnalysis && (
+              <div className="space-y-4">
+                <h4 className="font-semibold text-foreground text-lg">{narrative.impactAnalysis.title}</h4>
+                <div className="grid gap-4 text-sm">
+                  <div className="p-3 bg-green-500/10 border border-green-500/20 rounded">
+                    <h5 className="font-medium text-green-400 mb-2">Financial Savings:</h5>
+                    <p className="text-green-300 text-sm">{narrative.impactAnalysis.savings}</p>
+                  </div>
+                  <div className="p-3 bg-blue-500/10 border border-blue-500/20 rounded">
+                    <h5 className="font-medium text-blue-400 mb-2">ROI Analysis:</h5>
+                    <p className="text-blue-300 text-sm">{narrative.impactAnalysis.roi}</p>
+                  </div>
+                  <div>
+                    <h5 className="font-medium text-foreground mb-2">Additional Benefits:</h5>
+                    <p className="text-muted-foreground">{narrative.impactAnalysis.benefits}</p>
+                  </div>
+                </div>
               </div>
-            </div>
+            )}
+
+            {narrative.recommendation && (
+              <div className="p-4 bg-primary/10 border border-primary/20 rounded">
+                <h4 className="font-semibold text-primary mb-2">Recommendation:</h4>
+                <p className="text-primary/90 text-sm">{narrative.recommendation}</p>
+              </div>
+            )}
+
+            {/* Rich narrative sections for case studies */}
+            {narrative.challenge && (
+              <div className="space-y-4">
+                <h4 className="font-semibold text-foreground text-lg">{narrative.challenge.title}</h4>
+                <div className="grid gap-4 text-sm">
+                  <div>
+                    <h5 className="font-medium text-foreground mb-2">Business Situation:</h5>
+                    <p className="text-muted-foreground">{narrative.challenge.situation}</p>
+                  </div>
+                  <div>
+                    <h5 className="font-medium text-foreground mb-2">Problems Identified:</h5>
+                    <p className="text-muted-foreground">{narrative.challenge.problems}</p>
+                  </div>
+                  <div className="p-3 bg-red-500/10 border border-red-500/20 rounded">
+                    <h5 className="font-medium text-red-400 mb-2">Business Impact:</h5>
+                    <p className="text-red-300 text-sm">{narrative.challenge.impact}</p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {narrative.solution && (
+              <div className="space-y-4">
+                <h4 className="font-semibold text-foreground text-lg">{narrative.solution.title}</h4>
+                <div className="grid gap-4 text-sm">
+                  <div>
+                    <h5 className="font-medium text-foreground mb-2">Implementation:</h5>
+                    <p className="text-muted-foreground">{narrative.solution.deployment}</p>
+                  </div>
+                  <div>
+                    <h5 className="font-medium text-foreground mb-2">Operations:</h5>
+                    <p className="text-muted-foreground">{narrative.solution.operation}</p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {narrative.results && (
+              <div className="space-y-4">
+                <h4 className="font-semibold text-foreground text-lg">{narrative.results.title}</h4>
+                <div className="grid gap-4 text-sm">
+                  <div className="p-3 bg-green-500/10 border border-green-500/20 rounded">
+                    <h5 className="font-medium text-green-400 mb-2">Delivered Savings:</h5>
+                    <p className="text-green-300 text-sm">{narrative.results.savings}</p>
+                  </div>
+                  <div className="p-3 bg-blue-500/10 border border-blue-500/20 rounded">
+                    <h5 className="font-medium text-blue-400 mb-2">Measured ROI:</h5>
+                    <p className="text-blue-300 text-sm">{narrative.results.roi}</p>
+                  </div>
+                  <div>
+                    <h5 className="font-medium text-foreground mb-2">Additional Benefits:</h5>
+                    <p className="text-muted-foreground">{narrative.results.benefits}</p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {narrative.lessons && (
+              <div className="p-4 bg-primary/10 border border-primary/20 rounded">
+                <h4 className="font-semibold text-primary mb-2">Key Learnings:</h4>
+                <p className="text-primary/90 text-sm">{narrative.lessons}</p>
+              </div>
+            )}
+
+            {/* Legacy format fallback */}
+            {!narrative.currentState && !narrative.challenge && (narrative.problem || narrative.solution || narrative.impact) && (
+              <div className="space-y-4">
+                {narrative.problem && (
+                  <div>
+                    <h4 className="font-semibold text-foreground mb-2">The Problem:</h4>
+                    <p className="text-muted-foreground">{narrative.problem}</p>
+                  </div>
+                )}
+                
+                {narrative.solution && (
+                  <div>
+                    <h4 className="font-semibold text-foreground mb-2">The Solution:</h4>
+                    <p className="text-muted-foreground">{narrative.solution}</p>
+                  </div>
+                )}
+                
+                {narrative.impact && (
+                  <div>
+                    <h4 className="font-semibold text-foreground mb-2">The IMPACT:</h4>
+                    <p className="text-muted-foreground">{narrative.impact}</p>
+                  </div>
+                )}
+              </div>
+            )}
             
             {/* Intangible Benefits */}
             <div className="mt-6 p-4 bg-primary/10 rounded-lg border border-primary/20">
@@ -177,7 +346,7 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
           </CardContent>
         </Card>
 
-        {/* Export Options */}
+        {/* Action Buttons */}
         <div className="flex flex-wrap gap-3">
           <Button className="bg-red-500 hover:bg-red-600 text-white">
             <FileText className="w-4 h-4 mr-2" />
@@ -191,6 +360,17 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
             <Share className="w-4 h-4 mr-2" />
             Share Link
           </Button>
+          
+          {/* Convert to Case Study - only show for proposals */}
+          {interviewState.userIntent === 'proposal' && (
+            <Button 
+              onClick={handleConvertToCaseStudy}
+              className="bg-blue-500 hover:bg-blue-600 text-white"
+            >
+              <Copy className="w-4 h-4 mr-2" />
+              Create Case Study
+            </Button>
+          )}
         </div>
       </CardContent>
     </Card>
