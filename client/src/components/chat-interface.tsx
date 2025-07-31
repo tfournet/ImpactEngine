@@ -157,6 +157,56 @@ First, I need to understand the manual process. ${firstStep.questions[0].text}
 
     await showTypingIndicator();
 
+    // Show calculation updates when key data is provided
+    const shouldShowCalculations = () => {
+      // Show calculations after completing manual cost identification
+      if (currentStep.id === 'I' && currentQuestionIndex === currentStep.questions.length - 1) {
+        return interviewState.calculations?.monthly_time_cost;
+      }
+      // Show risk calculations after completing risk assessment
+      if (currentStep.id === 'M' && currentQuestionIndex === currentStep.questions.length - 1) {
+        return interviewState.calculations?.total_monthly_risk_cost;
+      }
+      // Show investment calculations
+      if (currentStep.id === 'P' && currentQuestionIndex === currentStep.questions.length - 1) {
+        return interviewState.calculations?.one_time_investment_cost;
+      }
+      // Show final calculations
+      if (currentStep.id === 'A' && currentQuestionIndex === currentStep.questions.length - 1) {
+        return interviewState.calculations?.net_monthly_savings;
+      }
+      return false;
+    };
+
+    if (shouldShowCalculations()) {
+      const calc = interviewState.calculations;
+      let calculationMessage = "";
+      
+      if (currentStep.id === 'I' && calc?.monthly_time_cost) {
+        calculationMessage = `💰 **Current Manual Cost**: $${calc.monthly_time_cost.toFixed(0)}/month
+        
+This is what you're spending on manual labor for this process each month.`;
+      } else if (currentStep.id === 'M' && calc?.total_monthly_risk_cost) {
+        calculationMessage = `⚠️ **Risk Cost Identified**: $${calc.total_monthly_risk_cost.toFixed(0)}/month
+        
+Combined with your manual costs, you're spending **$${((calc.monthly_time_cost || 0) + calc.total_monthly_risk_cost).toFixed(0)}/month** total.`;
+      } else if (currentStep.id === 'P' && calc?.one_time_investment_cost) {
+        calculationMessage = `🔧 **Investment Required**: $${calc.one_time_investment_cost.toFixed(0)} one-time
+        
+This is the upfront cost to build your automation solution.`;
+      } else if (currentStep.id === 'A' && calc?.net_monthly_savings) {
+        calculationMessage = `🎯 **Projected Savings**: $${calc.net_monthly_savings.toFixed(0)}/month
+        
+Annual savings: **$${(calc.net_monthly_savings * 12).toFixed(0)}**
+${calc.payback_period_months ? `Payback period: **${calc.payback_period_months.toFixed(1)} months**` : ''}`;
+      }
+      
+      if (calculationMessage) {
+        addBotMessage(calculationMessage);
+        await showTypingIndicator();
+      }
+    }
+
     // Check if we should ask a follow-up question
     if (shouldShowFollowUp(currentQuestion, userMessage) && !waitingForFollowUp) {
       setWaitingForFollowUp(true);

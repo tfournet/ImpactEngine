@@ -52,9 +52,9 @@ class IMPACTCalculator {
       // Estimate financial impact from error impact description
       const errorImpact = data.error_impact ? data.error_impact.toLowerCase() : '';
       let estimatedFinancialLoss = 0;
-      if (errorImpact.includes('revenue') || errorImpact.includes('billing') || errorImpact.includes('lost')) {
+      if (calc.monthly_time_cost && (errorImpact.includes('revenue') || errorImpact.includes('billing') || errorImpact.includes('lost'))) {
         estimatedFinancialLoss = calc.monthly_time_cost * 0.1; // 10% of time cost as financial impact
-      } else if (errorImpact.includes('overtime') || errorImpact.includes('extra work')) {
+      } else if (calc.monthly_time_cost && (errorImpact.includes('overtime') || errorImpact.includes('extra work'))) {
         estimatedFinancialLoss = calc.monthly_time_cost * 0.05; // 5% additional cost
       }
       
