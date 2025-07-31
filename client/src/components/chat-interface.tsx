@@ -27,22 +27,30 @@ export default function ChatInterface({ interviewState, onStateUpdate, onComplet
       addBotMessage(
         "Welcome! I'm here to help you build a compelling business case for automation using the IMPACT framework.",
         false,
-        <div className="mt-3 space-y-2">
-          <p className="text-card-foreground mb-3">Are you here to build a business case for a <strong>future automation (Proposal)</strong> or to tell the story of a <strong>completed automation (Case Study)</strong>?</p>
-          <div className="flex flex-col sm:flex-row gap-2">
+        <div className="mt-4 p-4 bg-muted/50 rounded-lg border border-border">
+          <p className="text-foreground mb-4 text-sm">Choose your goal to get started:</p>
+          <div className="flex flex-col gap-3">
             <Button
               onClick={() => handleIntentSelection('proposal')}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground w-full justify-start"
+              size="lg"
             >
-              <Calculator className="w-4 h-4 mr-2" />
-              Future Automation (Proposal)
+              <Calculator className="w-5 h-5 mr-3" />
+              <div className="text-left">
+                <div className="font-semibold">Future Automation (Proposal)</div>
+                <div className="text-xs opacity-80">Build a business case for planned automation</div>
+              </div>
             </Button>
             <Button
               onClick={() => handleIntentSelection('case_study')}
-              className="bg-secondary hover:bg-secondary/90 text-secondary-foreground border-primary"
-              variant="outline"
+              className="bg-green-600 hover:bg-green-700 text-white w-full justify-start"
+              size="lg"
             >
-              📈 Completed Automation (Case Study)
+              <div className="w-5 h-5 mr-3 text-lg">📈</div>
+              <div className="text-left">
+                <div className="font-semibold">Completed Automation (Case Study)</div>
+                <div className="text-xs opacity-80">Document results of finished automation</div>
+              </div>
             </Button>
           </div>
         </div>
@@ -73,7 +81,7 @@ export default function ChatInterface({ interviewState, onStateUpdate, onComplet
       setTimeout(() => {
         setMessages(prev => prev.map(msg => 
           msg.id === message.id 
-            ? { ...msg, content: content, isTyping: false }
+            ? { ...msg, content: content, isTyping: false, customContent }
             : msg
         ));
       }, 100);
@@ -245,14 +253,17 @@ ${nextStep.questions[0].text}
               {message.type === 'user' ? (
                 <p>{message.content}</p>
               ) : (
-                <div 
-                  className="prose prose-sm max-w-none prose-invert"
-                  dangerouslySetInnerHTML={{ 
-                    __html: message.content.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-                      .replace(/\*(.*?)\*/g, '<em class="text-muted-foreground text-sm">$1</em>')
-                      .replace(/\n/g, '<br/>')
-                  }}
-                />
+                <div>
+                  <div 
+                    className="prose prose-sm max-w-none prose-invert"
+                    dangerouslySetInnerHTML={{ 
+                      __html: message.content.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                        .replace(/\*(.*?)\*/g, '<em class="text-muted-foreground text-sm">$1</em>')
+                        .replace(/\n/g, '<br/>')
+                    }}
+                  />
+                  {(message as any).customContent}
+                </div>
               )}
             </div>
 
