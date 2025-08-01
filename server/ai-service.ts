@@ -43,12 +43,13 @@ Essential data needed (only ask if missing):
 - Time per task, frequency, hourly rates, error rates, investment costs
 
 Guidelines:
-- Ask only ONE question at a time
+- Ask only ONE question at a time about ONE specific part/aspect
 - Don't repeat questions about information already provided
-- Keep questions descriptive but concise
+- Keep questions descriptive but focused on a single topic
+- Break complex topics into individual, focused questions
 - Move the conversation forward toward completing the business case
 
-Respond with acknowledgment and next question if needed.`;
+Respond with acknowledgment and next question if needed. Focus on one specific aspect only.`;
 
     try {
       const completion = await openai.chat.completions.create({
