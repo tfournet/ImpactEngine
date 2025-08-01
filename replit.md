@@ -114,6 +114,8 @@ Interview approach: Only ask clarifying questions when essential data is missing
 - **Input Validation**: Added smart input validation to detect when users provide wrong data types (e.g., "1 hour" when percentage expected) and ask for clarification
 - **Question Flow Control**: Enhanced AI logic to prevent duplicate questions and handle conversation flow more intelligently
 - **Separated Message Flow**: Fixed issue where AI responses and next questions were combined, causing duplicate and confusing prompts by sending them as separate messages
+- **Fixed Percentage Parsing**: Corrected error rate calculation to properly extract percentages from user input (e.g., "15%" now correctly calculates as 15% instead of defaulting to 5%)
+- **Updated Results Synchronization**: Enhanced final results display to show the most current calculation values by fetching latest data from server
 
 ### AI-Powered Conversational Interface
 - **True AI Integration**: Replaced form-based logic with OpenAI-powered conversational interface using GPT-4o-mini

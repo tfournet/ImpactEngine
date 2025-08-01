@@ -31,13 +31,17 @@ class IMPACTCalculator {
     
     // Phase 1: Quantify the Problem - Measure Manual Risk (from conversational responses)
     if (data.error_frequency && data.fixing_errors && calc.task_frequency_per_month && calc.primary_employee_hourly_rate) {
-      // Estimate error rate from conversational description
+      // Extract percentage from user input first (more accurate)
       const errorFreq = data.error_frequency.toLowerCase();
-      if (errorFreq.includes('1 in 10') || errorFreq.includes('10%')) {
+      const percentMatch = errorFreq.match(/(\d+(?:\.\d+)?)%/);
+      
+      if (percentMatch) {
+        calc.error_rate_percent = parseFloat(percentMatch[1]);
+      } else if (errorFreq.includes('1 in 10')) {
         calc.error_rate_percent = 10;
-      } else if (errorFreq.includes('1 in 20') || errorFreq.includes('5%')) {
+      } else if (errorFreq.includes('1 in 20')) {
         calc.error_rate_percent = 5;
-      } else if (errorFreq.includes('20%') || errorFreq.includes('1 in 5')) {
+      } else if (errorFreq.includes('1 in 5')) {
         calc.error_rate_percent = 20;
       } else if (errorFreq.includes('rarely') || errorFreq.includes('uncommon')) {
         calc.error_rate_percent = 2;
@@ -269,7 +273,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         calculations: calc
       });
       
-      res.json({ narrative });
+      res.json({ narrative, calculations: calc });
     } catch (error) {
       res.status(500).json({ message: "Failed to generate narrative" });
     }

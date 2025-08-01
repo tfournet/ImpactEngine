@@ -170,7 +170,9 @@ Return as JSON with the five sections as properties.`;
       });
 
       const content = completion.choices[0]?.message?.content || '{}';
-      return JSON.parse(content);
+      // Clean up common JSON formatting issues from AI responses
+      const cleanContent = content.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+      return JSON.parse(cleanContent);
     } catch (error) {
       console.error('Narrative generation error:', error);
       return {

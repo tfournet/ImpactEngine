@@ -59,11 +59,25 @@ export default function Home() {
     },
     onSuccess: (data) => {
       setNarrative(data.narrative);
-      setInterviewState(prev => ({
-        ...prev,
-        calculations: data.calculations || prev.calculations,
-        isComplete: true
-      }));
+      // Ensure we get the latest calculations from the server
+      if (interviewState.id) {
+        // Fetch the latest interview state to get updated calculations
+        fetch(`/api/interviews/${interviewState.id}`)
+          .then(res => res.json())
+          .then(latestInterview => {
+            setInterviewState(prev => ({
+              ...prev,
+              calculations: latestInterview.calculations || prev.calculations,
+              isComplete: true
+            }));
+          });
+      } else {
+        setInterviewState(prev => ({
+          ...prev,
+          calculations: data.calculations || prev.calculations,
+          isComplete: true
+        }));
+      }
     }
   });
 
