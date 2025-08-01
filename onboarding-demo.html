@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Onboarding Automation - IMPACT Framework</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #e2e8f0;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .chat-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .chat-header {
+            background: linear-gradient(135deg, #0891b2 0%, #0e7490 100%);
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .bot-avatar {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        .chat-info h2 {
+            margin: 0;
+            color: white;
+            font-size: 1.5rem;
+        }
+        .chat-info p {
+            margin: 0;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+        }
+        .messages {
+            padding: 2rem;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+        .message {
+            margin-bottom: 1.5rem;
+            display: flex;
+            gap: 1rem;
+        }
+        .message.user {
+            flex-direction: row-reverse;
+        }
+        .message-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .bot-message-avatar {
+            background: linear-gradient(135deg, #0891b2 0%, #0e7490 100%);
+            color: white;
+            font-size: 16px;
+        }
+        .user-message-avatar {
+            background: #64748b;
+            color: white;
+            font-size: 16px;
+        }
+        .message-content {
+            max-width: 70%;
+            padding: 1rem 1.5rem;
+            border-radius: 1rem;
+        }
+        .bot-message {
+            background: rgba(6, 182, 212, 0.1);
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            border-radius: 1rem 1rem 1rem 0.25rem;
+        }
+        .user-message {
+            background: #0891b2;
+            color: white;
+            border-radius: 1rem 1rem 0.25rem 1rem;
+        }
+        .formula-section {
+            background: rgba(16, 185, 129, 0.1);
+            border-left: 4px solid #10b981;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 0 8px 8px 0;
+        }
+        .formula-title {
+            font-weight: 600;
+            color: #10b981;
+            margin-bottom: 0.5rem;
+        }
+        .formula-calculation {
+            font-family: 'Monaco', 'Menlo', monospace;
+            color: #fbbf24;
+            font-size: 0.9rem;
+            margin: 0.25rem 0;
+        }
+        .formula-result {
+            font-weight: 600;
+            color: #06b6d4;
+            font-size: 1.1rem;
+            margin-top: 0.5rem;
+        }
+        .summary-highlight {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(6, 182, 212, 0.2) 100%);
+            border: 2px solid rgba(16, 185, 129, 0.3);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            text-align: center;
+        }
+        .roi-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #10b981;
+            margin: 0.5rem 0;
+        }
+        .payback-number {
+            font-size: 1.5rem;
+            color: #06b6d4;
+            margin: 0.5rem 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <div class="bot-avatar">🤖</div>
+            <div class="chat-info">
+                <h2>Roy - Business Case Assistant</h2>
+                <p>IMPACT Framework Business Case Builder</p>
+            </div>
+        </div>
+
+        <div class="messages">
+            <div class="message">
+                <div class="message-avatar bot-message-avatar">🤖</div>
+                <div class="message-content bot-message">
+                    <p><strong>Welcome!</strong> I'll help you build a compelling business case using the IMPACT framework. Let's start with your automation proposal.</p>
+                </div>
+            </div>
+
+            <div class="message user">
+                <div class="message-avatar user-message-avatar">👤</div>
+                <div class="message-content user-message">
+                    <p>I want to automate our monthly client onboarding process that involves manual data entry, document verification, account setup, and welcome email sequences.</p>
+                </div>
+            </div>
+
+            <div class="message">
+                <div class="message-avatar bot-message-avatar">🤖</div>
+                <div class="message-content bot-message">
+                    <p>Perfect! I've analyzed your onboarding process through the IMPACT framework. Here's what the numbers reveal:</p>
+                    
+                    <div class="formula-section">
+                        <div class="formula-title">📊 IDENTIFY Phase - Manual Labor Cost</div>
+                        <div class="formula-calculation">Primary employee: 2.5 hours × 25 tasks × $65/hour = $4,062.50/month</div>
+                        <div class="formula-calculation">Additional people: 45 minutes ÷ 60 × 25 tasks × $45/hour = $843.75/month</div>
+                        <div class="formula-result">Total Manual Cost: $4,906.25/month</div>
+                    </div>
+
+                    <div class="formula-section">
+                        <div class="formula-title">⚠️ MEASURE Phase - Error Costs</div>
+                        <div class="formula-calculation">25 tasks × 12% error rate × 1 hour × $65/hour = $195/month rework</div>
+                        <div class="formula-calculation">Direct financial losses: $500/month</div>
+                        <div class="formula-result">Total Risk Cost: $695/month</div>
+                    </div>
+
+                    <div class="formula-section">
+                        <div class="formula-title">💰 PROJECT Phase - Investment Cost</div>
+                        <div class="formula-calculation">Development: 60 hours × $95/hour = $5,700</div>
+                        <div class="formula-calculation">Tools/setup: $2,500</div>
+                        <div class="formula-result">Total Investment: $8,200</div>
+                    </div>
+
+                    <div class="formula-section">
+                        <div class="formula-title">🔄 ACCOUNT Phase - Ongoing Costs</div>
+                        <div class="formula-calculation">Monthly automation costs: $450/month</div>
+                    </div>
+
+                    <div class="formula-section">
+                        <div class="formula-title">🎯 CALCULATE Phase - Net Savings</div>
+                        <div class="formula-calculation">Current costs: $4,906.25 + $695 = $5,601.25/month</div>
+                        <div class="formula-calculation">Net savings: $5,601.25 - $450 = $5,151.25/month</div>
+                        <div class="formula-calculation">Annual savings: $5,151.25 × 12 = $61,815/year</div>
+                        <div class="formula-result">Monthly Net Savings: $5,151.25</div>
+                    </div>
+
+                    <div class="formula-section">
+                        <div class="formula-title">📈 TRACK Phase - ROI Metrics</div>
+                        <div class="formula-calculation">Payback period: $8,200 ÷ $5,151.25 = 1.6 months</div>
+                        <div class="formula-calculation">First-year ROI: ($61,815 - $8,200) ÷ $8,200 × 100 = 653.8%</div>
+                    </div>
+
+                    <div class="summary-highlight">
+                        <h3>Business Case Summary</h3>
+                        <div class="roi-number">653.8% ROI</div>
+                        <div class="payback-number">1.6 Month Payback</div>
+                        <p style="margin-top: 1rem;">This automation will save <strong>$61,815 annually</strong> while requiring only a <strong>$8,200 investment</strong>. The project pays for itself in under 2 months with exceptional returns.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="message user">
+                <div class="message-avatar user-message-avatar">👤</div>
+                <div class="message-content user-message">
+                    <p>Wow! Those are impressive numbers. Can you show me how this breaks down?</p>
+                </div>
+            </div>
+
+            <div class="message">
+                <div class="message-avatar bot-message-avatar">🤖</div>
+                <div class="message-content bot-message">
+                    <p>Absolutely! Here's the complete IMPACT framework breakdown showing exactly how your inputs create this compelling business case:</p>
+                    
+                    <p><strong>Current State (What you're spending now):</strong></p>
+                    <ul>
+                        <li>Manual labor: $4,906.25/month</li>
+                        <li>Error corrections & losses: $695/month</li>
+                        <li><strong>Total current cost: $5,601.25/month</strong></li>
+                    </ul>
+
+                    <p><strong>Future State (After automation):</strong></p>
+                    <ul>
+                        <li>Automation maintenance: $450/month</li>
+                        <li>One-time setup: $8,200 (pays back in 1.6 months)</li>
+                        <li><strong>Net monthly savings: $5,151.25</strong></li>
+                    </ul>
+
+                    <p><strong>The Bottom Line:</strong></p>
+                    <p>You'll eliminate 92% of your current manual costs while maintaining quality. The investment pays for itself almost immediately, then generates over $60K in annual savings with minimal ongoing costs.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Auto-scroll to bottom
+        const messages = document.querySelector('.messages');
+        messages.scrollTop = messages.scrollHeight;
+        
+        // Add some animation
+        const messageElements = document.querySelectorAll('.message');
+        messageElements.forEach((msg, index) => {
+            msg.style.opacity = '0';
+            msg.style.transform = 'translateY(20px)';
+            setTimeout(() => {
+                msg.style.transition = 'all 0.3s ease';
+                msg.style.opacity = '1';
+                msg.style.transform = 'translateY(0)';
+            }, index * 200);
+        });
+    </script>
+</body>
+</html>
