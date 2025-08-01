@@ -118,6 +118,7 @@ Interview approach: Only ask clarifying questions when essential data is missing
 - **Updated Results Synchronization**: Enhanced final results display to show the most current calculation values by fetching latest data from server
 - **Fixed Business Case Display**: Resolved narrative display issue by adding fallback support for current AI-generated narrative structure (EXECUTIVE_SUMMARY, CURRENT_STATE_ANALYSIS, etc.)
 - **Enhanced Calculation Logic**: Improved ROI calculation to handle direct upfront_investment and ongoing_monthly_costs inputs, ensuring complete financial analysis
+- **Critical Bug Fix**: Fixed major calculation error where time inputs (in minutes) were being treated as hours, causing inflated cost calculations by 60x. Now correctly converts minutes to hours before multiplying by hourly rates
 
 ### AI-Powered Conversational Interface
 - **True AI Integration**: Replaced form-based logic with OpenAI-powered conversational interface using GPT-4o-mini

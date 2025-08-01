@@ -16,8 +16,8 @@ class IMPACTCalculator {
       calc.task_frequency_per_month = parseFloat(data.task_frequency_per_month);
       calc.primary_employee_hourly_rate = parseFloat(data.primary_employee_hourly_rate);
       
-      // Calculate primary person time costs (time already in hours)
-      calc.monthly_time_cost = calc.manual_time_per_task * calc.task_frequency_per_month * calc.primary_employee_hourly_rate;
+      // Calculate primary person time costs (convert minutes to hours)
+      calc.monthly_time_cost = (calc.manual_time_per_task / 60) * calc.task_frequency_per_month * calc.primary_employee_hourly_rate;
       
       // Calculate additional people costs if data provided
       calc.additional_people_cost = 0;
@@ -51,15 +51,19 @@ class IMPACTCalculator {
         calc.error_rate_percent = 8; // Default reasonable estimate
       }
       
-      // Estimate rework time from conversational description
+      // Extract rework time from conversational description (prioritize numbers)
       const fixingTime = data.fixing_errors.toLowerCase();
-      if (fixingTime.includes('5') || fixingTime.includes('quick')) {
+      const numberMatch = fixingTime.match(/(\d+)/);
+      
+      if (numberMatch) {
+        calc.rework_time_per_error = parseInt(numberMatch[1]);
+      } else if (fixingTime.includes('quick')) {
         calc.rework_time_per_error = 5;
-      } else if (fixingTime.includes('30') || fixingTime.includes('half hour')) {
+      } else if (fixingTime.includes('half hour')) {
         calc.rework_time_per_error = 30;
-      } else if (fixingTime.includes('hour') || fixingTime.includes('60')) {
+      } else if (fixingTime.includes('hour') && !fixingTime.includes('minutes')) {
         calc.rework_time_per_error = 60;
-      } else if (fixingTime.includes('15') || fixingTime.includes('quarter')) {
+      } else if (fixingTime.includes('quarter')) {
         calc.rework_time_per_error = 15;
       } else {
         calc.rework_time_per_error = 20; // Default reasonable estimate
