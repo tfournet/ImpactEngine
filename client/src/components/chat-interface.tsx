@@ -197,29 +197,74 @@ First, I need to understand the manual process. ${firstStep.questions[0].text}
           let calculationMessage = "";
           
           if (calc?.monthly_time_cost && currentStep.id === 'I') {
+            const primaryCost = calc.monthly_time_cost - (calc.additional_people_cost || 0);
             const additionalPeopleText = calc.additional_people_cost && calc.additional_people_cost > 0 
               ? `\n- Additional people: $${calc.additional_people_cost.toFixed(0)}/month` 
               : '';
+            
+            // Build explanation based on actual calculation values
+            const timeExplanation = calc.manual_time_per_task === 1 
+              ? `${calc.manual_time_per_task} hour` 
+              : `${calc.manual_time_per_task} hours`;
+            const frequencyExplanation = calc.task_frequency_per_month === 1 
+              ? `${calc.task_frequency_per_month} time` 
+              : `${calc.task_frequency_per_month} times`;
+            
             calculationMessage = `\n\n💰 **Current Manual Cost**: $${calc.monthly_time_cost.toFixed(0)}/month
-- Primary person time: $${((calc.monthly_time_cost - (calc.additional_people_cost || 0))).toFixed(0)}/month${additionalPeopleText}
-        
+
+**How this was calculated:**
+- ${timeExplanation} per task × ${frequencyExplanation} per month × $${calc.primary_employee_hourly_rate}/hour = $${primaryCost.toFixed(0)}/month${additionalPeopleText}
+
 This is what you're spending on manual labor for this process each month.`;
           } else if (calc?.total_monthly_risk_cost && currentStep.id === 'M') {
+            const totalCombined = (calc.monthly_time_cost || 0) + calc.total_monthly_risk_cost;
+            const errorRate = calc.error_rate_percent || 0;
+            const reworkTime = calc.rework_time_per_error || 0;
+            const reworkCost = calc.monthly_rework_cost || 0;
+            const financialLoss = calc.direct_financial_loss_per_month || 0;
+            
             calculationMessage = `\n\n⚠️ **Risk Cost Identified**: $${calc.total_monthly_risk_cost.toFixed(0)}/month
-        
-Combined with your manual costs, you're spending **$${((calc.monthly_time_cost || 0) + calc.total_monthly_risk_cost).toFixed(0)}/month** total.`;
+
+**How this was calculated:**
+- Error rate: ~${errorRate}% of tasks need rework
+- Rework time: ~${reworkTime} minutes per error  
+- Rework cost: $${reworkCost.toFixed(0)}/month
+${financialLoss > 0 ? `- Additional financial impact: $${financialLoss.toFixed(0)}/month` : ''}
+
+Combined with your manual costs, you're spending **$${totalCombined.toFixed(0)}/month** total.`;
           } else if (calc?.one_time_investment_cost && currentStep.id === 'P') {
+            const devCost = (calc.dev_time_hours || 0) * (calc.dev_hourly_rate || 0);
+            const toolingCost = calc.one_time_tooling_costs || 0;
+            
             calculationMessage = `\n\n🔧 **Investment Required**: $${calc.one_time_investment_cost.toFixed(0)} one-time
-        
+
+**How this was calculated:**
+- Development time: ${calc.dev_time_hours || 0} hours × $${calc.dev_hourly_rate || 0}/hour = $${devCost.toFixed(0)}
+${toolingCost > 0 ? `- Additional tools/setup: $${toolingCost.toFixed(0)}` : ''}
+
 This is the upfront cost to build your automation solution.`;
           } else if (calc?.net_monthly_savings && currentStep.id === 'A') {
+            const totalManualCost = calc.total_monthly_manual_cost || 0;
+            const automationCost = calc.monthly_automation_cost || 0;
+            const maintenanceHours = calc.monthly_maintenance_hours || 0;
+            const maintenanceCost = maintenanceHours * (calc.dev_hourly_rate || 0);
+            const serviceCosts = (calc.monthly_automation_cost || 0) - maintenanceCost;
+            
             const roiText = calc.first_year_roi_percent && calc.first_year_roi_percent < 999 
               ? `\nFirst year ROI: **${calc.first_year_roi_percent.toFixed(1)}%**` 
               : calc.first_year_roi_percent === 999 
                 ? '\nROI: **Immediate (no upfront costs)**' 
                 : '';
+            
             calculationMessage = `\n\n🎯 **Projected Savings**: $${calc.net_monthly_savings.toFixed(0)}/month
-        
+
+**How this was calculated:**
+- Current total cost: $${totalManualCost.toFixed(0)}/month (manual + risk costs)
+- Automation cost: $${automationCost.toFixed(0)}/month
+  - Maintenance: ${maintenanceHours}h × $${calc.dev_hourly_rate || 0}/hour = $${maintenanceCost.toFixed(0)}/month
+  ${serviceCosts > 0 ? `- Platform/services: $${serviceCosts.toFixed(0)}/month` : ''}
+- **Net savings: $${totalManualCost.toFixed(0)} - $${automationCost.toFixed(0)} = $${calc.net_monthly_savings.toFixed(0)}/month**
+
 Annual savings: **$${(calc.net_monthly_savings * 12).toFixed(0)}**
 ${calc.payback_period_months ? `Payback period: **${calc.payback_period_months.toFixed(1)} months**` : ''}${roiText}`;
           }

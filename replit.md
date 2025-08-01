@@ -110,6 +110,7 @@ Interview approach: Only ask clarifying questions when essential data is missing
 - **Streamlined AI Responses**: Removed excessive "thank you" messages and made Roy more direct and professional
 - **Context-Aware AI**: Enhanced AI service to see full conversation history and avoid asking redundant questions
 - **Single-Focus Questions**: Roy now asks about one specific aspect at a time instead of multi-part questions
+- **Calculation Explanations**: Added detailed English explanations showing how IMPACT Framework calculations were derived from user inputs for better transparency and understanding
 
 ### AI-Powered Conversational Interface
 - **True AI Integration**: Replaced form-based logic with OpenAI-powered conversational interface using GPT-4o-mini
