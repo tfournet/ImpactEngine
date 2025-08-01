@@ -168,32 +168,36 @@ First, I need to understand the manual process. ${firstStep.questions[0].text}
 
     await showTypingIndicator();
 
-    // Show calculation updates when key data is provided
+    // Always show calculation updates when we have sufficient data
     const shouldShowCalculations = () => {
-      // Show calculations after completing manual cost identification
-      if (currentStep.id === 'I' && currentQuestionIndex === currentStep.questions.length - 1) {
-        return interviewState.calculations?.monthly_time_cost;
+      const calc = interviewState.calculations;
+      
+      // Show manual cost calculations after time/rate data
+      if (calc?.monthly_time_cost && currentStep.id === 'I') {
+        return 'manual_cost';
       }
-      // Show risk calculations after completing risk assessment
-      if (currentStep.id === 'M' && currentQuestionIndex === currentStep.questions.length - 1) {
-        return interviewState.calculations?.total_monthly_risk_cost;
+      // Show risk calculations after risk assessment
+      if (calc?.total_monthly_risk_cost && currentStep.id === 'M') {
+        return 'risk_cost';
       }
-      // Show investment calculations
-      if (currentStep.id === 'P' && currentQuestionIndex === currentStep.questions.length - 1) {
-        return interviewState.calculations?.one_time_investment_cost;
+      // Show investment calculations after dev cost data
+      if (calc?.one_time_investment_cost && currentStep.id === 'P') {
+        return 'investment_cost';
       }
-      // Show final calculations
-      if (currentStep.id === 'A' && currentQuestionIndex === currentStep.questions.length - 1) {
-        return interviewState.calculations?.net_monthly_savings;
+      // Show savings calculations after automation cost data
+      if (calc?.net_monthly_savings && currentStep.id === 'A') {
+        return 'final_savings';
       }
+      
       return false;
     };
 
-    if (shouldShowCalculations()) {
+    const calculationType = shouldShowCalculations();
+    if (calculationType) {
       const calc = interviewState.calculations;
       let calculationMessage = "";
       
-      if (currentStep.id === 'I' && calc?.monthly_time_cost) {
+      if (calculationType === 'manual_cost' && calc?.monthly_time_cost) {
         const additionalPeopleText = calc.additional_people_cost && calc.additional_people_cost > 0 
           ? `\n- Additional people: $${calc.additional_people_cost.toFixed(0)}/month` 
           : '';
@@ -201,15 +205,15 @@ First, I need to understand the manual process. ${firstStep.questions[0].text}
 - Primary person time: $${((calc.monthly_time_cost - (calc.additional_people_cost || 0))).toFixed(0)}/month${additionalPeopleText}
         
 This is what you're spending on manual labor for this process each month.`;
-      } else if (currentStep.id === 'M' && calc?.total_monthly_risk_cost) {
+      } else if (calculationType === 'risk_cost' && calc?.total_monthly_risk_cost) {
         calculationMessage = `⚠️ **Risk Cost Identified**: $${calc.total_monthly_risk_cost.toFixed(0)}/month
         
 Combined with your manual costs, you're spending **$${((calc.monthly_time_cost || 0) + calc.total_monthly_risk_cost).toFixed(0)}/month** total.`;
-      } else if (currentStep.id === 'P' && calc?.one_time_investment_cost) {
+      } else if (calculationType === 'investment_cost' && calc?.one_time_investment_cost) {
         calculationMessage = `🔧 **Investment Required**: $${calc.one_time_investment_cost.toFixed(0)} one-time
         
 This is the upfront cost to build your automation solution.`;
-      } else if (currentStep.id === 'A' && calc?.net_monthly_savings) {
+      } else if (calculationType === 'final_savings' && calc?.net_monthly_savings) {
         const roiText = calc.first_year_roi_percent && calc.first_year_roi_percent < 999 
           ? `\nFirst year ROI: **${calc.first_year_roi_percent.toFixed(1)}%**` 
           : calc.first_year_roi_percent === 999 

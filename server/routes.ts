@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertInterviewSchema, CalculationSchema, type Calculations } from "@shared/schema";
 import { z } from "zod";
+import { AIService } from "./ai-service";
 
 // IMPACT Framework calculation engine
 class IMPACTCalculator {
@@ -156,6 +157,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // AI-powered chat response
+  app.post("/api/interviews/:id/chat", async (req, res) => {
+    try {
+      const interview = await storage.getInterview(req.params.id);
+      if (!interview) {
+        return res.status(404).json({ error: "Interview not found" });
+      }
+
+      const { currentStep, currentQuestion, userResponse } = req.body;
+      
+      const aiResponse = await AIService.generateResponse({
+        currentStep,
+        currentQuestion,
+        userResponse,
+        processDescription: (interview.responses as any)?.process_description,
+        allResponses: interview.responses as Record<string, string>,
+        calculations: interview.calculations
+      });
+
+      res.json(aiResponse);
+    } catch (error) {
+      console.error("Error generating AI response:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
   // Update interview with new response
   app.patch("/api/interviews/:id", async (req, res) => {
     try {
@@ -218,7 +245,58 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const responses = interview.responses as any;
       const userIntent = interview.userIntent;
       
-      // Generate rich narrative based on responses - rewrite user inputs professionally
+      // Use AI to generate professional business narrative
+      const narrative = await AIService.rewriteBusinessNarrative({
+        userIntent,
+        responses,
+        calculations: calc
+      });
+      
+      res.json({ narrative });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to generate narrative" });
+    }
+  });
+
+  // Generate case study from proposal
+  app.post("/api/interviews/:id/case-study", async (req, res) => {
+    try {
+      const interview = await storage.getInterview(req.params.id);
+      
+      if (!interview) {
+        return res.status(404).json({ message: "Interview not found" });
+      }
+
+      const calc = interview.calculations as Calculations;
+      const responses = interview.responses as any;
+      
+      // Generate case study narrative (past tense)
+      const caseStudy = await AIService.rewriteBusinessNarrative({
+        userIntent: 'case_study',
+        responses,
+        calculations: calc
+      });
+      
+      res.json({ caseStudy });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to generate case study" });
+    }
+  });
+
+  // Legacy narrative generation (for backward compatibility)
+  app.post("/api/interviews/:id/narrative-legacy", async (req, res) => {
+    try {
+      const interview = await storage.getInterview(req.params.id);
+      
+      if (!interview) {
+        return res.status(404).json({ message: "Interview not found" });
+      }
+
+      const calc = interview.calculations as Calculations;
+      const responses = interview.responses as any;
+      const userIntent = interview.userIntent;
+      
+      // Generate basic narrative with some rewriting (legacy mode)
       const processName = responses.process_description ? 
         responses.process_description.toLowerCase().replace(/[^\w\s]/g, '') : "manual process";
       

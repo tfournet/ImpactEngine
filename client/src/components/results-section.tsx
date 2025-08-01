@@ -24,9 +24,7 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
     setIsGeneratingCaseStudy(true);
     
     try {
-      const response = await apiRequest(`/api/interviews/${interviewState.id}/case-study`, {
-        method: 'POST'
-      });
+      const response = await apiRequest(`/api/interviews/${interviewState.id}/case-study`, 'POST') as any;
       
       setCaseStudy(response.caseStudy);
       
