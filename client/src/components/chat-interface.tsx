@@ -63,10 +63,8 @@ export default function ChatInterface({ interviewState, onStateUpdate, onComplet
   }, []);
 
   useEffect(() => {
-    // Only auto-scroll if it's the first message or the user just sent a message
-    if (messages.length <= 1 || messages[messages.length - 1]?.type === 'user') {
-      scrollToBottom();
-    }
+    // Always scroll to bottom when new messages arrive, with slight delay for rendering
+    setTimeout(scrollToBottom, 100);
   }, [messages]);
 
   const scrollToBottom = () => {
@@ -170,6 +168,9 @@ First, I need to understand the manual process. ${firstStep.questions[0].text}
 
     await showTypingIndicator();
 
+    // Initialize combined message variable
+    let combinedMessage = "";
+
     // Use AI-powered response generation with calculation display
     try {
       if (interviewState.id) {
@@ -187,13 +188,10 @@ First, I need to understand the manual process. ${firstStep.questions[0].text}
         
         const aiResponse = await response.json();
 
-        // Show AI response
-        if (aiResponse.response) {
-          addBotMessage(aiResponse.response);
-          await showTypingIndicator();
-        }
+        // Start with AI response
+        combinedMessage = aiResponse.response || "";
 
-        // Show calculations if available
+        // Add calculations to combined message if available
         if (aiResponse.shouldShowCalculations && interviewState.calculations) {
           const calc = interviewState.calculations;
           let calculationMessage = "";
@@ -202,16 +200,16 @@ First, I need to understand the manual process. ${firstStep.questions[0].text}
             const additionalPeopleText = calc.additional_people_cost && calc.additional_people_cost > 0 
               ? `\n- Additional people: $${calc.additional_people_cost.toFixed(0)}/month` 
               : '';
-            calculationMessage = `💰 **Current Manual Cost**: $${calc.monthly_time_cost.toFixed(0)}/month
+            calculationMessage = `\n\n💰 **Current Manual Cost**: $${calc.monthly_time_cost.toFixed(0)}/month
 - Primary person time: $${((calc.monthly_time_cost - (calc.additional_people_cost || 0))).toFixed(0)}/month${additionalPeopleText}
         
 This is what you're spending on manual labor for this process each month.`;
           } else if (calc?.total_monthly_risk_cost && currentStep.id === 'M') {
-            calculationMessage = `⚠️ **Risk Cost Identified**: $${calc.total_monthly_risk_cost.toFixed(0)}/month
+            calculationMessage = `\n\n⚠️ **Risk Cost Identified**: $${calc.total_monthly_risk_cost.toFixed(0)}/month
         
 Combined with your manual costs, you're spending **$${((calc.monthly_time_cost || 0) + calc.total_monthly_risk_cost).toFixed(0)}/month** total.`;
           } else if (calc?.one_time_investment_cost && currentStep.id === 'P') {
-            calculationMessage = `🔧 **Investment Required**: $${calc.one_time_investment_cost.toFixed(0)} one-time
+            calculationMessage = `\n\n🔧 **Investment Required**: $${calc.one_time_investment_cost.toFixed(0)} one-time
         
 This is the upfront cost to build your automation solution.`;
           } else if (calc?.net_monthly_savings && currentStep.id === 'A') {
@@ -220,23 +218,21 @@ This is the upfront cost to build your automation solution.`;
               : calc.first_year_roi_percent === 999 
                 ? '\nROI: **Immediate (no upfront costs)**' 
                 : '';
-            calculationMessage = `🎯 **Projected Savings**: $${calc.net_monthly_savings.toFixed(0)}/month
+            calculationMessage = `\n\n🎯 **Projected Savings**: $${calc.net_monthly_savings.toFixed(0)}/month
         
 Annual savings: **$${(calc.net_monthly_savings * 12).toFixed(0)}**
 ${calc.payback_period_months ? `Payback period: **${calc.payback_period_months.toFixed(1)} months**` : ''}${roiText}`;
           }
           
           if (calculationMessage) {
-            addBotMessage(calculationMessage);
-            await showTypingIndicator();
+            combinedMessage += calculationMessage;
           }
         }
       }
     } catch (error) {
       console.error('AI response error:', error);
       // Fallback to standard response if AI fails
-      addBotMessage("Let me continue with the next question.");
-      await showTypingIndicator();
+      combinedMessage = "Let me continue with the next question.";
     }
 
     // AI will handle follow-up questions based on response completeness
@@ -247,9 +243,12 @@ ${calc.payback_period_months ? `Payback period: **${calc.payback_period_months.t
       const nextQuestion = currentStep.questions[currentQuestionIndex + 1];
       setCurrentQuestionIndex(currentQuestionIndex + 1);
       
-      addBotMessage(`${nextQuestion.text}
-
-*${nextQuestion.example}*`);
+      // Combine with existing message instead of creating new one
+      if (combinedMessage) {
+        combinedMessage += `\n\n${nextQuestion.text}\n\n*${nextQuestion.example}*`;
+      } else {
+        combinedMessage = `${nextQuestion.text}\n\n*${nextQuestion.example}*`;
+      }
     } else {
       // Move to next step
       const nextStep = getNextStep(interviewState.currentStep);
@@ -262,25 +261,30 @@ ${calc.payback_period_months ? `Payback period: **${calc.payback_period_months.t
         });
 
         const phaseMessage = nextStep.phase !== currentStep.phase 
-          ? `Great! Now let's move to **Phase ${nextStep.phase}: ${nextStep.phase === 2 ? 'Define the Solution' : 'Realize the IMPACT'}**.
-
-` 
+          ? `Great! Now let's move to **Phase ${nextStep.phase}: ${nextStep.phase === 2 ? 'Define the Solution' : 'Realize the IMPACT'}**.\n\n` 
           : '';
 
-        addBotMessage(`${phaseMessage}**${nextStep.title}**: ${nextStep.description}
-
-${nextStep.questions[0].text}
-
-*${nextStep.questions[0].example}*`);
+        if (combinedMessage) {
+          combinedMessage += `\n\n${phaseMessage}**${nextStep.title}**: ${nextStep.description}\n\n${nextStep.questions[0].text}\n\n*${nextStep.questions[0].example}*`;
+        } else {
+          combinedMessage = `${phaseMessage}**${nextStep.title}**: ${nextStep.description}\n\n${nextStep.questions[0].text}\n\n*${nextStep.questions[0].example}*`;
+        }
       } else {
-        // Interview complete
-        addBotMessage("Excellent! We've gathered all the information needed. Let me calculate your IMPACT business case...");
-        
-        await showTypingIndicator();
+        // Interview complete - send combined message first if any
+        if (combinedMessage) {
+          addBotMessage(combinedMessage);
+          await showTypingIndicator();
+        }
         
         addBotMessage("🎉 Your business case is ready! Check out the results below.");
         onComplete();
+        return;
       }
+    }
+
+    // Send the combined message (AI response + calculations + next question)
+    if (combinedMessage) {
+      addBotMessage(combinedMessage);
     }
   };
 

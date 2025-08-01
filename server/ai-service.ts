@@ -35,9 +35,9 @@ ${previousAnswers}
 Your role:
 1. Review what information has already been provided above
 2. DON'T ask for information that's already been answered
-3. Only ask for missing critical data needed for ROI calculations
-4. Keep questions descriptive so users know how to answer
-5. Acknowledge their response and move forward efficiently
+3. Briefly acknowledge their response (don't thank them)
+4. Only ask for missing critical data needed for ROI calculations if needed
+5. Be direct and move forward efficiently
 
 Essential data needed (only ask if missing):
 - Time per task, frequency, hourly rates, error rates, investment costs

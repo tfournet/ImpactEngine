@@ -16,8 +16,8 @@ class IMPACTCalculator {
       calc.task_frequency_per_month = parseFloat(data.task_frequency_per_month);
       calc.primary_employee_hourly_rate = parseFloat(data.primary_employee_hourly_rate);
       
-      // Calculate primary person time costs
-      calc.monthly_time_cost = (calc.manual_time_per_task / 60) * calc.task_frequency_per_month * calc.primary_employee_hourly_rate;
+      // Calculate primary person time costs (time already in hours)
+      calc.monthly_time_cost = calc.manual_time_per_task * calc.task_frequency_per_month * calc.primary_employee_hourly_rate;
       
       // Calculate additional people costs if data provided
       calc.additional_people_cost = 0;

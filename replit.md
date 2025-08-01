@@ -103,7 +103,15 @@ Interview approach: Only ask clarifying questions when essential data is missing
 
 ### Recent Enhancements (August 2025)
 
-### AI-Powered Conversational Interface (Current Session)
+### Enhanced Chat Interface & Bug Fixes (Current Session)
+- **Fixed Manual Cost Calculation Bug**: Corrected calculation error where 1 hour × 30 times × $60/hour was showing $30/month instead of $1800/month
+- **Eliminated Duplicate Messages**: Combined AI responses, calculations, and next questions into single chat messages to prevent message spam
+- **Improved Auto-scrolling**: Enhanced chat scroll behavior to properly follow new messages without aggressive jumping
+- **Streamlined AI Responses**: Removed excessive "thank you" messages and made Roy more direct and professional
+- **Context-Aware AI**: Enhanced AI service to see full conversation history and avoid asking redundant questions
+- **Single-Focus Questions**: Roy now asks about one specific aspect at a time instead of multi-part questions
+
+### AI-Powered Conversational Interface
 - **True AI Integration**: Replaced form-based logic with OpenAI-powered conversational interface using GPT-4o-mini
 - **Intelligent Response Generation**: Roy now provides contextual, professional responses based on user inputs and interview progress
 - **Professional Narrative Rewriting**: AI automatically converts user responses into polished business language for final reports
