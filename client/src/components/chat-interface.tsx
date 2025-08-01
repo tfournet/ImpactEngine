@@ -173,11 +173,19 @@ First, I need to understand the manual process. ${firstStep.questions[0].text}
     // Use AI-powered response generation with calculation display
     try {
       if (interviewState.id) {
-        const aiResponse = await apiRequest(`/api/interviews/${interviewState.id}/chat`, 'POST', {
-          currentStep: currentStep.id,
-          currentQuestion: currentQuestion.text,
-          userResponse: userMessage
-        }) as any;
+        const response = await fetch(`/api/interviews/${interviewState.id}/chat`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            currentStep: currentStep.id,
+            currentQuestion: currentQuestion.text,
+            userResponse: userMessage
+          })
+        });
+        
+        const aiResponse = await response.json();
 
         // Show AI response
         if (aiResponse.response) {

@@ -101,6 +101,23 @@ Interview approach: First ask about the process itself, then use conversational 
 - **NODE_ENV**: Environment detection for development vs production behavior
 - **Session Configuration**: Secure session management with PostgreSQL store
 
+### Recent Enhancements (August 2025)
+
+### AI-Powered Conversational Interface (Current Session)
+- **True AI Integration**: Replaced form-based logic with OpenAI-powered conversational interface using GPT-4o-mini
+- **Intelligent Response Generation**: Roy now provides contextual, professional responses based on user inputs and interview progress
+- **Professional Narrative Rewriting**: AI automatically converts user responses into polished business language for final reports
+- **Real-time Calculation Display**: Cost calculations appear dynamically in chat as users provide financial data
+- **Enhanced User Experience**: Multi-line textarea input with Enter to send, Shift+Enter for new lines
+- **Contextual Business Insights**: AI analyzes automation scenarios and provides intelligent follow-up questions
+
+### Technical AI Implementation
+- **OpenAI Service Integration**: Dedicated AIService class handles conversation generation and narrative rewriting
+- **Smart Calculation Triggers**: AI determines when to display cost breakdowns based on available data
+- **Professional Language Conversion**: User inputs like "typos" become "data entry errors" in business cases
+- **Adaptive Conversation Flow**: AI adjusts questioning based on user responses and process complexity
+- **Fallback Handling**: Graceful degradation to standard responses if AI service fails
+
 ### Recent Enhancements (July 2025)
 
 ### Enhanced Discovery and Questioning (Current Session)
