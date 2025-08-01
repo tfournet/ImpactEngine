@@ -7,6 +7,71 @@ import { AIService } from "./ai-service";
 
 // IMPACT Framework calculation engine
 class IMPACTCalculator {
+  static generateFormulaExplanations(data: any, calc: Calculations): string[] {
+    const explanations: string[] = [];
+    
+    // Phase 1: Identify costs
+    if (calc.monthly_time_cost !== undefined) {
+      const timeInHours = calc.manual_time_per_task! / 60;
+      explanations.push(`**📊 IDENTIFY Phase - Manual Labor Cost:**`);
+      explanations.push(`${calc.manual_time_per_task} minutes ÷ 60 × ${calc.task_frequency_per_month} tasks × $${calc.primary_employee_hourly_rate}/hour = **$${calc.monthly_time_cost.toLocaleString()}/month**`);
+      
+      if (calc.additional_people_cost && calc.additional_people_cost > 0) {
+        explanations.push(`Additional people: ${data.additional_people_time_per_task} minutes ÷ 60 × ${calc.task_frequency_per_month} tasks × $${data.additional_people_average_hourly_rate}/hour = **$${calc.additional_people_cost.toLocaleString()}/month**`);
+      }
+    }
+    
+    // Phase 1: Measure risk costs  
+    if (calc.monthly_rework_cost !== undefined && calc.monthly_rework_cost > 0) {
+      explanations.push(`**⚠️ MEASURE Phase - Error Costs:**`);
+      explanations.push(`${calc.task_frequency_per_month} tasks × ${calc.error_rate_percent}% error rate × ${calc.rework_time_per_error} minutes ÷ 60 × $${calc.primary_employee_hourly_rate}/hour = **$${calc.monthly_rework_cost.toLocaleString()}/month rework cost**`);
+    }
+    
+    // Phase 2: Project investment
+    if (calc.one_time_investment_cost !== undefined && calc.one_time_investment_cost > 0) {
+      explanations.push(`**💰 PROJECT Phase - Investment Cost:**`);
+      if (data.dev_time_hours && data.dev_hourly_rate) {
+        explanations.push(`${data.dev_time_hours} hours × $${data.dev_hourly_rate}/hour = **$${calc.one_time_investment_cost.toLocaleString()} upfront investment**`);
+      } else if (data.upfront_investment) {
+        explanations.push(`Upfront investment: **$${calc.one_time_investment_cost.toLocaleString()}**`);
+      }
+    }
+    
+    // Phase 2: Account for ongoing costs
+    if (calc.monthly_automation_cost !== undefined && calc.monthly_automation_cost > 0) {
+      explanations.push(`**🔄 ACCOUNT Phase - Ongoing Costs:**`);
+      explanations.push(`Monthly automation costs: **$${calc.monthly_automation_cost.toLocaleString()}/month**`);
+    }
+    
+    // Phase 3: Calculate total impact
+    if (calc.net_monthly_savings !== undefined) {
+      explanations.push(`**🎯 CALCULATE Phase - Net Savings:**`);
+      explanations.push(`$${calc.total_monthly_manual_cost?.toLocaleString()} manual costs - $${calc.monthly_automation_cost?.toLocaleString() || 0} automation costs = **$${calc.net_monthly_savings.toLocaleString()}/month net savings**`);
+      
+      if (calc.annual_savings !== undefined) {
+        explanations.push(`Annual savings: $${calc.net_monthly_savings.toLocaleString()} × 12 = **$${calc.annual_savings.toLocaleString()}/year**`);
+      }
+    }
+    
+    // Phase 3: Track ROI metrics
+    if (calc.payback_period_months !== undefined && calc.first_year_roi_percent !== undefined) {
+      explanations.push(`**📈 TRACK Phase - ROI Metrics:**`);
+      if (calc.payback_period_months < 1) {
+        explanations.push(`Payback period: **${Math.round(calc.payback_period_months * 30)} days** (less than 1 month!)`);
+      } else {
+        explanations.push(`Payback period: **${calc.payback_period_months.toFixed(1)} months**`);
+      }
+      
+      if (calc.first_year_roi_percent < 999) {
+        explanations.push(`First-year ROI: **${calc.first_year_roi_percent.toFixed(1)}%**`);
+      } else {
+        explanations.push(`First-year ROI: **Exceptional** (no upfront investment)`);
+      }
+    }
+    
+    return explanations;
+  }
+
   static calculate(data: any): Calculations {
     const calc: Calculations = {};
     
@@ -275,7 +340,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
 
       const updatedInterview = await storage.updateInterview(req.params.id, updates);
-      res.json(updatedInterview);
+      
+      // Generate formula explanations for the calculations
+      const formulaExplanations = IMPACTCalculator.generateFormulaExplanations(updatedResponses, calculations);
+      
+      res.json({
+        ...updatedInterview,
+        formulaExplanations
+      });
     } catch (error) {
       res.status(500).json({ message: "Failed to update interview" });
     }
