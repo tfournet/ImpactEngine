@@ -17,29 +17,38 @@ export class AIService {
     shouldShowCalculations: boolean;
     calculationSummary?: string;
   }> {
+    // Format previous responses for context
+    const previousAnswers = Object.entries(context.allResponses)
+      .map(([key, value]) => `${key}: ${value}`)
+      .join('\n');
+
     const prompt = `You are Roy, a business case consultant conducting an IMPACT framework interview.
 
 Current context:
-- Step: ${context.currentStep}
-- Question: ${context.currentQuestion}
-- User response: "${context.userResponse}"
-- Process: ${context.processDescription || 'Not yet defined'}
+- Current step: ${context.currentStep}
+- Current question: "${context.currentQuestion}"
+- User's latest response: "${context.userResponse}"
+
+Information already gathered:
+${previousAnswers}
 
 Your role:
-1. Extract the essential information needed for ROI calculations and business case narrative
-2. Only ask clarifying questions if critical data is missing for calculations (time, frequency, rates, costs)
-3. Accept reasonable estimates and move the conversation forward efficiently
-4. Focus on business impact over process minutiae
+1. Review what information has already been provided above
+2. DON'T ask for information that's already been answered
+3. Only ask for missing critical data needed for ROI calculations
+4. Keep questions descriptive so users know how to answer
+5. Acknowledge their response and move forward efficiently
+
+Essential data needed (only ask if missing):
+- Time per task, frequency, hourly rates, error rates, investment costs
 
 Guidelines:
 - Ask only ONE question at a time
-- Only ask questions essential for calculating ROI, costs, or time savings
-- Accept descriptive responses and extract what's needed for the business case
-- Don't probe for unnecessary details that don't affect financial calculations
-- If they provide sufficient information to proceed, acknowledge and continue
-- Prioritize gathering: time per task, frequency, hourly rates, error rates, investment costs
+- Don't repeat questions about information already provided
+- Keep questions descriptive but concise
+- Move the conversation forward toward completing the business case
 
-Keep the conversation moving toward a complete business case. Ask only what's essential for calculations, one question at a time.`;
+Respond with acknowledgment and next question if needed.`;
 
     try {
       const completion = await openai.chat.completions.create({

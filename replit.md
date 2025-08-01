@@ -14,7 +14,7 @@ Preferred communication style: Simple, everyday language. Direct and professiona
 Design style: Dark theme with teal accents (inspired by MSPFlow website visual style)
 No branding references or mentions of MSPFlow in the application
 Data storage: In-memory only - no long-term data persistence required
-Interview approach: Only ask clarifying questions when essential data is missing for ROI calculations. Accept reasonable estimates and descriptive responses. Focus on gathering critical financial data (time, frequency, rates, costs) rather than process details. Ask one question at a time.
+Interview approach: Only ask clarifying questions when essential data is missing for ROI calculations. Accept reasonable estimates and descriptive responses. Focus on gathering critical financial data (time, frequency, rates, costs) rather than process details. Ask one question at a time. Avoid overexplaining things already explained but keep questions descriptive so people know how to answer.
 
 ## System Architecture
 
