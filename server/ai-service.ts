@@ -12,15 +12,31 @@ export class AIService {
     processDescription?: string;
     allResponses: Record<string, string>;
     calculations?: any;
+    expectedDataType?: string;
   }): Promise<{
     response: string;
     shouldShowCalculations: boolean;
-    calculationSummary?: string;
+    needsClarification: boolean;
+    shouldAdvance: boolean;
+    clarificationQuestion?: string;
   }> {
     // Format previous responses for context
     const previousAnswers = Object.entries(context.allResponses)
       .map(([key, value]) => `${key}: ${value}`)
       .join('\n');
+
+    // Check if user response matches expected data type
+    const inputValidation = this.validateInput(context.userResponse, context.expectedDataType);
+    
+    if (!inputValidation.isValid) {
+      return {
+        response: inputValidation.clarificationMessage || "Could you clarify that response?",
+        shouldShowCalculations: false,
+        needsClarification: true,
+        shouldAdvance: false,
+        clarificationQuestion: inputValidation.clarificationMessage
+      };
+    }
 
     const prompt = `You are Roy, a business case consultant conducting an IMPACT framework interview.
 
@@ -33,44 +49,94 @@ Information already gathered:
 ${previousAnswers}
 
 Your role:
-1. Review what information has already been provided above
-2. DON'T ask for information that's already been answered
-3. Briefly acknowledge their response (don't thank them)
-4. Only ask for missing critical data needed for ROI calculations if needed
-5. Be direct and move forward efficiently
-
-Essential data needed (only ask if missing):
-- Time per task, frequency, hourly rates, error rates, investment costs
+1. Briefly acknowledge their response (1-2 words max, no thanks)
+2. Determine if this completes the current question's data requirement
+3. Only ask follow-up questions if critical data is still missing for calculations
 
 Guidelines:
-- Ask only ONE question at a time about ONE specific part/aspect
-- Don't repeat questions about information already provided
-- Keep questions descriptive but focused on a single topic
-- Break complex topics into individual, focused questions
-- Move the conversation forward toward completing the business case
+- Keep acknowledgment very brief ("Got it." or "Understood.")
+- Don't ask follow-up questions unless essential data is missing
+- Let the system handle moving to the next question automatically
+- Focus on one specific missing piece of information if needed
 
-Respond with acknowledgment and next question if needed. Focus on one specific aspect only.`;
+Respond with brief acknowledgment only. The system will handle question progression.`;
 
     try {
       const completion = await openai.chat.completions.create({
         model: "gpt-4o-mini",
         messages: [{ role: "user", content: prompt }],
-        max_tokens: 300,
-        temperature: 0.7,
+        max_tokens: 150,
+        temperature: 0.3,
       });
 
+      const aiResponse = completion.choices[0]?.message?.content || "Got it.";
+      
       return {
-        response: completion.choices[0]?.message?.content || "Got it. Let me continue with the next question.",
+        response: aiResponse,
         shouldShowCalculations: context.calculations && Object.keys(context.calculations).length > 0,
-        calculationSummary: context.calculations ? this.formatCalculations(context.calculations) : undefined
+        needsClarification: false,
+        shouldAdvance: true
       };
     } catch (error) {
       console.error('AI Service error:', error);
       return {
-        response: "I'll continue with the next question.",
-        shouldShowCalculations: false
+        response: "Got it.",
+        shouldShowCalculations: false,
+        needsClarification: false,
+        shouldAdvance: true
       };
     }
+  }
+
+  static validateInput(userResponse: string, expectedDataType?: string): {
+    isValid: boolean;
+    clarificationMessage?: string;
+  } {
+    if (!expectedDataType) return { isValid: true };
+
+    const response = userResponse.toLowerCase().trim();
+
+    switch (expectedDataType) {
+      case 'percentage':
+        // Look for percentage indicators or numbers that could be percentages
+        if (response.includes('%') || /^\d+(\.\d+)?$/.test(response)) {
+          return { isValid: true };
+        }
+        if (response.includes('hour') || response.includes('time')) {
+          return {
+            isValid: false,
+            clarificationMessage: "I need this as a percentage. For example, if 5 out of 100 tasks have errors, that would be 5%."
+          };
+        }
+        break;
+
+      case 'time_hours':
+        // Look for time indicators
+        if (response.includes('hour') || response.includes('hr') || response.includes('minute') || /^\d+(\.\d+)?$/.test(response)) {
+          return { isValid: true };
+        }
+        if (response.includes('%')) {
+          return {
+            isValid: false,
+            clarificationMessage: "I need this as time. For example, '2 hours' or '30 minutes' per task."
+          };
+        }
+        break;
+
+      case 'number':
+        if (/^\d+(\.\d+)?$/.test(response) || response.includes('$')) {
+          return { isValid: true };
+        }
+        break;
+
+      case 'frequency':
+        if (/^\d+/.test(response) || response.includes('time') || response.includes('day') || response.includes('week') || response.includes('month')) {
+          return { isValid: true };
+        }
+        break;
+    }
+
+    return { isValid: true }; // Default to valid if we can't determine
   }
 
   static async rewriteBusinessNarrative(data: {

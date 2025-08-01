@@ -182,7 +182,8 @@ First, I need to understand the manual process. ${firstStep.questions[0].text}
           body: JSON.stringify({
             currentStep: currentStep.id,
             currentQuestion: currentQuestion.text,
-            userResponse: userMessage
+            userResponse: userMessage,
+            questionId: currentQuestion.id
           })
         });
         
@@ -190,6 +191,12 @@ First, I need to understand the manual process. ${firstStep.questions[0].text}
 
         // Start with AI response
         combinedMessage = aiResponse.response || "";
+        
+        // If AI needs clarification, don't advance to next question
+        if (aiResponse.needsClarification) {
+          addBotMessage(combinedMessage);
+          return;
+        }
 
         // Add calculations to combined message if available
         if (aiResponse.shouldShowCalculations && interviewState.calculations) {

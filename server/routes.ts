@@ -165,7 +165,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: "Interview not found" });
       }
 
-      const { currentStep, currentQuestion, userResponse } = req.body;
+      const { currentStep, currentQuestion, userResponse, questionId } = req.body;
+      
+      // Map question IDs to expected data types for input validation
+      const questionDataTypes: Record<string, string> = {
+        'manual_time_per_task': 'time_hours',
+        'task_frequency_per_month': 'frequency',
+        'primary_employee_hourly_rate': 'number',
+        'additional_people_time_per_task': 'time_hours', 
+        'additional_people_average_hourly_rate': 'number',
+        'error_frequency': 'percentage',
+        'rework_time_per_error': 'time_hours',
+        'direct_financial_loss_per_month': 'number',
+        'dev_time_hours': 'time_hours',
+        'dev_hourly_rate': 'number',
+        'one_time_tooling_costs': 'number',
+        'monthly_maintenance_hours': 'time_hours'
+      };
       
       const aiResponse = await AIService.generateResponse({
         currentStep,
@@ -173,7 +189,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         userResponse,
         processDescription: (interview.responses as any)?.process_description,
         allResponses: interview.responses as Record<string, string>,
-        calculations: interview.calculations
+        calculations: interview.calculations,
+        expectedDataType: questionDataTypes[questionId]
       });
 
       res.json(aiResponse);
