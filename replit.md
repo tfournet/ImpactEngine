@@ -113,6 +113,7 @@ Interview approach: Only ask clarifying questions when essential data is missing
 - **Calculation Explanations**: Added detailed English explanations showing how IMPACT Framework calculations were derived from user inputs for better transparency and understanding  
 - **Input Validation**: Added smart input validation to detect when users provide wrong data types (e.g., "1 hour" when percentage expected) and ask for clarification
 - **Question Flow Control**: Enhanced AI logic to prevent duplicate questions and handle conversation flow more intelligently
+- **Separated Message Flow**: Fixed issue where AI responses and next questions were combined, causing duplicate and confusing prompts by sending them as separate messages
 
 ### AI-Powered Conversational Interface
 - **True AI Integration**: Replaced form-based logic with OpenAI-powered conversational interface using GPT-4o-mini

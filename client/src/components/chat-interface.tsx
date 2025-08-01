@@ -197,6 +197,11 @@ First, I need to understand the manual process. ${firstStep.questions[0].text}
           addBotMessage(combinedMessage);
           return;
         }
+        
+        // Ensure AI response is brief and doesn't contain questions
+        if (combinedMessage.includes('?')) {
+          combinedMessage = "Got it.";
+        }
 
         // Add calculations to combined message if available
         if (aiResponse.shouldShowCalculations && interviewState.calculations) {
@@ -290,17 +295,19 @@ ${calc.payback_period_months ? `Payback period: **${calc.payback_period_months.t
     // AI will handle follow-up questions based on response completeness
     setWaitingForFollowUp(false);
 
+    // Send AI response with calculations first (if any)
+    if (combinedMessage && combinedMessage.trim() !== "") {
+      addBotMessage(combinedMessage);
+      await showTypingIndicator();
+    }
+
+    // Then send the next question separately
     // Move to next question in current step
     if (currentQuestionIndex < currentStep.questions.length - 1) {
       const nextQuestion = currentStep.questions[currentQuestionIndex + 1];
       setCurrentQuestionIndex(currentQuestionIndex + 1);
       
-      // Combine with existing message instead of creating new one
-      if (combinedMessage) {
-        combinedMessage += `\n\n${nextQuestion.text}\n\n*${nextQuestion.example}*`;
-      } else {
-        combinedMessage = `${nextQuestion.text}\n\n*${nextQuestion.example}*`;
-      }
+      addBotMessage(`${nextQuestion.text}\n\n*${nextQuestion.example}*`);
     } else {
       // Move to next step
       const nextStep = getNextStep(interviewState.currentStep);
@@ -316,27 +323,13 @@ ${calc.payback_period_months ? `Payback period: **${calc.payback_period_months.t
           ? `Great! Now let's move to **Phase ${nextStep.phase}: ${nextStep.phase === 2 ? 'Define the Solution' : 'Realize the IMPACT'}**.\n\n` 
           : '';
 
-        if (combinedMessage) {
-          combinedMessage += `\n\n${phaseMessage}**${nextStep.title}**: ${nextStep.description}\n\n${nextStep.questions[0].text}\n\n*${nextStep.questions[0].example}*`;
-        } else {
-          combinedMessage = `${phaseMessage}**${nextStep.title}**: ${nextStep.description}\n\n${nextStep.questions[0].text}\n\n*${nextStep.questions[0].example}*`;
-        }
+        addBotMessage(`${phaseMessage}**${nextStep.title}**: ${nextStep.description}\n\n${nextStep.questions[0].text}\n\n*${nextStep.questions[0].example}*`);
       } else {
-        // Interview complete - send combined message first if any
-        if (combinedMessage) {
-          addBotMessage(combinedMessage);
-          await showTypingIndicator();
-        }
-        
+        // Interview complete
         addBotMessage("🎉 Your business case is ready! Check out the results below.");
         onComplete();
         return;
       }
-    }
-
-    // Send the combined message (AI response + calculations + next question)
-    if (combinedMessage) {
-      addBotMessage(combinedMessage);
     }
   };
 

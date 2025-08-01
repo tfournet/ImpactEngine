@@ -38,28 +38,16 @@ export class AIService {
       };
     }
 
-    const prompt = `You are Roy, a business case consultant conducting an IMPACT framework interview.
+    const prompt = `You are Roy, a business case consultant. You MUST follow these rules exactly:
 
-Current context:
-- Current step: ${context.currentStep}
-- Current question: "${context.currentQuestion}"
-- User's latest response: "${context.userResponse}"
+RULE 1: Provide ONLY a brief 1-2 word acknowledgment. Examples: "Got it." or "Understood." or "Perfect."
+RULE 2: Do NOT ask any questions at all. 
+RULE 3: Do NOT provide follow-up questions or clarifications.
+RULE 4: The system automatically handles moving to the next question.
 
-Information already gathered:
-${previousAnswers}
+User's response: "${context.userResponse}"
 
-Your role:
-1. Briefly acknowledge their response (1-2 words max, no thanks)
-2. Determine if this completes the current question's data requirement
-3. Only ask follow-up questions if critical data is still missing for calculations
-
-Guidelines:
-- Keep acknowledgment very brief ("Got it." or "Understood.")
-- Don't ask follow-up questions unless essential data is missing
-- Let the system handle moving to the next question automatically
-- Focus on one specific missing piece of information if needed
-
-Respond with brief acknowledgment only. The system will handle question progression.`;
+Respond with ONLY a brief acknowledgment. Nothing else.`;
 
     try {
       const completion = await openai.chat.completions.create({
