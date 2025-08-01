@@ -12,7 +12,30 @@ class IMPACTCalculator {
     
     // Phase 1: Quantify the Problem - Identify Manual Costs
     if (data.manual_time_per_task && data.task_frequency_per_month && data.primary_employee_hourly_rate) {
-      calc.manual_time_per_task = parseFloat(data.manual_time_per_task);
+      // Parse conversational time input
+      const timeInput = data.manual_time_per_task.toLowerCase();
+      let minutes = 0;
+      
+      // Extract hours and minutes from conversational input
+      const hourMatch = timeInput.match(/(\d+(?:\.\d+)?)\s*hour/);
+      const minuteMatch = timeInput.match(/(\d+(?:\.\d+)?)\s*minute/);
+      const numberOnlyMatch = timeInput.match(/^(\d+(?:\.\d+)?)$/);
+      
+      if (hourMatch && minuteMatch) {
+        // "1 hour 15 minutes" or "1 hour and 15 minutes"
+        minutes = parseFloat(hourMatch[1]) * 60 + parseFloat(minuteMatch[1]);
+      } else if (hourMatch) {
+        // "1.5 hours" or "2 hours"
+        minutes = parseFloat(hourMatch[1]) * 60;
+      } else if (minuteMatch) {
+        // "45 minutes"
+        minutes = parseFloat(minuteMatch[1]);
+      } else if (numberOnlyMatch) {
+        // Just a number, assume minutes
+        minutes = parseFloat(numberOnlyMatch[1]);
+      }
+      
+      calc.manual_time_per_task = minutes;
       calc.task_frequency_per_month = parseFloat(data.task_frequency_per_month);
       calc.primary_employee_hourly_rate = parseFloat(data.primary_employee_hourly_rate);
       
@@ -91,6 +114,14 @@ class IMPACTCalculator {
       calc.dev_hourly_rate = parseFloat(data.dev_hourly_rate);
       calc.one_time_tooling_costs = data.one_time_tooling_costs ? parseFloat(data.one_time_tooling_costs) : 0;
       calc.one_time_investment_cost = (calc.dev_time_hours * calc.dev_hourly_rate) + calc.one_time_tooling_costs;
+    }
+    
+    // Handle case where dev time is provided but investment cost is not calculated
+    if (!calc.one_time_investment_cost && data.dev_time_hours && data.dev_hourly_rate) {
+      const devHours = parseFloat(data.dev_time_hours);
+      const devRate = parseFloat(data.dev_hourly_rate);
+      const toolingCosts = data.one_time_tooling_costs ? parseFloat(data.one_time_tooling_costs) : 0;
+      calc.one_time_investment_cost = (devHours * devRate) + toolingCosts;
     }
     
     // Phase 2: Define the Solution - Handle upfront investment

@@ -147,7 +147,7 @@ Financial Calculations: ${JSON.stringify(data.calculations, null, 2)}
 Create a comprehensive business case with these sections:
 
 1. EXECUTIVE SUMMARY (2-3 sentences highlighting the opportunity)
-2. CURRENT STATE ANALYSIS (describe the manual process, costs, and risks professionally)
+2. CURRENT STATE ANALYSIS (summarize the manual process costs and risks concisely without repeating specific numbers)
 3. PROPOSED SOLUTION (detail the automation approach and investment)
 4. FINANCIAL IMPACT (ROI, savings, payback period with specific numbers)
 5. RECOMMENDATIONS (next steps and implementation guidance)
