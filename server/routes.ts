@@ -89,8 +89,15 @@ class IMPACTCalculator {
       calc.one_time_investment_cost = (calc.dev_time_hours * calc.dev_hourly_rate) + calc.one_time_tooling_costs;
     }
     
+    // Phase 2: Define the Solution - Handle upfront investment
+    if (data.upfront_investment) {
+      calc.one_time_investment_cost = parseFloat(data.upfront_investment);
+    }
+    
     // Phase 2: Define the Solution - Account for Ongoing Costs
-    if (data.monthly_maintenance_hours && calc.dev_hourly_rate) {
+    if (data.ongoing_monthly_costs) {
+      calc.monthly_automation_cost = parseFloat(data.ongoing_monthly_costs);
+    } else if (data.monthly_maintenance_hours && calc.dev_hourly_rate) {
       calc.monthly_maintenance_hours = parseFloat(data.monthly_maintenance_hours);
       const maintenanceCost = calc.monthly_maintenance_hours * calc.dev_hourly_rate;
       
@@ -116,19 +123,25 @@ class IMPACTCalculator {
     }
     
     // Phase 3: Realize the IMPACT - Calculate Net Savings
-    if (calc.monthly_time_cost !== undefined && calc.total_monthly_risk_cost !== undefined && calc.monthly_automation_cost !== undefined) {
+    if (calc.monthly_time_cost !== undefined && calc.total_monthly_risk_cost !== undefined) {
       calc.total_monthly_manual_cost = calc.monthly_time_cost + calc.total_monthly_risk_cost;
-      calc.net_monthly_savings = calc.total_monthly_manual_cost - calc.monthly_automation_cost;
+      
+      // Calculate savings even if no automation cost provided yet
+      const automationCost = calc.monthly_automation_cost || 0;
+      calc.net_monthly_savings = calc.total_monthly_manual_cost - automationCost;
       calc.annual_savings = calc.net_monthly_savings * 12;
       
-      // Fix divide by zero and ensure proper calculation
-      if (calc.one_time_investment_cost && calc.one_time_investment_cost > 0 && calc.net_monthly_savings > 0) {
-        calc.payback_period_months = calc.one_time_investment_cost / calc.net_monthly_savings;
-        calc.first_year_roi_percent = ((calc.annual_savings - calc.one_time_investment_cost) / calc.one_time_investment_cost) * 100;
-      } else if (calc.net_monthly_savings > 0) {
-        // If no upfront cost, show immediate ROI
-        calc.payback_period_months = 0;
-        calc.first_year_roi_percent = 999; // Effectively infinite ROI
+      // Calculate ROI metrics if we have savings
+      if (calc.net_monthly_savings > 0) {
+        // Fix divide by zero and ensure proper calculation
+        if (calc.one_time_investment_cost && calc.one_time_investment_cost > 0) {
+          calc.payback_period_months = calc.one_time_investment_cost / calc.net_monthly_savings;
+          calc.first_year_roi_percent = ((calc.annual_savings - calc.one_time_investment_cost) / calc.one_time_investment_cost) * 100;
+        } else {
+          // If no upfront cost, show immediate ROI
+          calc.payback_period_months = 0;
+          calc.first_year_roi_percent = 999; // Effectively infinite ROI
+        }
       }
     }
     

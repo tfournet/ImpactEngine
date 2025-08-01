@@ -116,6 +116,8 @@ Interview approach: Only ask clarifying questions when essential data is missing
 - **Separated Message Flow**: Fixed issue where AI responses and next questions were combined, causing duplicate and confusing prompts by sending them as separate messages
 - **Fixed Percentage Parsing**: Corrected error rate calculation to properly extract percentages from user input (e.g., "15%" now correctly calculates as 15% instead of defaulting to 5%)
 - **Updated Results Synchronization**: Enhanced final results display to show the most current calculation values by fetching latest data from server
+- **Fixed Business Case Display**: Resolved narrative display issue by adding fallback support for current AI-generated narrative structure (EXECUTIVE_SUMMARY, CURRENT_STATE_ANALYSIS, etc.)
+- **Enhanced Calculation Logic**: Improved ROI calculation to handle direct upfront_investment and ongoing_monthly_costs inputs, ensuring complete financial analysis
 
 ### AI-Powered Conversational Interface
 - **True AI Integration**: Replaced form-based logic with OpenAI-powered conversational interface using GPT-4o-mini
