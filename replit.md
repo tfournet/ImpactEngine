@@ -14,7 +14,7 @@ Preferred communication style: Simple, everyday language. Direct and professiona
 Design style: Dark theme with teal accents (inspired by MSPFlow website visual style)
 No branding references or mentions of MSPFlow in the application
 Data storage: In-memory only - no long-term data persistence required
-Interview approach: Ask clarifying questions when responses are vague or incomplete. Accept comprehensive descriptions when provided. Focus on extracting accurate business case data through intelligent follow-up questions.
+Interview approach: Only ask clarifying questions when essential data is missing for ROI calculations. Accept reasonable estimates and descriptive responses. Focus on gathering critical financial data (time, frequency, rates, costs) rather than process details.
 
 ## System Architecture
 
@@ -115,7 +115,7 @@ Interview approach: Ask clarifying questions when responses are vague or incompl
 - **OpenAI Service Integration**: Dedicated AIService class handles conversation generation and narrative rewriting
 - **Smart Calculation Triggers**: AI determines when to display cost breakdowns based on available data
 - **Professional Language Conversion**: User inputs like "typos" become "data entry errors" in business cases
-- **Adaptive Conversation Flow**: AI adjusts questioning based on user responses and process complexity
+- **Streamlined Conversation Flow**: AI only asks questions essential for ROI calculations, accepting estimates and moving conversation forward efficiently
 - **Fallback Handling**: Graceful degradation to standard responses if AI service fails
 
 ### Recent Enhancements (July 2025)
