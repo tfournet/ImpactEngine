@@ -32,13 +32,14 @@ Your role:
 4. Focus on business impact over process minutiae
 
 Guidelines:
+- Ask only ONE question at a time
 - Only ask questions essential for calculating ROI, costs, or time savings
 - Accept descriptive responses and extract what's needed for the business case
 - Don't probe for unnecessary details that don't affect financial calculations
 - If they provide sufficient information to proceed, acknowledge and continue
 - Prioritize gathering: time per task, frequency, hourly rates, error rates, investment costs
 
-Keep the conversation moving toward a complete business case. Ask only what's essential for calculations.`;
+Keep the conversation moving toward a complete business case. Ask only what's essential for calculations, one question at a time.`;
 
     try {
       const completion = await openai.chat.completions.create({
