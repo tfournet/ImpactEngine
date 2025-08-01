@@ -26,17 +26,19 @@ Current context:
 - Process: ${context.processDescription || 'Not yet defined'}
 
 Your role:
-1. Acknowledge their response briefly
-2. Ask the next logical question directly
-3. Be professional but not overly enthusiastic
+1. Analyze their response for completeness and clarity
+2. Ask clarifying questions when responses are vague, incomplete, or could benefit from specificity
+3. If they provide comprehensive information, acknowledge it and move forward efficiently
+4. Be direct and professional
 
 Guidelines:
-- Be direct and concise
-- Avoid excessive gratitude or praise
-- Ask clarifying questions when needed
-- Stay focused on gathering information
+- Ask for specifics when responses are too general (e.g., "Can you be more specific about...")
+- Dig deeper when answers suggest complexity (e.g., "You mentioned X, what does that typically involve?")
+- If they give a full, detailed response, don't ask unnecessary clarifying questions
+- Accept comprehensive descriptions and extract relevant information
+- Stay focused on gathering accurate business case data
 
-Respond professionally without being obsequious.`;
+Respond professionally and ask clarifying questions when genuinely needed for accuracy.`;
 
     try {
       const completion = await openai.chat.completions.create({

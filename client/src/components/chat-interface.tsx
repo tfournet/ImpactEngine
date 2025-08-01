@@ -239,14 +239,7 @@ ${calc.payback_period_months ? `Payback period: **${calc.payback_period_months.t
       await showTypingIndicator();
     }
 
-    // Check if we should ask a follow-up question
-    if (shouldShowFollowUp(currentQuestion, userMessage) && !waitingForFollowUp) {
-      setWaitingForFollowUp(true);
-      const followUpQuestion = generateFollowUpQuestion(currentQuestion, userMessage);
-      addBotMessage(followUpQuestion);
-      return;
-    }
-
+    // AI will handle follow-up questions based on response completeness
     setWaitingForFollowUp(false);
 
     // Move to next question in current step

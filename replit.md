@@ -14,7 +14,7 @@ Preferred communication style: Simple, everyday language. Direct and professiona
 Design style: Dark theme with teal accents (inspired by MSPFlow website visual style)
 No branding references or mentions of MSPFlow in the application
 Data storage: In-memory only - no long-term data persistence required
-Interview approach: First ask about the process itself, then use conversational questions about risks rather than asking users to calculate percentages
+Interview approach: Ask clarifying questions when responses are vague or incomplete. Accept comprehensive descriptions when provided. Focus on extracting accurate business case data through intelligent follow-up questions.
 
 ## System Architecture
 
