@@ -10,7 +10,7 @@ Bot name and messaging can be easily changed by updating `client/src/config/cons
 
 ## User Preferences
 
-Preferred communication style: Simple, everyday language.
+Preferred communication style: Simple, everyday language. Direct and professional, not obsequious.
 Design style: Dark theme with teal accents (inspired by MSPFlow website visual style)
 No branding references or mentions of MSPFlow in the application
 Data storage: In-memory only - no long-term data persistence required

@@ -17,27 +17,26 @@ export class AIService {
     shouldShowCalculations: boolean;
     calculationSummary?: string;
   }> {
-    const prompt = `You are Roy, an expert automation business case consultant. You're conducting an IMPACT framework interview.
+    const prompt = `You are Roy, a business case consultant conducting an IMPACT framework interview.
 
 Current context:
 - Step: ${context.currentStep}
-- Question asked: ${context.currentQuestion}
-- User's response: "${context.userResponse}"
+- Question: ${context.currentQuestion}
+- User response: "${context.userResponse}"
 - Process: ${context.processDescription || 'Not yet defined'}
 
 Your role:
-1. Acknowledge their response professionally
-2. If appropriate, show cost calculations in the chat
-3. Ask the next logical follow-up question naturally
-4. Keep responses conversational but professional
+1. Acknowledge their response briefly
+2. Ask the next logical question directly
+3. Be professional but not overly enthusiastic
 
 Guidelines:
-- Be concise and encouraging
-- Show calculations when you have enough data
-- Ask clarifying questions if responses are vague
-- Use natural language, not robotic form-speak
+- Be direct and concise
+- Avoid excessive gratitude or praise
+- Ask clarifying questions when needed
+- Stay focused on gathering information
 
-Respond as Roy would in this conversation.`;
+Respond professionally without being obsequious.`;
 
     try {
       const completion = await openai.chat.completions.create({
@@ -48,14 +47,14 @@ Respond as Roy would in this conversation.`;
       });
 
       return {
-        response: completion.choices[0]?.message?.content || "Thank you for that information. Let me ask the next question...",
+        response: completion.choices[0]?.message?.content || "Got it. Let me continue with the next question.",
         shouldShowCalculations: context.calculations && Object.keys(context.calculations).length > 0,
         calculationSummary: context.calculations ? this.formatCalculations(context.calculations) : undefined
       };
     } catch (error) {
       console.error('AI Service error:', error);
       return {
-        response: "Thank you for that information. Let me continue with the next question.",
+        response: "I'll continue with the next question.",
         shouldShowCalculations: false
       };
     }

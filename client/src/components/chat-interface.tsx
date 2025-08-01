@@ -235,7 +235,7 @@ ${calc.payback_period_months ? `Payback period: **${calc.payback_period_months.t
     } catch (error) {
       console.error('AI response error:', error);
       // Fallback to standard response if AI fails
-      addBotMessage("Thank you for that information. Let me continue with the next question.");
+      addBotMessage("Let me continue with the next question.");
       await showTypingIndicator();
     }
 
