@@ -1,12 +1,14 @@
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Bot, User, Send, Calculator, RotateCcw } from "lucide-react";
 import type { ChatMessage, UserIntent, InterviewState } from "@/types/interview";
 import { IMPACT_STEPS, getNextStep, getStepByID, shouldShowFollowUp, generateFollowUpQuestion } from "@/lib/impact-framework";
 import { BOT_CONFIG } from "@/config/constants";
+import { apiRequest } from "@/lib/queryClient";
 
 interface ChatInterfaceProps {
   interviewState: InterviewState;
@@ -168,67 +170,65 @@ First, I need to understand the manual process. ${firstStep.questions[0].text}
 
     await showTypingIndicator();
 
-    // Always show calculation updates when we have sufficient data
-    const shouldShowCalculations = () => {
-      const calc = interviewState.calculations;
-      
-      // Show manual cost calculations after time/rate data
-      if (calc?.monthly_time_cost && currentStep.id === 'I') {
-        return 'manual_cost';
-      }
-      // Show risk calculations after risk assessment
-      if (calc?.total_monthly_risk_cost && currentStep.id === 'M') {
-        return 'risk_cost';
-      }
-      // Show investment calculations after dev cost data
-      if (calc?.one_time_investment_cost && currentStep.id === 'P') {
-        return 'investment_cost';
-      }
-      // Show savings calculations after automation cost data
-      if (calc?.net_monthly_savings && currentStep.id === 'A') {
-        return 'final_savings';
-      }
-      
-      return false;
-    };
+    // Use AI-powered response generation with calculation display
+    try {
+      if (interviewState.id) {
+        const aiResponse = await apiRequest(`/api/interviews/${interviewState.id}/chat`, 'POST', {
+          currentStep: currentStep.id,
+          currentQuestion: currentQuestion.text,
+          userResponse: userMessage
+        }) as any;
 
-    const calculationType = shouldShowCalculations();
-    if (calculationType) {
-      const calc = interviewState.calculations;
-      let calculationMessage = "";
-      
-      if (calculationType === 'manual_cost' && calc?.monthly_time_cost) {
-        const additionalPeopleText = calc.additional_people_cost && calc.additional_people_cost > 0 
-          ? `\n- Additional people: $${calc.additional_people_cost.toFixed(0)}/month` 
-          : '';
-        calculationMessage = `💰 **Current Manual Cost**: $${calc.monthly_time_cost.toFixed(0)}/month
+        // Show AI response
+        if (aiResponse.response) {
+          addBotMessage(aiResponse.response);
+          await showTypingIndicator();
+        }
+
+        // Show calculations if available
+        if (aiResponse.shouldShowCalculations && interviewState.calculations) {
+          const calc = interviewState.calculations;
+          let calculationMessage = "";
+          
+          if (calc?.monthly_time_cost && currentStep.id === 'I') {
+            const additionalPeopleText = calc.additional_people_cost && calc.additional_people_cost > 0 
+              ? `\n- Additional people: $${calc.additional_people_cost.toFixed(0)}/month` 
+              : '';
+            calculationMessage = `💰 **Current Manual Cost**: $${calc.monthly_time_cost.toFixed(0)}/month
 - Primary person time: $${((calc.monthly_time_cost - (calc.additional_people_cost || 0))).toFixed(0)}/month${additionalPeopleText}
         
 This is what you're spending on manual labor for this process each month.`;
-      } else if (calculationType === 'risk_cost' && calc?.total_monthly_risk_cost) {
-        calculationMessage = `⚠️ **Risk Cost Identified**: $${calc.total_monthly_risk_cost.toFixed(0)}/month
+          } else if (calc?.total_monthly_risk_cost && currentStep.id === 'M') {
+            calculationMessage = `⚠️ **Risk Cost Identified**: $${calc.total_monthly_risk_cost.toFixed(0)}/month
         
 Combined with your manual costs, you're spending **$${((calc.monthly_time_cost || 0) + calc.total_monthly_risk_cost).toFixed(0)}/month** total.`;
-      } else if (calculationType === 'investment_cost' && calc?.one_time_investment_cost) {
-        calculationMessage = `🔧 **Investment Required**: $${calc.one_time_investment_cost.toFixed(0)} one-time
+          } else if (calc?.one_time_investment_cost && currentStep.id === 'P') {
+            calculationMessage = `🔧 **Investment Required**: $${calc.one_time_investment_cost.toFixed(0)} one-time
         
 This is the upfront cost to build your automation solution.`;
-      } else if (calculationType === 'final_savings' && calc?.net_monthly_savings) {
-        const roiText = calc.first_year_roi_percent && calc.first_year_roi_percent < 999 
-          ? `\nFirst year ROI: **${calc.first_year_roi_percent.toFixed(1)}%**` 
-          : calc.first_year_roi_percent === 999 
-            ? '\nROI: **Immediate (no upfront costs)**' 
-            : '';
-        calculationMessage = `🎯 **Projected Savings**: $${calc.net_monthly_savings.toFixed(0)}/month
+          } else if (calc?.net_monthly_savings && currentStep.id === 'A') {
+            const roiText = calc.first_year_roi_percent && calc.first_year_roi_percent < 999 
+              ? `\nFirst year ROI: **${calc.first_year_roi_percent.toFixed(1)}%**` 
+              : calc.first_year_roi_percent === 999 
+                ? '\nROI: **Immediate (no upfront costs)**' 
+                : '';
+            calculationMessage = `🎯 **Projected Savings**: $${calc.net_monthly_savings.toFixed(0)}/month
         
 Annual savings: **$${(calc.net_monthly_savings * 12).toFixed(0)}**
 ${calc.payback_period_months ? `Payback period: **${calc.payback_period_months.toFixed(1)} months**` : ''}${roiText}`;
+          }
+          
+          if (calculationMessage) {
+            addBotMessage(calculationMessage);
+            await showTypingIndicator();
+          }
+        }
       }
-      
-      if (calculationMessage) {
-        addBotMessage(calculationMessage);
-        await showTypingIndicator();
-      }
+    } catch (error) {
+      console.error('AI response error:', error);
+      // Fallback to standard response if AI fails
+      addBotMessage("Thank you for that information. Let me continue with the next question.");
+      await showTypingIndicator();
     }
 
     // Check if we should ask a follow-up question
@@ -385,12 +385,17 @@ ${nextStep.questions[0].text}
       {/* Input Area */}
       <div className="border-t border-border p-4 flex-shrink-0 bg-background" data-input-area>
         <div className="flex space-x-3">
-          <Input
+          <Textarea
             value={currentInput}
             onChange={(e) => setCurrentInput(e.target.value)}
-            onKeyPress={handleKeyPress}
-            placeholder="Type your answer here..."
-            className="flex-1"
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleSendMessage();
+              }
+            }}
+            placeholder="Type your answer here... (Enter to send, Shift+Enter for new line)"
+            className="flex-1 min-h-[60px] max-h-[120px] resize-none"
             disabled={!interviewState.userIntent}
           />
           <Button 
@@ -402,7 +407,7 @@ ${nextStep.questions[0].text}
           </Button>
         </div>
         <p className="text-xs text-muted-foreground mt-2">
-          I'll ask follow-up questions if your answer suggests complexity
+          Roy will ask follow-up questions and show calculations as we progress. Press Enter to send, Shift+Enter for new lines.
         </p>
       </div>
     </Card>
