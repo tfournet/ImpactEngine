@@ -5,6 +5,62 @@ const openai = new OpenAI({
 });
 
 export class AIService {
+  static convertFrequencyToMonthly(frequencyText: string): { value: number; explanation: string } {
+    const text = frequencyText.toLowerCase().trim();
+    
+    // Extract numbers from the text
+    const numberMatch = text.match(/(\d+(?:\.\d+)?)/);
+    if (!numberMatch) {
+      return { value: 0, explanation: "Could not extract frequency number" };
+    }
+    
+    const baseNumber = parseFloat(numberMatch[1]);
+    
+    // Check for daily frequency indicators
+    if (text.includes('day') || text.includes('daily') || text.includes('/day') || text.includes('per day')) {
+      // Average working days per month: ~22 (52 weeks * 5 days / 12 months)
+      const monthlyValue = baseNumber * 22;
+      return { 
+        value: monthlyValue, 
+        explanation: `${baseNumber} times per day × 22 working days = ${monthlyValue} times per month` 
+      };
+    }
+    
+    // Check for weekly frequency indicators
+    if (text.includes('week') || text.includes('weekly') || text.includes('/week') || text.includes('per week')) {
+      // Average weeks per month: ~4.33 (52 weeks / 12 months)
+      const monthlyValue = baseNumber * 4.33;
+      return { 
+        value: Math.round(monthlyValue), 
+        explanation: `${baseNumber} times per week × 4.33 weeks = ${Math.round(monthlyValue)} times per month` 
+      };
+    }
+    
+    // Check for monthly frequency indicators (or assume monthly if no time period specified)
+    if (text.includes('month') || text.includes('monthly') || text.includes('/month') || text.includes('per month') || 
+        (!text.includes('day') && !text.includes('week') && !text.includes('year'))) {
+      return { 
+        value: baseNumber, 
+        explanation: `${baseNumber} times per month` 
+      };
+    }
+    
+    // Check for yearly frequency indicators
+    if (text.includes('year') || text.includes('yearly') || text.includes('/year') || text.includes('per year')) {
+      const monthlyValue = baseNumber / 12;
+      return { 
+        value: Math.round(monthlyValue * 100) / 100, 
+        explanation: `${baseNumber} times per year ÷ 12 months = ${Math.round(monthlyValue * 100) / 100} times per month` 
+      };
+    }
+    
+    // Default to treating as monthly if unclear
+    return { 
+      value: baseNumber, 
+      explanation: `${baseNumber} times per month (assumed monthly frequency)` 
+    };
+  }
+
   static async generateResponse(context: {
     currentStep: string;
     currentQuestion: string;

@@ -14,6 +14,14 @@ class IMPACTCalculator {
     if (calc.monthly_time_cost !== undefined) {
       const timeInHours = calc.manual_time_per_task! / 60;
       explanations.push(`**📊 IDENTIFY Phase - Manual Labor Cost:**`);
+      
+      // Show frequency conversion if it was converted from daily/weekly
+      const originalFrequency = data.task_frequency_per_month?.toString() || '';
+      const frequencyConversion = AIService.convertFrequencyToMonthly(originalFrequency);
+      if (frequencyConversion.explanation.includes('×')) {
+        explanations.push(`*Frequency conversion: ${frequencyConversion.explanation}*`);
+      }
+      
       explanations.push(`${calc.manual_time_per_task} minutes ÷ 60 × ${calc.task_frequency_per_month} tasks × $${calc.primary_employee_hourly_rate}/hour = **$${calc.monthly_time_cost.toLocaleString()}/month**`);
       
       if (calc.additional_people_cost && calc.additional_people_cost > 0) {
@@ -101,7 +109,12 @@ class IMPACTCalculator {
       }
       
       calc.manual_time_per_task = minutes;
-      calc.task_frequency_per_month = parseFloat(data.task_frequency_per_month);
+      
+      // Use AI service to convert frequency to monthly values (handles daily/weekly inputs)
+      const frequencyConversion = AIService.convertFrequencyToMonthly(data.task_frequency_per_month.toString());
+      calc.task_frequency_per_month = frequencyConversion.value;
+      console.log(`Frequency conversion: "${data.task_frequency_per_month}" -> ${frequencyConversion.value} (${frequencyConversion.explanation})`);
+      
       calc.primary_employee_hourly_rate = parseFloat(data.primary_employee_hourly_rate);
       
       // Calculate primary person time costs (convert minutes to hours)
