@@ -138,11 +138,11 @@ class IMPACTCalculator {
       
       if (percentMatch) {
         calc.error_rate_percent = parseFloat(percentMatch[1]);
-      } else if (errorFreq.includes('1 in 10')) {
+      } else if (errorFreq.includes('1 in 10') || errorFreq.includes('1 in every 10')) {
         calc.error_rate_percent = 10;
-      } else if (errorFreq.includes('1 in 20')) {
+      } else if (errorFreq.includes('1 in 20') || errorFreq.includes('1 in every 20')) {
         calc.error_rate_percent = 5;
-      } else if (errorFreq.includes('1 in 5')) {
+      } else if (errorFreq.includes('1 in 5') || errorFreq.includes('1 in every 5')) {
         calc.error_rate_percent = 20;
       } else if (errorFreq.includes('rarely') || errorFreq.includes('uncommon')) {
         calc.error_rate_percent = 2;

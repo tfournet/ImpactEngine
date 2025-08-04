@@ -142,17 +142,9 @@ Respond with ONLY a brief acknowledgment. Nothing else.`;
 
     switch (expectedDataType) {
       case 'percentage':
-        // Look for percentage indicators or numbers that could be percentages
-        if (response.includes('%') || /^\d+(\.\d+)?$/.test(response)) {
-          return { isValid: true };
-        }
-        if (response.includes('hour') || response.includes('time')) {
-          return {
-            isValid: false,
-            clarificationMessage: "I need this as a percentage. For example, if 5 out of 100 tasks have errors, that would be 5%."
-          };
-        }
-        break;
+        // For error frequency questions, accept all natural language expressions
+        // The calculation engine already handles conversions properly
+        return { isValid: true };
 
       case 'time_hours':
         // Look for time indicators
