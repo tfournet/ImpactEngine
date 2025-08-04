@@ -47,7 +47,7 @@ export default function Home() {
     onSuccess: (data) => {
       setInterviewState(prev => ({
         ...prev,
-        calculations: data.calculations || {}
+        calculations: data.calculations || prev.calculations || {}
       }));
     }
   });
@@ -106,6 +106,18 @@ export default function Home() {
           id: newState.id,
           updates: {
             response: updates.responses,
+            currentPhase: newState.currentPhase,
+            currentStep: newState.currentStep
+          }
+        });
+      }
+      
+      // Update server if calculations changed
+      if (newState.id && updates.calculations) {
+        updateInterviewMutation.mutate({
+          id: newState.id,
+          updates: {
+            calculations: updates.calculations,
             currentPhase: newState.currentPhase,
             currentStep: newState.currentStep
           }

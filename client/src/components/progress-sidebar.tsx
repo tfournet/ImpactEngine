@@ -110,7 +110,12 @@ export default function ProgressSidebar({ interviewState, onReset, narrative }: 
       {/* Current Calculations Card */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-foreground">Live Calculations</CardTitle>
+          <CardTitle className="text-foreground flex items-center gap-2">
+            Live Calculations
+            {interviewState.calculations.net_monthly_savings && (
+              <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+            )}
+          </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           <div className="flex justify-between items-center py-2 border-b border-border">

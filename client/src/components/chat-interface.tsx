@@ -164,8 +164,6 @@ First, I need to understand the manual process. ${firstStep.questions[0].text}
       [currentQuestion.field]: userMessage
     };
 
-    onStateUpdate({ responses: updatedResponses });
-
     // Update calculations immediately when new data is provided
     let calculationMessage = "";
     try {
@@ -181,8 +179,11 @@ First, I need to understand the manual process. ${firstStep.questions[0].text}
         });
         const updateData = await updateResponse.json();
         
-        // Update state with latest calculations
-        onStateUpdate({ calculations: updateData.calculations });
+        // Update state with latest calculations immediately
+        onStateUpdate({ 
+          calculations: updateData.calculations,
+          responses: updatedResponses 
+        });
         
         // Show formula explanations if calculations were updated
         if (updateData.formulaExplanations && updateData.formulaExplanations.length > 0) {
