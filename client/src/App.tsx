@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import Home from "@/pages/home.tsx";
 import SharedView from "@/pages/shared-view";
 import NotFound from "@/pages/not-found";
+import { formatVersion } from "@shared/version";
 
 function Router() {
   return (
@@ -23,6 +24,10 @@ function App() {
       <TooltipProvider>
         <Toaster />
         <Router />
+        {/* Version indicator for development */}
+        <div className="fixed bottom-2 right-2 text-xs text-muted-foreground/50 pointer-events-none">
+          {formatVersion()}
+        </div>
       </TooltipProvider>
     </QueryClientProvider>
   );
