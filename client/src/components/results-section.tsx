@@ -471,7 +471,7 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
                 const response = await apiRequest(`/api/interviews/${interviewState.id}/share`, 'POST', {
                   narrative,
                   caseStudy
-                });
+                }) as { shareUrl: string; shareId: string; title: string };
                 
                 // Copy the shareable URL to clipboard
                 await navigator.clipboard.writeText(response.shareUrl);
