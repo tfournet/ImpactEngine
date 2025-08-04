@@ -164,13 +164,14 @@ class IMPACTCalculator {
       } else if (errorFreq.includes('1 in 100')) {
         calc.error_rate_percent = 1;
       }
-      // General ratios (X in Y)
-      else if (errorFreq.includes(' in ')) {
-        const ratioMatch = errorFreq.match(/(\d+)\s*in\s*(\d+)/);
+      // General ratios (X in Y) - including "in every"
+      else if (errorFreq.includes(' in every ') || errorFreq.includes(' in ')) {
+        const ratioMatch = errorFreq.match(/(\d+)\s*in\s*(?:every\s*)?(\d+)/);
         if (ratioMatch) {
           const numerator = parseFloat(ratioMatch[1]);
           const denominator = parseFloat(ratioMatch[2]);
           calc.error_rate_percent = (numerator / denominator) * 100;
+          console.log(`Error rate conversion: "${errorFreq}" -> ${calc.error_rate_percent}%`);
         }
       }
       // Frequency expressions
@@ -279,6 +280,26 @@ class IMPACTCalculator {
       
       calc.total_monthly_automation_costs = estimatedMonthlyCosts;
       calc.monthly_automation_cost = maintenanceCost + estimatedMonthlyCosts;
+    }
+    
+    // Phase 2: Define the Solution - Account for Automation Costs (new format)
+    if (data.platform_costs || data.maintenance_hours || data.additional_monthly_costs) {
+      calc.monthly_automation_cost = 0;
+      
+      if (data.platform_costs) {
+        calc.monthly_automation_cost += parseFloat(data.platform_costs);
+      }
+      
+      if (data.maintenance_hours && data.maintenance_hourly_rate) {
+        const maintenanceCost = parseFloat(data.maintenance_hours) * parseFloat(data.maintenance_hourly_rate);
+        calc.monthly_automation_cost += maintenanceCost;
+      }
+      
+      if (data.additional_monthly_costs) {
+        calc.monthly_automation_cost += parseFloat(data.additional_monthly_costs);
+      }
+      
+      console.log(`Automation cost calculation: Platform($${data.platform_costs || 0}) + Maintenance(${data.maintenance_hours || 0}h × $${data.maintenance_hourly_rate || 0}) + Additional($${data.additional_monthly_costs || 0}) = $${calc.monthly_automation_cost}`);
     }
     
     // Phase 3: Realize the IMPACT - Calculate Net Savings
