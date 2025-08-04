@@ -24,7 +24,7 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
     setIsGeneratingCaseStudy(true);
     
     try {
-      const response = await apiRequest(`/api/interviews/${interviewState.id}/convert-to-case-study`, 'POST') as any;
+      const response = await apiRequest(`/api/interviews/${interviewState.id}/case-study`, 'POST');
       
       setCaseStudy(response);
       
@@ -398,7 +398,162 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
         {/* Action Buttons */}
         <div className="flex flex-wrap gap-3">
           <Button 
-            onClick={() => window.print()}
+            onClick={() => {
+              // Create a new window for PDF export with only the business case content
+              const printWindow = window.open('', '_blank');
+              if (!printWindow) return;
+
+              const formatCurrency = (value?: number) => {
+                if (value === undefined || value === null) return "$0";
+                return `$${value.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
+              };
+
+              const formatPercent = (value?: number) => {
+                if (value === undefined || value === null) return "0%";
+                return `${value.toFixed(1)}%`;
+              };
+
+              const formatMonths = (value?: number) => {
+                if (value === undefined || value === null) return "0 months";
+                return `${value.toFixed(1)} months`;
+              };
+
+              const htmlContent = `
+<!DOCTYPE html>
+<html>
+<head>
+  <title>IMPACT Business Case Analysis</title>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; margin: 20px; color: #333; }
+    .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #2563eb; padding-bottom: 20px; }
+    .metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin: 20px 0; }
+    .metric-card { border: 1px solid #e5e7eb; padding: 15px; border-radius: 8px; text-align: center; }
+    .metric-value { font-size: 24px; font-weight: bold; color: #1f2937; }
+    .metric-label { font-size: 14px; color: #6b7280; margin-top: 5px; }
+    .section { margin: 30px 0; page-break-inside: avoid; }
+    .section-title { font-size: 18px; font-weight: bold; color: #1f2937; margin-bottom: 15px; border-left: 4px solid #2563eb; padding-left: 15px; }
+    .cost-breakdown { display: grid; grid-template-columns: repeat(2, 1fr); gap: 30px; margin: 20px 0; }
+    .cost-category { border: 1px solid #e5e7eb; padding: 20px; border-radius: 8px; }
+    .cost-item { display: flex; justify-content: space-between; margin: 10px 0; padding: 5px 0; }
+    .cost-total { border-top: 2px solid #374151; margin-top: 10px; padding-top: 10px; font-weight: bold; }
+    @media print { body { margin: 0; } .page-break { page-break-before: always; } }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>IMPACT Business Case Analysis</h1>
+    <h2>${interviewState.responses.process_description || 'Automation Project'}</h2>
+    <p>Generated on ${new Date().toLocaleDateString()}</p>
+  </div>
+
+  <div class="section">
+    <h2 class="section-title">Executive Summary</h2>
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-value" style="color: #059669;">${formatCurrency(calc.net_monthly_savings)}</div>
+        <div class="metric-label">Monthly Savings</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value" style="color: #2563eb;">${formatCurrency(calc.annual_savings)}</div>
+        <div class="metric-label">Annual Savings</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value" style="color: #7c3aed;">${formatPercent(calc.first_year_roi_percent)}</div>
+        <div class="metric-label">ROI</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value" style="color: #0d9488;">${formatMonths(calc.payback_period_months)}</div>
+        <div class="metric-label">Payback Period</div>
+      </div>
+    </div>
+    ${narrative?.executiveSummary ? `<p><strong>Summary:</strong> ${narrative.executiveSummary}</p>` : ''}
+  </div>
+
+  <div class="section">
+    <h2 class="section-title">Financial Analysis</h2>
+    <div class="cost-breakdown">
+      <div class="cost-category">
+        <h3>Current Manual Costs</h3>
+        <div class="cost-item">
+          <span>Monthly Labor Cost:</span>
+          <span>${formatCurrency(calc.monthly_time_cost)}</span>
+        </div>
+        <div class="cost-item">
+          <span>Monthly Risk Cost:</span>
+          <span>${formatCurrency(calc.total_monthly_risk_cost)}</span>
+        </div>
+        <div class="cost-item cost-total">
+          <span>Total Monthly Cost:</span>
+          <span style="color: #dc2626;">${formatCurrency(calc.total_monthly_manual_cost)}</span>
+        </div>
+      </div>
+      
+      <div class="cost-category">
+        <h3>Automation Investment</h3>
+        <div class="cost-item">
+          <span>Upfront Investment:</span>
+          <span>${formatCurrency(calc.one_time_investment_cost)}</span>
+        </div>
+        <div class="cost-item">
+          <span>Monthly Operating:</span>
+          <span>${formatCurrency(calc.monthly_automation_cost)}</span>
+        </div>
+        <div class="cost-item cost-total">
+          <span>Monthly Savings:</span>
+          <span style="color: #059669;">${formatCurrency(calc.net_monthly_savings)}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  ${narrative ? `
+  <div class="section page-break">
+    <h2 class="section-title">Business Case Details</h2>
+    ${narrative.currentStateAnalysis ? `
+      <h3>Current State Analysis</h3>
+      <p>${narrative.currentStateAnalysis}</p>
+    ` : ''}
+    ${narrative.proposedSolution ? `
+      <h3>Proposed Solution</h3>
+      <p>${narrative.proposedSolution}</p>
+    ` : ''}
+    ${narrative.financialImpact ? `
+      <h3>Financial Impact</h3>
+      <p>${narrative.financialImpact}</p>
+    ` : ''}
+    ${narrative.recommendations ? `
+      <h3>Recommendations</h3>
+      <p>${narrative.recommendations}</p>
+    ` : ''}
+  </div>
+  ` : ''}
+
+  <div class="section">
+    <h2 class="section-title">Implementation Roadmap</h2>
+    <p><strong>Investment Required:</strong> ${formatCurrency(calc.one_time_investment_cost)} upfront</p>
+    <p><strong>Monthly Operating Costs:</strong> ${formatCurrency(calc.monthly_automation_cost)}</p>
+    <p><strong>Expected Payback:</strong> ${formatMonths(calc.payback_period_months)}</p>
+    <p><strong>First Year ROI:</strong> ${formatPercent(calc.first_year_roi_percent)}</p>
+  </div>
+</body>
+</html>`;
+
+              printWindow.document.write(htmlContent);
+              printWindow.document.close();
+              
+              // Wait for content to load then print
+              printWindow.onload = () => {
+                setTimeout(() => {
+                  printWindow.print();
+                  printWindow.close();
+                }, 500);
+              };
+
+              toast({
+                title: "PDF Export Ready",
+                description: "Business case opened in new window for PDF export",
+              });
+            }}
             className="bg-red-500 hover:bg-red-600 text-white"
           >
             <FileText className="w-4 h-4 mr-2" />
@@ -471,7 +626,7 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
                 const response = await apiRequest(`/api/interviews/${interviewState.id}/share`, 'POST', {
                   narrative,
                   caseStudy
-                }) as { shareUrl: string; shareId: string; title: string };
+                });
                 
                 // Copy the shareable URL to clipboard
                 await navigator.clipboard.writeText(response.shareUrl);

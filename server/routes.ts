@@ -719,35 +719,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Convert proposal to case study
-  app.post("/api/interviews/:id/convert-to-case-study", async (req, res) => {
-    try {
-      const interview = await storage.getInterview(req.params.id);
-      
-      if (!interview) {
-        return res.status(404).json({ message: "Interview not found" });
-      }
 
-      if (interview.userIntent !== 'proposal') {
-        return res.status(400).json({ message: "Can only convert proposals to case studies" });
-      }
-
-      // Create new interview as case study with same data
-      const caseStudyData = {
-        userIntent: 'case_study' as const,
-        currentPhase: interview.currentPhase,
-        currentStep: interview.currentStep,
-        responses: interview.responses as Record<string, any>,
-        calculations: interview.calculations as Calculations,
-        isComplete: interview.isComplete
-      };
-
-      const caseStudyInterview = await storage.createInterview(caseStudyData);
-      res.json(caseStudyInterview);
-    } catch (error) {
-      res.status(500).json({ message: "Failed to convert to case study" });
-    }
-  });
 
   // Save business case and generate shareable URL
   app.post('/api/interviews/:id/share', async (req, res) => {
@@ -762,10 +734,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Get narrative and case study if available
       const { narrative, caseStudy } = req.body;
 
-      // Create shareable business case
+      // Create shareable business case with random share ID
+      const shareId = Math.random().toString(36).substring(2, 10).replace(/[^a-zA-Z0-9]/g, '');
+      const responses = interview.responses as any;
+      
       const sharedCase = await storage.saveSharedBusinessCase({
-        title: interview.responses.process_description || 'Business Case Analysis',
-        processDescription: interview.responses.process_description,
+        shareId,
+        title: responses?.process_description || 'Business Case Analysis',
+        processDescription: responses?.process_description,
         userIntent: interview.userIntent,
         responses: interview.responses,
         calculations: interview.calculations,
