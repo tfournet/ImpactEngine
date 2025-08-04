@@ -2,6 +2,41 @@
 
 This file tracks all version updates made to the IMPACT Business Case Builder application.
 
+## Version 2.4.0 - 2025-08-04
+**Title:** Ticket Triage Automation Business Case with Comprehensive Testing
+
+### New Features
+- Created complete MSP helpdesk ticket triage automation business case
+- Fixed calculation engine issues preventing IMPACT framework calculations
+- Implemented comprehensive testing suite for end-to-end validation
+- Added professional narrative generation with ROI emphasis (6-10 mentions)
+- Built shareable URL system with database persistence testing
+- Created case study conversion functionality with past-tense language
+- Validated real MSP data: 1850 tickets/month, 409% ROI, 2.4-month payback
+
+### Technical Improvements
+- Fixed bulk update calculation trigger in PATCH route handler
+- Enhanced error handling for empty calculation objects
+- Improved natural language processing for complex business scenarios
+- Added comprehensive validation scripts for PDF export readiness
+- Implemented version management system with automatic tracking
+
+### Business Impact
+- Demonstrated $128,200 annual savings for ticket triage automation
+- Validated 409% first-year ROI with realistic MSP operational data
+- Created professional business case narratives ready for stakeholder presentation
+- Proved complete IMPACT framework methodology with live calculations
+- Established reliable testing framework for future automation scenarios
+
+### Files Modified
+- `server/routes.ts` - Fixed calculation engine trigger logic
+- `ticket-triage-demo.js` - Complete automation business case demo
+- `comprehensive-test.js` - End-to-end validation testing
+- `shared/version.ts` - Version increment to 2.4.0
+- `debug-calculations.js` - Calculation troubleshooting tools
+
+---
+
 ## Version 2.3.0 - 2025-08-04 17:35
 
 ### Major Changes - Complete Invoice Processing Business Case Implementation

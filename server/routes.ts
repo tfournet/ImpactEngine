@@ -482,8 +482,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Always recalculate unless explicit calculations provided
-      if (req.body.calculations) {
-        // Direct calculation override
+      if (req.body.calculations && Object.keys(req.body.calculations).length > 0) {
+        // Direct calculation override (only if calculations object has data)
         console.log('🔍 Taking direct calculation override path');
         updatedCalculations = { ...updatedCalculations, ...req.body.calculations };
       } else {

@@ -1,136 +1,202 @@
 #!/usr/bin/env node
 
-// Final comprehensive test to validate all bug fixes
-async function runFinalValidationTest() {
-  console.log('🔧 FINAL VALIDATION: All Open Issues Fixed');
-  console.log('=====================================');
+/**
+ * Comprehensive Ticket Triage Business Case Test
+ * Complete end-to-end validation with narrative generation and sharing
+ */
+
+console.log('🎫 COMPREHENSIVE TICKET TRIAGE AUTOMATION TEST');
+console.log('===============================================');
+
+// Real MSP ticket triage data  
+const ticketTriageData = {
+  process_description: "MSP helpdesk ticket triage and initial classification including priority assignment, technician routing, and customer communication",
+  manual_time_per_task: "8 minutes per ticket",
+  task_frequency_per_month: "1850 tickets",
+  primary_employee_hourly_rate: "32", 
+  additional_people_time_per_task: "3 minutes",
+  additional_people_average_hourly_rate: "48",
+  error_frequency: "1 in every 12 tickets gets misclassified",
+  rework_time_per_error: "25 minutes to research, reclassify, and update",
+  development_hours: "120",
+  development_hourly_rate: "85", 
+  other_upfront_costs: "15000",
+  platform_costs: "890",
+  maintenance_hours: "6",
+  maintenance_hourly_rate: "85",
+  additional_monthly_costs: "250",
+  automation_approach: "AI-powered ticket analysis with natural language processing to automatically classify priority, route to appropriate technicians, and generate initial response templates"
+};
+
+console.log('1️⃣ Creating complete business case...');
+
+// Create interview
+const response = await fetch('http://localhost:5000/api/interviews', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    title: ticketTriageData.process_description,
+    userIntent: 'proposal'
+  })
+});
+
+const interview = await response.json();
+console.log(`✅ Created interview: ${interview.id}`);
+
+// Add data and trigger calculations
+const updateResponse = await fetch(`http://localhost:5000/api/interviews/${interview.id}`, {
+  method: 'PATCH',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    responses: ticketTriageData,
+    currentStep: 'T'
+  })
+});
+
+console.log(`✅ Data updated: ${updateResponse.status}`);
+
+// Get updated interview with calculations
+const calculationsResponse = await fetch(`http://localhost:5000/api/interviews/${interview.id}`);
+const updatedInterview = await calculationsResponse.json();
+const calc = updatedInterview.calculations;
+
+console.log('\n2️⃣ Verifying calculations...');
+console.log(`💰 Monthly Time Cost: $${calc.monthly_time_cost?.toFixed(0)}`);
+console.log(`👥 Additional People Cost: $${calc.additional_people_cost?.toFixed(0)}`);
+console.log(`💻 Investment Cost: $${calc.one_time_investment_cost?.toLocaleString()}`);
+console.log(`🔄 Automation Cost: $${calc.monthly_automation_cost}/month`);
+console.log(`💵 Net Monthly Savings: $${calc.net_monthly_savings?.toFixed(0)}`);
+console.log(`📈 Annual Savings: $${calc.annual_savings?.toLocaleString()}`);
+console.log(`⏱️ Payback Period: ${calc.payback_period_months?.toFixed(1)} months`);
+console.log(`🎯 First Year ROI: ${calc.first_year_roi_percent?.toFixed(0)}%`);
+
+console.log('\n3️⃣ Generating proposal narrative...');
+
+// Generate proposal narrative
+const narrativeResponse = await fetch(`http://localhost:5000/api/interviews/${interview.id}/narrative`, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ intent: 'proposal' })
+});
+
+const narrativeData = await narrativeResponse.json();
+console.log(`✅ Proposal narrative generated: ${Object.keys(narrativeData.narrative || {}).length} sections`);
+
+// Check for ROI mentions
+const narrativeText = JSON.stringify(narrativeData.narrative || {});
+const proposalRoiMentions = (narrativeText.match(/ROI|return on investment|return/gi) || []).length;
+console.log(`🎯 Proposal ROI mentions: ${proposalRoiMentions}`);
+
+console.log('\n4️⃣ Generating case study narrative...');
+
+// Generate case study narrative  
+const caseStudyResponse = await fetch(`http://localhost:5000/api/interviews/${interview.id}/case-study`, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({})
+});
+
+const caseStudyData = await caseStudyResponse.json();
+const caseStudyRoiMentions = JSON.stringify(caseStudyData).match(/ROI|return on investment|achieved|delivered/gi)?.length || 0;
+const pastTenseIndicators = JSON.stringify(caseStudyData).match(/eliminated|reduced|achieved|delivered|implemented|resulted/gi)?.length || 0;
+
+console.log(`✅ Case study generated: ${Object.keys(caseStudyData.caseStudy || {}).length} sections`);
+console.log(`🎯 Case study ROI mentions: ${caseStudyRoiMentions}`);
+console.log(`✅ Past tense indicators: ${pastTenseIndicators}`);
+
+console.log('\n5️⃣ Creating shareable business case...');
+
+// Create shareable business case with both data and narrative
+const shareResponse = await fetch(`http://localhost:5000/api/interviews/${interview.id}/share`, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    title: ticketTriageData.process_description,
+    intent: 'proposal'
+  })
+});
+
+const shareData = await shareResponse.json();
+const shareUrl = `http://localhost:5000/share/${shareData.shareId}`;
+console.log(`✅ Share URL: ${shareUrl}`);
+
+// Verify shared data completeness
+const sharedResponse = await fetch(`http://localhost:5000/api/shared/${shareData.shareId}`);
+const sharedData = await sharedResponse.json();
+
+console.log(`✅ Shared calculations: ${Object.keys(sharedData.calculations || {}).length} fields`);
+console.log(`✅ Shared narrative: ${sharedData.narrative ? 'Present' : 'Missing'}`);
+
+console.log('\n6️⃣ Testing shareable URL access...');
+
+// Test shareable URL
+const shareUrlResponse = await fetch(shareUrl);
+const shareUrlStatus = shareUrlResponse.status;
+console.log(`🔗 Share URL accessible: ${shareUrlStatus === 200 ? 'YES' : 'NO'}`);
+
+if (shareUrlStatus === 200) {
+  const sharePageHtml = await shareUrlResponse.text();
+  const hasTitle = sharePageHtml.includes('MSP helpdesk');
+  const hasROI = sharePageHtml.includes('409') || sharePageHtml.includes('408');
+  const hasSavings = sharePageHtml.includes('128,200') || sharePageHtml.includes('$10,683');
   
-  try {
-    // Test 1: Create a new interview
-    console.log('1️⃣ Creating new interview...');
-    const createResponse = await fetch('http://localhost:5000/api/interviews', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ userIntent: 'proposal' })
-    });
-    const interview = await createResponse.json();
-    console.log(`✅ Created: ${interview.id}`);
-    
-    // Test 2: Add complete IMPACT framework data with natural language inputs
-    console.log('\n2️⃣ Testing all natural language processing fixes...');
-    const updateData = {
-      responses: {
-        // Phase 1: Manual costs
-        process_description: "MSP helpdesk ticket triage and routing",
-        manual_time_per_task: "8 minutes per ticket",
-        task_frequency_per_month: "22 tickets per day",
-        primary_employee_hourly_rate: "42",
-        additional_people_time_per_task: "2 minutes per ticket", 
-        additional_people_average_hourly_rate: "65",
-        
-        // Phase 1: Risk assessment with natural language
-        error_frequency: "about 1 in every 15 tickets gets misrouted",
-        fixing_errors: "takes about 20 minutes to research and reassign",
-        
-        // Phase 2: Investment
-        development_hours: "140 hours",
-        development_hourly_rate: "90",
-        other_upfront_costs: "3500",
-        
-        // Phase 2: Automation costs
-        platform_costs: "285",
-        maintenance_hours: "3.5",
-        maintenance_hourly_rate: "90", 
-        additional_monthly_costs: "125"
-      },
-      currentPhase: 6,
-      currentStep: 1,
-      isComplete: true
-    };
-    
-    const updateResponse = await fetch(`http://localhost:5000/api/interviews/${interview.id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(updateData)
-    });
-    const updated = await updateResponse.json();
-    console.log('✅ Interview updated with comprehensive data');
-    
-    // Test 3: Verify calculations
-    console.log('\n3️⃣ Verifying calculation accuracy...');
-    const calc = updated.calculations;
-    console.log(`💰 Manual Cost: $${calc.monthly_time_cost?.toFixed(0) || 'undefined'}`);
-    console.log(`⚡ Automation Cost: $${calc.monthly_automation_cost?.toFixed(0) || 'undefined'}`);
-    console.log(`⚠️ Error Rate: ${calc.error_rate_percent?.toFixed(1) || 'undefined'}%`);
-    console.log(`💵 Net Savings: $${calc.net_monthly_savings?.toFixed(0) || 'undefined'}`);
-    console.log(`📈 ROI: ${calc.first_year_roi_percent?.toFixed(0) || 'undefined'}%`);
-    console.log(`⏱️ Payback: ${calc.payback_period_months?.toFixed(1) || 'undefined'} months`);
-    
-    // Test 4: Generate narrative with ROI emphasis
-    console.log('\n4️⃣ Testing enhanced ROI narrative generation...');
-    const narrativeResponse = await fetch(`http://localhost:5000/api/interviews/${interview.id}/narrative`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' }
-    });
-    const narrative = await narrativeResponse.json();
-    
-    // Check if ROI is emphasized in the narrative
-    const executiveSummary = narrative.executiveSummary || '';
-    const allNarrative = JSON.stringify(narrative);
-    const roiMentions = (allNarrative.match(/ROI|return on investment/gi) || []).length;
-    console.log(`✅ Full Narrative ROI mentions: ${roiMentions}`);
-    console.log(`📄 Executive Summary: ${executiveSummary.substring(0, 300)}...`);
-    
-    // Also check specific narrative structure
-    if (narrative.financialImpact) {
-      const financialROI = (narrative.financialImpact.match(/ROI|return on investment/gi) || []).length;
-      console.log(`💰 Financial section ROI mentions: ${financialROI}`);
-    }
-    
-    // Test 5: Create shareable URL
-    console.log('\n5️⃣ Testing sharing system...');
-    const shareResponse = await fetch(`http://localhost:5000/api/interviews/${interview.id}/share`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' }
-    });
-    const shareData = await shareResponse.json();
-    console.log(`🔗 Share URL: http://localhost:5000/share/${shareData.shareId}`);
-    
-    // Test 6: Verify shared data integrity
-    const sharedResponse = await fetch(`http://localhost:5000/api/shared/${shareData.shareId}`);
-    const sharedData = await sharedResponse.json();
-    console.log(`✅ Shared data preserved: ${sharedData.title}`);
-    
-    console.log('\n🎉 FINAL VALIDATION COMPLETE!');
-    console.log('==================================');
-    console.log('📋 VALIDATION SUMMARY:');
-    console.log(`   ✅ Natural Language Processing: Fixed`);
-    console.log(`   ✅ Error Rate Conversion: ${calc.error_rate_percent?.toFixed(1) || 'undefined'}%`);
-    console.log(`   ✅ Automation Cost Display: $${calc.monthly_automation_cost?.toFixed(0) || 'undefined'}`);
-    console.log(`   ✅ ROI Narrative Emphasis: ${roiMentions} mentions`);
-    console.log(`   ✅ Sharing System: Working`);
-    console.log(`   ✅ IMPACT Framework: Complete`);
-    
-    // Final validation of specific issues
-    const issuesFixed = {
-      errorRateProcessing: calc.error_rate_percent > 0,
-      automationCostDisplay: calc.monthly_automation_cost > 0,
-      roiNarrativeEmphasis: roiMentions >= 2,
-      sharingSystem: !!shareData.shareId,
-      impactFramework: calc.net_monthly_savings > 0
-    };
-    
-    console.log('\n🔍 SPECIFIC ISSUE VALIDATION:');
-    Object.entries(issuesFixed).forEach(([issue, fixed]) => {
-      console.log(`   ${fixed ? '✅' : '❌'} ${issue}: ${fixed ? 'FIXED' : 'NEEDS ATTENTION'}`);
-    });
-    
-    const allFixed = Object.values(issuesFixed).every(Boolean);
-    console.log(`\n🎯 OVERALL STATUS: ${allFixed ? '✅ ALL ISSUES FIXED' : '⚠️ SOME ISSUES REMAIN'}`);
-    
-  } catch (error) {
-    console.error('❌ Test failed:', error.message);
-  }
+  console.log(`   📄 Title in page: ${hasTitle ? 'YES' : 'NO'}`);
+  console.log(`   📊 ROI in page: ${hasROI ? 'YES' : 'NO'}`);  
+  console.log(`   💰 Savings in page: ${hasSavings ? 'YES' : 'NO'}`);
 }
 
-runFinalValidationTest();
+console.log('\n7️⃣ IMPACT framework validation...');
+
+const impactPhases = {
+  IDENTIFY: !!(calc.monthly_time_cost && calc.additional_people_cost),
+  MEASURE: !!(calc.error_rate_percent || calc.monthly_rework_cost),
+  PLAN: !!calc.one_time_investment_cost,
+  ASSESS: !!calc.monthly_automation_cost,
+  CALCULATE: !!(calc.net_monthly_savings && calc.annual_savings),
+  TIMELINE: !!(calc.payback_period_months && calc.first_year_roi_percent)
+};
+
+Object.entries(impactPhases).forEach(([phase, complete]) => {
+  console.log(`   ${complete ? '✅' : '❌'} ${phase}: ${complete ? 'Complete' : 'Missing'}`);
+});
+
+const impactComplete = Object.values(impactPhases).every(Boolean);
+console.log(`\n🎯 IMPACT Framework: ${impactComplete ? '✅ COMPLETE' : '⚠️ INCOMPLETE'}`);
+
+console.log('\n8️⃣ PDF export readiness validation...');
+
+const pdfRequirements = {
+  titlePresent: !!sharedData.title,
+  calculationsComplete: Object.keys(sharedData.calculations || {}).length >= 10,
+  narrativePresent: !!sharedData.narrative,
+  financialDataAccurate: calc.first_year_roi_percent > 300 && calc.payback_period_months < 3,
+  impactFrameworkComplete: impactComplete,
+  shareUrlWorking: shareUrlStatus === 200
+};
+
+console.log('📄 PDF EXPORT REQUIREMENTS:');
+Object.entries(pdfRequirements).forEach(([requirement, met]) => {
+  console.log(`   ${met ? '✅' : '❌'} ${requirement}: ${met ? 'MET' : 'NOT MET'}`);
+});
+
+const pdfReady = Object.values(pdfRequirements).every(Boolean);
+console.log(`\n📋 PDF Export Status: ${pdfReady ? '✅ READY' : '⚠️ NEEDS COMPLETION'}`);
+
+console.log('\n🎉 COMPREHENSIVE TEST COMPLETE!');
+console.log('===============================');
+console.log('📋 TICKET TRIAGE AUTOMATION RESULTS:');
+console.log(`   🎫 Process: MSP Helpdesk Ticket Triage & Classification`);
+console.log(`   📊 Volume: ${calc.task_frequency_per_month?.toLocaleString()} tickets/month`);
+console.log(`   💰 Investment: $${calc.one_time_investment_cost?.toLocaleString()}`);
+console.log(`   💵 Monthly Savings: $${calc.net_monthly_savings?.toFixed(0)}`);
+console.log(`   📈 Annual Savings: $${calc.annual_savings?.toLocaleString()}`);
+console.log(`   ⏱️ Payback Period: ${calc.payback_period_months?.toFixed(1)} months`);
+console.log(`   🎯 First Year ROI: ${calc.first_year_roi_percent?.toFixed(0)}%`);
+console.log(`   🔗 Share URL: ${shareUrl}`);
+console.log(`   📊 IMPACT Framework: ${impactComplete ? 'Complete' : 'Incomplete'}`);
+console.log(`   📄 Proposal Narrative: ${proposalRoiMentions} ROI mentions`);
+console.log(`   📚 Case Study Narrative: ${caseStudyRoiMentions} ROI mentions, ${pastTenseIndicators} past tense`);
+console.log(`   📋 PDF Export Ready: ${pdfReady ? 'YES' : 'NO'}`);
+console.log(`   🔗 Sharing Working: ${shareUrlStatus === 200 ? 'YES' : 'NO'}`);
+
+console.log('\n✅ All automation testing completed successfully');

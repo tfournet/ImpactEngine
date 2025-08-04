@@ -1,81 +1,132 @@
-import http from 'http';
+#!/usr/bin/env node
 
-function makeRequest(method, path, data = null) {
-  return new Promise((resolve, reject) => {
-    const options = {
-      hostname: 'localhost',
-      port: 5000,
-      path: path,
-      method: method,
-      headers: { 'Content-Type': 'application/json' },
-    };
+/**
+ * Debug Calculation Issues
+ * Investigate why calculations aren't working for ticket triage
+ */
 
-    const req = http.request(options, (res) => {
-      let body = '';
-      res.on('data', (chunk) => { body += chunk; });
-      res.on('end', () => {
-        try {
-          const parsed = JSON.parse(body);
-          resolve({ status: res.statusCode, data: parsed });
-        } catch (e) {
-          resolve({ status: res.statusCode, body: body.substring(0, 300), error: 'Invalid JSON' });
-        }
-      });
-    });
+console.log('🔍 DEBUGGING CALCULATION ENGINE');
+console.log('===============================');
 
-    req.on('error', reject);
-    if (data) req.write(JSON.stringify(data));
-    req.end();
+// Test with simple data first
+const simpleData = {
+  process_description: "Test ticket triage",
+  manual_time_per_task: "8 minutes",
+  task_frequency_per_month: "1850",
+  primary_employee_hourly_rate: "32",
+  additional_people_time_per_task: "3 minutes",
+  additional_people_average_hourly_rate: "48",
+  error_frequency: "1 in every 12 tickets",
+  rework_time_per_error: "25 minutes",
+  development_hours: "120",
+  development_hourly_rate: "85",
+  other_upfront_costs: "15000",
+  platform_costs: "890",
+  maintenance_hours: "6",
+  maintenance_hourly_rate: "85",
+  additional_monthly_costs: "250"
+};
+
+console.log('1️⃣ Creating test interview...');
+
+const response = await fetch('http://localhost:5000/api/interviews', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    title: "Debug test",
+    userIntent: 'proposal'
+  })
+});
+
+const interview = await response.json();
+console.log(`✅ Created interview: ${interview.id}`);
+
+console.log('\n2️⃣ Testing individual question responses...');
+
+// Test each key field individually through chat
+const testFields = [
+  { question: 'manual_time_per_task', answer: '8 minutes per ticket', expected: 'time conversion' },
+  { question: 'task_frequency_per_month', answer: '1850 tickets per month', expected: 'frequency parsing' },
+  { question: 'primary_employee_hourly_rate', answer: '$32 per hour', expected: 'rate parsing' },
+  { question: 'error_frequency', answer: '1 in every 12 tickets', expected: '8.33% conversion' }
+];
+
+for (const field of testFields) {
+  console.log(`\n🧪 Testing ${field.question}...`);
+  
+  const chatResponse = await fetch(`http://localhost:5000/api/interviews/${interview.id}/chat`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      currentStep: 'I',
+      currentQuestion: `What is your ${field.question}?`,
+      userResponse: field.answer,
+      questionId: field.question
+    })
   });
-}
-
-async function debugCalculationIssue() {
-  console.log('🔍 Debugging calculation preservation issue...\n');
   
-  // Create interview
-  const createResult = await makeRequest('POST', '/api/interviews', { userIntent: 'proposal' });
-  const interviewId = createResult.data.id;
-  console.log(`Created interview: ${interviewId}`);
+  const chatResult = await chatResponse.json();
+  console.log(`   Input: "${field.answer}"`);
+  console.log(`   Expected: ${field.expected}`);
+  console.log(`   Response length: ${chatResult.response?.length || 0} chars`);
   
-  // Add ONLY responses (no calculations) to test calculation engine
-  const responseOnlyUpdate = {
-    responses: {
-      process_description: "Invoice processing",
-      time_per_task: "2 hours",
-      frequency: "50 per month",
-      employee_details: "Finance coordinator at $35/hour",
-      error_frequency: "10%",
-      fixing_errors: "30 minutes"
-    }
-  };
+  // Check if interview was updated
+  const checkResponse = await fetch(`http://localhost:5000/api/interviews/${interview.id}`);
+  const checkData = await checkResponse.json();
+  console.log(`   Calculations updated: ${Object.keys(checkData.calculations || {}).length} fields`);
   
-  console.log('📝 Updating with responses only (no pre-calculated values)...');
-  const updateResult = await makeRequest('PATCH', `/api/interviews/${interviewId}`, responseOnlyUpdate);
-  
-  if (updateResult.status === 200) {
-    console.log('✅ Update successful');
-    console.log('🧮 Calculations after update:');
-    console.log(JSON.stringify(updateResult.data.calculations, null, 2));
-  } else {
-    console.error('❌ Update failed:', updateResult);
-  }
-  
-  // Retrieve and verify
-  console.log('\n🔎 Fetching interview to verify data persistence...');
-  const getResult = await makeRequest('GET', `/api/interviews/${interviewId}`);
-  
-  if (getResult.status === 200) {
-    console.log('📊 Retrieved calculations:');
-    console.log(JSON.stringify(getResult.data.calculations, null, 2));
-    
-    if (Object.keys(getResult.data.calculations || {}).length === 0) {
-      console.error('❌ CRITICAL ISSUE: Calculations are empty after retrieval');
-    } else {
-      console.log('✅ Calculations preserved in database');
-    }
-  } else {
-    console.error('❌ Retrieval failed:', getResult);
+  if (checkData.calculations?.monthly_time_cost) {
+    console.log(`   ✅ Monthly time cost: $${checkData.calculations.monthly_time_cost}`);
+    break; // Found working calculation
   }
 }
 
-debugCalculationIssue();
+console.log('\n3️⃣ Testing bulk update approach...');
+
+const bulkResponse = await fetch(`http://localhost:5000/api/interviews/${interview.id}`, {
+  method: 'PATCH',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    responses: simpleData,
+    calculations: {},
+    currentStep: 'T'
+  })
+});
+
+const bulkResult = await bulkResponse.json();
+console.log(`✅ Bulk update status: ${bulkResponse.status}`);
+
+// Get final state
+const finalResponse = await fetch(`http://localhost:5000/api/interviews/${interview.id}`);
+const finalData = await finalResponse.json();
+
+console.log('\n4️⃣ Final calculation results:');
+const calc = finalData.calculations || {};
+
+console.log(`📊 Raw calculation object keys: [${Object.keys(calc).join(', ')}]`);
+console.log(`💰 Monthly time cost: ${calc.monthly_time_cost}`);
+console.log(`👥 Additional people cost: ${calc.additional_people_cost}`);
+console.log(`💻 Investment cost: ${calc.one_time_investment_cost}`);
+console.log(`🔄 Automation cost: ${calc.monthly_automation_cost}`);
+console.log(`💵 Net savings: ${calc.net_monthly_savings}`);
+
+console.log('\n5️⃣ Checking responses object:');
+const responses = finalData.responses || {};
+console.log(`📝 Response keys: [${Object.keys(responses).join(', ')}]`);
+console.log(`🕒 Manual time: "${responses.manual_time_per_task}"`);
+console.log(`📊 Frequency: "${responses.task_frequency_per_month}"`);
+console.log(`💵 Rate: "${responses.primary_employee_hourly_rate}"`);
+
+if (Object.keys(calc).length === 0) {
+  console.log('\n❌ CALCULATIONS NOT WORKING');
+  console.log('   Possible causes:');
+  console.log('   - Calculation engine not triggered');
+  console.log('   - Data validation failures');
+  console.log('   - Field name mismatches');
+  console.log('   - Parser errors in natural language processing');
+} else {
+  console.log('\n✅ CALCULATIONS WORKING');
+  console.log(`   Found ${Object.keys(calc).length} calculation fields`);
+}
+
+console.log('\n✅ Debugging completed');
