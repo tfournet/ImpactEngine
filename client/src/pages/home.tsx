@@ -181,6 +181,7 @@ export default function Home() {
             <ProgressSidebar
               interviewState={interviewState}
               onReset={handleReset}
+              narrative={narrative}
             />
           </div>
         </div>

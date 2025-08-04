@@ -405,9 +405,16 @@ First, I need to understand the manual process. ${firstStep.questions[0].text}
             <Send size={16} />
           </Button>
         </div>
-        <p className="text-xs text-muted-foreground mt-2">
-          Roy will ask follow-up questions and show calculations as we progress. Press Enter to send, Shift+Enter for new lines.
-        </p>
+        <div className="flex items-center justify-between mt-2">
+          <p className="text-xs text-muted-foreground">
+            Roy will ask follow-up questions and show calculations as we progress. Press Enter to send, Shift+Enter for new lines.
+          </p>
+          {interviewState.calculations?.net_monthly_savings && (
+            <div className="text-xs text-primary font-medium">
+              Current Savings: ${Math.round(interviewState.calculations.net_monthly_savings).toLocaleString()}/month
+            </div>
+          )}
+        </div>
       </div>
     </Card>
   );

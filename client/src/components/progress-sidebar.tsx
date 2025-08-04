@@ -3,21 +3,33 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Save, FolderOutput, RotateCcw } from "lucide-react";
-import type { InterviewState } from "@/types/interview";
+import ExportDialog from "./export-dialog";
+import type { InterviewState, BusinessCaseNarrative } from "@/types/interview";
 import { IMPACT_STEPS, getCompletedStepsCount, getOverallProgress, isStepComplete } from "@/lib/impact-framework";
 
 interface ProgressSidebarProps {
   interviewState: InterviewState;
   onReset: () => void;
+  narrative?: BusinessCaseNarrative | null;
 }
 
-export default function ProgressSidebar({ interviewState, onReset }: ProgressSidebarProps) {
+export default function ProgressSidebar({ interviewState, onReset, narrative }: ProgressSidebarProps) {
   const completedSteps = getCompletedStepsCount(interviewState.responses);
   const overallProgress = getOverallProgress(interviewState.responses);
   
   const formatCurrency = (value?: number) => {
     if (value === undefined || value === null) return "$0";
     return `$${value.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
+  };
+
+  const formatPercent = (value?: number) => {
+    if (value === undefined || value === null) return "0%";
+    return `${value.toFixed(1)}%`;
+  };
+
+  const formatMonths = (value?: number) => {
+    if (value === undefined || value === null) return "0 months";
+    return `${value.toFixed(1)} months`;
   };
 
   const getPhaseProgress = (phase: number) => {
@@ -128,6 +140,24 @@ export default function ProgressSidebar({ interviewState, onReset }: ProgressSid
               {formatCurrency(interviewState.calculations.net_monthly_savings)}
             </span>
           </div>
+          
+          {interviewState.calculations.first_year_roi_percent && (
+            <div className="flex justify-between items-center py-2">
+              <span className="text-sm text-muted-foreground">ROI</span>
+              <span className="font-medium text-green-600">
+                {formatPercent(interviewState.calculations.first_year_roi_percent)}
+              </span>
+            </div>
+          )}
+          
+          {interviewState.calculations.payback_period_months && (
+            <div className="flex justify-between items-center py-2">
+              <span className="text-sm text-muted-foreground">Payback Period</span>
+              <span className="font-medium text-foreground">
+                {formatMonths(interviewState.calculations.payback_period_months)}
+              </span>
+            </div>
+          )}
         </CardContent>
       </Card>
 
@@ -173,6 +203,11 @@ export default function ProgressSidebar({ interviewState, onReset }: ProgressSid
           <CardTitle className="text-foreground">Quick Actions</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
+          <ExportDialog 
+            interviewState={interviewState} 
+            narrative={narrative}
+          />
+          
           <Button 
             variant="outline" 
             className="w-full justify-start" 
@@ -180,15 +215,6 @@ export default function ProgressSidebar({ interviewState, onReset }: ProgressSid
           >
             <Save className="w-4 h-4 mr-3" />
             Save Progress
-          </Button>
-          
-          <Button 
-            variant="outline" 
-            className="w-full justify-start" 
-            disabled
-          >
-            <FolderOutput className="w-4 h-4 mr-3" />
-            Export Report
           </Button>
           
           <Button 

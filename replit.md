@@ -9,6 +9,7 @@ Design style: Dark theme with teal accents (inspired by MSPFlow website visual s
 No branding references or mentions of MSPFlow in the application
 Data storage: In-memory only - no long-term data persistence required
 Interview approach: Only ask clarifying questions when essential data is missing for ROI calculations. Accept reasonable estimates and descriptive responses. Focus on gathering critical financial data (time, frequency, rates, costs) rather than process details. Ask one question at a time about one specific part/aspect. Avoid overexplaining things already explained but keep questions descriptive so people know how to answer.
+Natural language processing: Accept all common ways users express percentages and frequencies (e.g., "about half the time", "2 out of 10", "1 in every 10 times") without asking for clarification.
 
 ## System Architecture
 
@@ -50,7 +51,9 @@ Interview approach: Only ask clarifying questions when essential data is missing
 - **Comprehensive Narrative Generation**: Generates rich, contextual business narratives with structured sections (Current State Analysis, Proposed Solution Overview, Financial Impact & ROI Analysis, Executive Recommendations).
 - **Case Study Generation**: Supports dual format (proposals and case studies) with a conversion feature and automatic adjustment of language for completed projects.
 - **Advanced Calculation Engine**: Includes enhanced risk assessment, additional people costs, comprehensive ongoing costs, payback periods, annual savings, and risk costs.
-- **Input Validation**: Smart input validation detects incorrect data types and prompts for clarification.
+- **Natural Language Percentage Processing**: Accepts and converts natural language percentage expressions ("half the time" → 50%, "3 out of 10" → 30%, "rarely" → 2%).
+- **Live Calculation Updates**: Calculations and formula explanations appear immediately when sufficient data is provided during the interview.
+- **Enhanced Frequency Conversion**: Automatically converts daily/weekly frequencies to monthly values with explanations.
 - **Conversational Time Parsing**: Intelligently parses complex time inputs (e.g., "1 hour and 15 minutes").
 
 ## External Dependencies
