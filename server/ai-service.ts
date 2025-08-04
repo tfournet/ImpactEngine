@@ -186,31 +186,37 @@ Respond with ONLY a brief acknowledgment. Nothing else.`;
     financialImpact: string;
     recommendations: string;
   }> {
-    const prompt = `As an expert business analyst, create a professional business case narrative using this automation project data:
+    const prompt = `Create a comprehensive IMPACT framework business narrative using this automation project data:
 
 User Intent: ${data.userIntent}
 Process Details: ${JSON.stringify(data.responses, null, 2)}
 Financial Calculations: ${JSON.stringify(data.calculations, null, 2)}
 
-Create a comprehensive business case with these sections:
+IMPACT Framework Analysis:
+I - Identify Manual Costs: $${data.calculations?.monthly_time_cost || 0}/month in labor
+M - Measure Risk Costs: $${data.calculations?.total_monthly_risk_cost || 0}/month in errors/rework  
+P - Plan Investment: $${data.calculations?.one_time_investment_cost || 0} upfront
+A - Assess Automation Costs: $${data.calculations?.monthly_automation_cost || 0}/month ongoing
+C - Calculate Savings: $${data.calculations?.net_monthly_savings || 0}/month net savings
+T - Timeline: ${data.calculations?.payback_period_months || 0} months payback, ${data.calculations?.first_year_roi_percent || 0}% ROI
 
-1. EXECUTIVE SUMMARY (Include specific facts and figures from current state analysis. Explain what roles, time, and costs are involved. Emphasize that time freed from repetitive processes always enables valuable activities that more directly benefit the business - like strategic work, customer service, innovation, or growth initiatives. Make this compelling and specific.)
+Create these sections:
 
-2. CURRENT STATE ANALYSIS (Detail the manual process with specific roles, time commitments, and costs. Explain the business impact of having staff tied up in repetitive work instead of high-value activities. Include error rates and rework costs.)
+1. EXECUTIVE SUMMARY (Reference IMPACT framework analysis, mention specific savings of $${data.calculations?.annual_savings || 0} annually with ${data.calculations?.first_year_roi_percent || 0}% ROI)
 
-3. PROPOSED SOLUTION (Detail the automation approach and investment required)
+2. CURRENT STATE ANALYSIS (Detail the I-Identify and M-Measure components: manual costs and risk costs)
 
-4. FINANCIAL IMPACT (ROI, savings, payback period with specific numbers from calculations)
+3. PROPOSED SOLUTION (Explain P-Plan and A-Assess components: investment and automation costs)  
 
-5. RECOMMENDATIONS (Next steps and implementation guidance)
+4. FINANCIAL IMPACT (Show C-Calculate and T-Timeline with specific IMPACT formula breakdowns)
+
+5. RECOMMENDATIONS (Reference IMPACT methodology success)
 
 Requirements:
-- Include specific financial figures and time commitments in the executive summary
-- Emphasize how freeing up staff time enables higher-value work that drives business growth
-- Convert casual descriptions into professional business language
-- Use specific financial figures from calculations
-- Create compelling, cohesive narratives
+- Must mention "IMPACT framework" methodology specifically
+- Include all financial figures: manual costs, risk costs, investment, automation costs, savings, ROI
 - Write in ${data.userIntent === 'case_study' ? 'past tense (completed project)' : 'future tense (proposal)'}
+- Reference how the IMPACT analysis validated the business case
 
 Return as JSON with the five sections as properties: executiveSummary, currentStateAnalysis, proposedSolution, financialImpact, recommendations.`;
 

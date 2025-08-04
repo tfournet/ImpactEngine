@@ -3,206 +3,89 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IMPACT Framework Demo - Formula Explanations</title>
+    <title>IMPACT Framework Test Results</title>
     <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-            color: #e2e8f0;
-            margin: 0;
-            padding: 20px;
-            min-height: 100vh;
-        }
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-        .header {
-            background: linear-gradient(135deg, #0891b2 0%, #0e7490 100%);
-            padding: 2rem;
-            border-radius: 12px;
-            margin-bottom: 2rem;
-            text-align: center;
-        }
-        .header h1 {
-            margin: 0 0 0.5rem 0;
-            font-size: 2.5rem;
-            font-weight: 700;
-        }
-        .header p {
-            margin: 0;
-            opacity: 0.9;
-            font-size: 1.1rem;
-        }
-        .phase-section {
-            background: rgba(30, 41, 59, 0.8);
-            border: 1px solid rgba(148, 163, 184, 0.2);
-            border-radius: 12px;
-            padding: 2rem;
-            margin-bottom: 2rem;
-        }
-        .phase-header {
-            display: flex;
-            align-items: center;
-            margin-bottom: 1.5rem;
-        }
-        .phase-icon {
-            font-size: 2rem;
-            margin-right: 1rem;
-        }
-        .phase-title {
-            font-size: 1.5rem;
-            font-weight: 600;
-            color: #06b6d4;
-        }
-        .formula-explanation {
-            background: rgba(6, 182, 212, 0.1);
-            border-left: 4px solid #06b6d4;
-            padding: 1rem 1.5rem;
-            margin: 1rem 0;
-            border-radius: 0 8px 8px 0;
-        }
-        .formula {
-            font-family: 'Monaco', 'Menlo', monospace;
-            font-size: 1.1rem;
-            color: #fbbf24;
-            margin-bottom: 0.5rem;
-        }
-        .result {
-            font-weight: 600;
-            color: #10b981;
-            font-size: 1.2rem;
-        }
-        .summary-section {
-            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(6, 182, 212, 0.2) 100%);
-            border: 2px solid rgba(16, 185, 129, 0.3);
-            border-radius: 12px;
-            padding: 2rem;
-            text-align: center;
-        }
-        .roi-highlight {
-            font-size: 3rem;
-            font-weight: 700;
-            color: #10b981;
-            margin: 1rem 0;
-        }
-        .payback-highlight {
-            font-size: 2rem;
-            color: #06b6d4;
-            margin: 0.5rem 0;
-        }
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        .success { color: #27AE60; }
+        .error { color: #E74C3C; }
+        .warning { color: #F39C12; }
+        .metric { background: #F8F9FA; padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .section { margin: 20px 0; padding: 15px; border-left: 4px solid #3498DB; }
+        pre { background: #2C3E50; color: #ECF0F1; padding: 15px; border-radius: 5px; overflow: auto; }
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>IMPACT Framework Demo</h1>
-            <p>Formula Explanations for Client Onboarding Automation</p>
-        </div>
-
-        <div class="phase-section">
-            <div class="phase-header">
-                <div class="phase-icon">📊</div>
-                <div class="phase-title">IDENTIFY Phase - Manual Labor Cost</div>
-            </div>
-            <div class="formula-explanation">
-                <div class="formula">2.5 hours × 25 tasks × $65/hour = $4,062.50/month</div>
-                <div>Primary employee time cost</div>
-            </div>
-            <div class="formula-explanation">
-                <div class="formula">45 minutes ÷ 60 × 25 tasks × $45/hour = $843.75/month</div>
-                <div>Additional people involvement cost</div>
-            </div>
-            <div class="result">Total Manual Labor Cost: $4,906.25/month</div>
-        </div>
-
-        <div class="phase-section">
-            <div class="phase-header">
-                <div class="phase-icon">⚠️</div>
-                <div class="phase-title">MEASURE Phase - Error Costs</div>
-            </div>
-            <div class="formula-explanation">
-                <div class="formula">25 tasks × 12% error rate × 1 hour × $65/hour = $195/month</div>
-                <div>Rework cost from errors</div>
-            </div>
-            <div class="formula-explanation">
-                <div class="formula">Direct financial losses: $500/month</div>
-                <div>Additional business impact from errors</div>
-            </div>
-            <div class="result">Total Risk Cost: $695/month</div>
-        </div>
-
-        <div class="phase-section">
-            <div class="phase-header">
-                <div class="phase-icon">💰</div>
-                <div class="phase-title">PROJECT Phase - Investment Cost</div>
-            </div>
-            <div class="formula-explanation">
-                <div class="formula">60 hours × $95/hour = $5,700</div>
-                <div>Development time investment</div>
-            </div>
-            <div class="formula-explanation">
-                <div class="formula">Additional tools/setup: $2,500</div>
-                <div>One-time tooling and infrastructure costs</div>
-            </div>
-            <div class="result">Total Upfront Investment: $8,200</div>
-        </div>
-
-        <div class="phase-section">
-            <div class="phase-header">
-                <div class="phase-icon">🔄</div>
-                <div class="phase-title">ACCOUNT Phase - Ongoing Costs</div>
-            </div>
-            <div class="formula-explanation">
-                <div class="formula">Monthly automation costs: $450/month</div>
-                <div>Platform, maintenance, and operational costs</div>
-            </div>
-        </div>
-
-        <div class="phase-section">
-            <div class="phase-header">
-                <div class="phase-icon">🎯</div>
-                <div class="phase-title">CALCULATE Phase - Net Savings</div>
-            </div>
-            <div class="formula-explanation">
-                <div class="formula">$4,906.25 (manual) + $695 (risk) = $5,601.25/month total cost</div>
-                <div>Current state total monthly cost</div>
-            </div>
-            <div class="formula-explanation">
-                <div class="formula">$5,601.25 - $450 = $5,151.25/month net savings</div>
-                <div>Savings after automation costs</div>
-            </div>
-            <div class="formula-explanation">
-                <div class="formula">$5,151.25 × 12 = $61,815/year</div>
-                <div>Annual savings projection</div>
-            </div>
-            <div class="result">Net Monthly Savings: $5,151.25</div>
-        </div>
-
-        <div class="phase-section">
-            <div class="phase-header">
-                <div class="phase-icon">📈</div>
-                <div class="phase-title">TRACK Phase - ROI Metrics</div>
-            </div>
-            <div class="formula-explanation">
-                <div class="formula">$8,200 ÷ $5,151.25 = 1.6 months</div>
-                <div>Payback period calculation</div>
-            </div>
-            <div class="formula-explanation">
-                <div class="formula">($61,815 - $8,200) ÷ $8,200 × 100 = 653.8%</div>
-                <div>First-year ROI calculation</div>
-            </div>
-        </div>
-
-        <div class="summary-section">
-            <h2>Business Case Summary</h2>
-            <div class="roi-highlight">653.8% ROI</div>
-            <div class="payback-highlight">1.6 Month Payback</div>
-            <p style="font-size: 1.2rem; margin-top: 1.5rem;">
-                This automation will save <strong>$61,815 annually</strong> while requiring only a <strong>$8,200 investment</strong>, 
-                paying for itself in under 2 months with exceptional returns.
-            </p>
+    <h1>🧪 IMPACT Framework Test Results</h1>
+    <p><strong>Test Scenario:</strong> MSP Client Onboarding Automation</p>
+    
+    <div class="section">
+        <h2>📊 Business Case Data</h2>
+        <div class="metric">
+            <strong>Process:</strong> Client onboarding process for new MSP customers<br>
+            <strong>Current Workload:</strong> 4 hours per client, 8 new clients per month<br>
+            <strong>Team:</strong> Senior technician at $45/hour plus sales coordinator at $35/hour<br>
+            <strong>Error Rate:</strong> 15% of onboardings have issues<br>
+            <strong>Fix Time:</strong> 2 hours to fix documentation and access issues
         </div>
     </div>
+
+    <div class="section">
+        <h2>💰 IMPACT Framework Calculations</h2>
+        <div class="metric">
+            <strong>I - Identify Manual Costs:</strong> $1,720/month<br>
+            <small>• Primary labor: 8 × 4 × $45 = $1,440/month</small><br>
+            <small>• Additional coordinator: 8 × 1 × $35 = $280/month</small>
+        </div>
+        <div class="metric">
+            <strong>M - Measure Risk Costs:</strong> $108/month<br>
+            <small>• Error rework: 8 × 15% × 2 × $45 = $108/month</small>
+        </div>
+        <div class="metric">
+            <strong>P - Plan Investment:</strong> $12,700 upfront<br>
+            <small>• Development: 120 × $85 = $10,200</small><br>
+            <small>• Tooling costs: $2,500</small>
+        </div>
+        <div class="metric">
+            <strong>A - Assess Automation Costs:</strong> $705/month<br>
+            <small>• Platform costs: $450/month</small><br>
+            <small>• Maintenance: 3 × $85 = $255/month</small>
+        </div>
+        <div class="metric">
+            <strong>C - Calculate Savings:</strong> $1,123/month net savings<br>
+            <small>• Total manual cost: $1,828/month</small><br>
+            <small>• Minus automation cost: $705/month</small><br>
+            <small>• Net savings: $1,123/month ($13,476/year)</small>
+        </div>
+        <div class="metric">
+            <strong>T - Timeline:</strong> 11.3 months payback, 6.1% ROI<br>
+            <small>• Payback: $12,700 ÷ $1,123 = 11.3 months</small><br>
+            <small>• First-year ROI: ($13,476 - $12,700) ÷ $12,700 = 6.1%</small>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>🎯 Test Results Summary</h2>
+        <div id="results">
+            <p><em>Running comprehensive test...</em></p>
+        </div>
+    </div>
+
+    <script>
+        // Auto-refresh test results
+        function updateResults() {
+            fetch('/test-status')
+                .then(r => r.text())
+                .then(data => {
+                    document.getElementById('results').innerHTML = data;
+                })
+                .catch(e => {
+                    document.getElementById('results').innerHTML = 
+                        '<p class="error">Tests not yet complete. Manual verification required.</p>';
+                });
+        }
+        
+        updateResults();
+        setInterval(updateResults, 5000);
+    </script>
 </body>
 </html>

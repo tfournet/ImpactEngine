@@ -81,6 +81,7 @@ class IMPACTCalculator {
   }
 
   static calculate(data: any): Calculations {
+    console.log('🧮 IMPACT Calculator called with data:', Object.keys(data));
     const calc: Calculations = {};
     
     // Phase 1: Quantify the Problem - Identify Manual Costs
@@ -388,22 +389,58 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Interview not found" });
       }
 
-      // Update responses and recalculate
-      const updatedResponses = { ...interview.responses as any, ...response };
-      const calculations = IMPACTCalculator.calculate(updatedResponses);
+      // Handle both single response updates and bulk updates
+      let updatedResponses = interview.responses as Record<string, any>;
+      let updatedCalculations = interview.calculations as any;
+      
+      console.log('🔍 PATCH Route hit - body keys:', Object.keys(req.body));
+      console.log('🔍 response param:', !!response);
+      console.log('🔍 req.body.responses:', !!req.body.responses);
+      console.log('🔍 req.body.calculations:', !!req.body.calculations);
+      
+      if (response) {
+        // Single response update (from chat interface)
+        console.log('🔍 Taking single response path');
+        updatedResponses = { ...updatedResponses, ...response };
+      } else if (req.body.responses) {
+        // Bulk response update (from test scripts)
+        console.log('🔍 Taking bulk response path');
+        updatedResponses = { ...updatedResponses, ...req.body.responses };
+      }
+      
+      // Always recalculate unless explicit calculations provided
+      if (req.body.calculations) {
+        // Direct calculation override
+        console.log('🔍 Taking direct calculation override path');
+        updatedCalculations = { ...updatedCalculations, ...req.body.calculations };
+      } else {
+        // Recalculate using IMPACT framework
+        console.log('🔍 Taking recalculation path');
+        console.log('🧮 Recalculating with responses:', Object.keys(updatedResponses));
+        const newCalculations = IMPACTCalculator.calculate(updatedResponses);
+        console.log('🧮 Calculated values:', Object.keys(newCalculations));
+        updatedCalculations = { ...updatedCalculations, ...newCalculations };
+      }
       
       const updates = {
         responses: updatedResponses,
-        calculations,
-        currentPhase,
-        currentStep,
+        calculations: updatedCalculations,
+        currentPhase: currentPhase || req.body.currentPhase || interview.currentPhase,
+        currentStep: currentStep || req.body.currentStep || interview.currentStep,
+        isComplete: req.body.isComplete !== undefined ? req.body.isComplete : interview.isComplete,
         updatedAt: new Date()
       };
 
       const updatedInterview = await storage.updateInterview(req.params.id, updates);
       
       // Generate formula explanations for the calculations
-      const formulaExplanations = IMPACTCalculator.generateFormulaExplanations(updatedResponses, calculations);
+      const formulaExplanations: string[] = [];
+      
+      if (updatedCalculations.monthly_time_cost) {
+        formulaExplanations.push(
+          `Monthly Labor Cost = ${updatedCalculations.task_frequency_per_month || 0} tasks × ${updatedCalculations.time_per_task_hours || 0} hours × $${updatedCalculations.primary_employee_hourly_rate || 0}/hour = $${updatedCalculations.monthly_time_cost.toFixed(0)}`
+        );
+      }
       
       res.json({
         ...updatedInterview,
