@@ -139,11 +139,16 @@ class IMPACTCalculator {
     if (data.error_frequency && data.fixing_errors && calc.task_frequency_per_month && calc.primary_employee_hourly_rate) {
       // Enhanced percentage conversion for natural language expressions
       const errorFreq = data.error_frequency.toLowerCase();
+      console.log(`Processing error frequency: "${data.error_frequency}"`);
+      
+      // Initialize to ensure it's always set
+      calc.error_rate_percent = undefined;
       
       // Direct percentage match
       const percentMatch = errorFreq.match(/(\d+(?:\.\d+)?)%/);
       if (percentMatch) {
         calc.error_rate_percent = parseFloat(percentMatch[1]);
+        console.log(`✅ Percentage match: ${calc.error_rate_percent}%`);
       }
       // Fraction expressions (X out of Y)
       else if (errorFreq.includes('out of')) {
@@ -152,51 +157,70 @@ class IMPACTCalculator {
           const numerator = parseFloat(fractionMatch[1]);
           const denominator = parseFloat(fractionMatch[2]);
           calc.error_rate_percent = (numerator / denominator) * 100;
+          console.log(`✅ Fraction conversion: ${numerator}/${denominator} = ${calc.error_rate_percent}%`);
         }
       }
-      // Specific ratios (1 in X)
-      else if (errorFreq.includes('1 in 10') || errorFreq.includes('1 in every 10')) {
-        calc.error_rate_percent = 10;
-      } else if (errorFreq.includes('1 in 20') || errorFreq.includes('1 in every 20')) {
-        calc.error_rate_percent = 5;
-      } else if (errorFreq.includes('1 in 5') || errorFreq.includes('1 in every 5')) {
-        calc.error_rate_percent = 20;
-      } else if (errorFreq.includes('1 in 100')) {
-        calc.error_rate_percent = 1;
-      }
-      // General ratios (X in Y) - including "in every"
+      // General ratios (X in Y) - including "in every" - FIXED REGEX
       else if (errorFreq.includes(' in every ') || errorFreq.includes(' in ')) {
-        const ratioMatch = errorFreq.match(/(\d+)\s*in\s*(?:every\s*)?(\d+)/);
+        // More comprehensive regex to handle various formats
+        const ratioMatch = errorFreq.match(/(\d+)\s*in\s*(?:every\s*)?(\d+)/i) || 
+                          errorFreq.match(/(\d+)\s*out\s*of\s*every\s*(\d+)/i);
         if (ratioMatch) {
           const numerator = parseFloat(ratioMatch[1]);
           const denominator = parseFloat(ratioMatch[2]);
           calc.error_rate_percent = (numerator / denominator) * 100;
-          console.log(`Error rate conversion: "${errorFreq}" -> ${calc.error_rate_percent}%`);
+          console.log(`✅ Ratio conversion: "${errorFreq}" -> ${numerator}/${denominator} = ${calc.error_rate_percent.toFixed(1)}%`);
+        } else {
+          console.log(`❌ Failed to match ratio pattern for: "${errorFreq}"`);
         }
+      }
+      // Specific common ratios
+      else if (errorFreq.includes('1 in 10') || errorFreq.includes('1 in every 10')) {
+        calc.error_rate_percent = 10;
+        console.log(`✅ Specific ratio: 1 in 10 = 10%`);
+      } else if (errorFreq.includes('1 in 20') || errorFreq.includes('1 in every 20')) {
+        calc.error_rate_percent = 5;
+        console.log(`✅ Specific ratio: 1 in 20 = 5%`);
+      } else if (errorFreq.includes('1 in 5') || errorFreq.includes('1 in every 5')) {
+        calc.error_rate_percent = 20;
+        console.log(`✅ Specific ratio: 1 in 5 = 20%`);
+      } else if (errorFreq.includes('1 in 100')) {
+        calc.error_rate_percent = 1;
+        console.log(`✅ Specific ratio: 1 in 100 = 1%`);
       }
       // Frequency expressions
       else if (errorFreq.includes('half') || errorFreq.includes('50%')) {
         calc.error_rate_percent = 50;
+        console.log(`✅ Frequency: half = 50%`);
       } else if (errorFreq.includes('quarter') || errorFreq.includes('25%')) {
         calc.error_rate_percent = 25;
+        console.log(`✅ Frequency: quarter = 25%`);
       } else if (errorFreq.includes('third') || errorFreq.includes('33%')) {
         calc.error_rate_percent = 33;
+        console.log(`✅ Frequency: third = 33%`);
       }
       // Descriptive expressions
       else if (errorFreq.includes('almost never') || errorFreq.includes('very rarely')) {
         calc.error_rate_percent = 1;
+        console.log(`✅ Descriptive: very rare = 1%`);
       } else if (errorFreq.includes('rarely') || errorFreq.includes('uncommon') || errorFreq.includes('seldom')) {
         calc.error_rate_percent = 2;
+        console.log(`✅ Descriptive: rare = 2%`);
       } else if (errorFreq.includes('sometimes') || errorFreq.includes('occasionally')) {
         calc.error_rate_percent = 8;
+        console.log(`✅ Descriptive: sometimes = 8%`);
       } else if (errorFreq.includes('often') || errorFreq.includes('frequent') || errorFreq.includes('pretty often')) {
         calc.error_rate_percent = 15;
+        console.log(`✅ Descriptive: often = 15%`);
       } else if (errorFreq.includes('very often') || errorFreq.includes('most of the time')) {
         calc.error_rate_percent = 70;
+        console.log(`✅ Descriptive: very often = 70%`);
       } else if (errorFreq.includes('always') || errorFreq.includes('every time')) {
         calc.error_rate_percent = 100;
+        console.log(`✅ Descriptive: always = 100%`);
       } else {
         calc.error_rate_percent = 8; // Default reasonable estimate
+        console.log(`⚠️ Using default: 8% for "${errorFreq}"`);
       }
       
       // Extract rework time from conversational description (prioritize numbers)
@@ -284,22 +308,35 @@ class IMPACTCalculator {
     
     // Phase 2: Define the Solution - Account for Automation Costs (new format)
     if (data.platform_costs || data.maintenance_hours || data.additional_monthly_costs) {
-      calc.monthly_automation_cost = 0;
+      let automationTotal = 0;
       
-      if (data.platform_costs) {
-        calc.monthly_automation_cost += parseFloat(data.platform_costs);
+      // Platform costs
+      if (data.platform_costs && !isNaN(parseFloat(data.platform_costs))) {
+        const platformCost = parseFloat(data.platform_costs);
+        automationTotal += platformCost;
+        console.log(`Platform costs: $${platformCost}`);
       }
       
+      // Maintenance costs
       if (data.maintenance_hours && data.maintenance_hourly_rate) {
-        const maintenanceCost = parseFloat(data.maintenance_hours) * parseFloat(data.maintenance_hourly_rate);
-        calc.monthly_automation_cost += maintenanceCost;
+        const hours = parseFloat(data.maintenance_hours);
+        const rate = parseFloat(data.maintenance_hourly_rate);
+        if (!isNaN(hours) && !isNaN(rate)) {
+          const maintenanceCost = hours * rate;
+          automationTotal += maintenanceCost;
+          console.log(`Maintenance costs: ${hours}h × $${rate} = $${maintenanceCost}`);
+        }
       }
       
-      if (data.additional_monthly_costs) {
-        calc.monthly_automation_cost += parseFloat(data.additional_monthly_costs);
+      // Additional monthly costs
+      if (data.additional_monthly_costs && !isNaN(parseFloat(data.additional_monthly_costs))) {
+        const additionalCost = parseFloat(data.additional_monthly_costs);
+        automationTotal += additionalCost;
+        console.log(`Additional costs: $${additionalCost}`);
       }
       
-      console.log(`Automation cost calculation: Platform($${data.platform_costs || 0}) + Maintenance(${data.maintenance_hours || 0}h × $${data.maintenance_hourly_rate || 0}) + Additional($${data.additional_monthly_costs || 0}) = $${calc.monthly_automation_cost}`);
+      calc.monthly_automation_cost = automationTotal;
+      console.log(`✅ Total monthly automation cost: $${calc.monthly_automation_cost}`);
     }
     
     // Phase 3: Realize the IMPACT - Calculate Net Savings

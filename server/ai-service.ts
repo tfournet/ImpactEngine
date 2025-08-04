@@ -202,21 +202,33 @@ T - Timeline: ${data.calculations?.payback_period_months || 0} months payback, $
 
 Create these sections:
 
-1. EXECUTIVE SUMMARY (Reference IMPACT framework analysis, mention specific savings of $${data.calculations?.annual_savings || 0} annually with ${data.calculations?.first_year_roi_percent || 0}% ROI)
+1. EXECUTIVE SUMMARY 
+   - Lead with the ROI: "${data.calculations?.first_year_roi_percent || 0}% first-year return on investment"
+   - Highlight annual savings: "$${data.calculations?.annual_savings || 0} in annual cost savings"
+   - Reference IMPACT framework methodology validation
+   - Mention payback period: "${data.calculations?.payback_period_months || 0} months to break even"
 
 2. CURRENT STATE ANALYSIS (Detail the I-Identify and M-Measure components: manual costs and risk costs)
 
 3. PROPOSED SOLUTION (Explain P-Plan and A-Assess components: investment and automation costs)  
 
-4. FINANCIAL IMPACT (Show C-Calculate and T-Timeline with specific IMPACT formula breakdowns)
+4. FINANCIAL IMPACT & ROI ANALYSIS
+   - Emphasize ROI prominently: "${data.calculations?.first_year_roi_percent || 0}% return on investment"
+   - Show IMPACT formula breakdowns with specific dollar amounts
+   - Detail the C-Calculate and T-Timeline components
+   - Include payback period calculation
 
-5. RECOMMENDATIONS (Reference IMPACT methodology success)
+5. EXECUTIVE RECOMMENDATIONS 
+   - Lead with ROI justification: "With ${data.calculations?.first_year_roi_percent || 0}% ROI, this project delivers exceptional value"
+   - Reference IMPACT methodology success and validation
 
 Requirements:
-- Must mention "IMPACT framework" methodology specifically
-- Include all financial figures: manual costs, risk costs, investment, automation costs, savings, ROI
+- MUST emphasize ROI prominently in Executive Summary and Financial Impact sections
+- Must mention "IMPACT framework" methodology specifically  
+- Include all financial figures with ROI emphasized multiple times
 - Write in ${data.userIntent === 'case_study' ? 'past tense (completed project)' : 'future tense (proposal)'}
-- Reference how the IMPACT analysis validated the business case
+- Reference how the IMPACT analysis validated the business case with strong ROI
+- Use "ROI" explicitly at least 3 times throughout the narrative
 
 Return as JSON with the five sections as properties: executiveSummary, currentStateAnalysis, proposedSolution, financialImpact, recommendations.`;
 
