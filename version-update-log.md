@@ -2,6 +2,26 @@
 
 This file tracks all version updates made to the IMPACT Business Case Builder application.
 
+## Version 2.4.2 - 2025-08-04
+**Title:** Frontend JSON Parsing Fix for Interview Creation
+
+### Bug Fixes
+- Fixed double JSON parsing error in home.tsx mutation functions
+- Removed redundant .json() calls on already-parsed API responses
+- Resolved "Failed to create interview session" error in frontend
+- Fixed mutation functions for create, update, and narrative generation
+
+### Technical Details
+- Updated createInterviewMutation, updateInterviewMutation, and generateNarrativeMutation
+- Removed .json() calls since apiRequest already returns parsed JSON
+- Ensured proper error handling and response processing
+
+### Files Modified
+- `client/src/pages/home.tsx` - Fixed mutation function JSON parsing
+- `shared/version.ts` - Version increment to 2.4.2
+
+---
+
 ## Version 2.4.1 - 2025-08-04
 **Title:** API Parameter Fix for Frontend Stability
 

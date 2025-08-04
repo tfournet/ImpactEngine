@@ -1,5 +1,5 @@
 // Version management for IMPACT Business Case Builder
-export const APP_VERSION = '2.4.1';
+export const APP_VERSION = '2.4.2';
 export const VERSION_DATE = '2025-08-04';
 
 // Version history and changelog

@@ -23,8 +23,7 @@ export default function Home() {
   // Create interview mutation
   const createInterviewMutation = useMutation({
     mutationFn: async (data: any) => {
-      const response = await apiRequest('POST', '/api/interviews', data);
-      return response.json();
+      return await apiRequest('POST', '/api/interviews', data);
     },
     onSuccess: (data) => {
       setInterviewState(prev => ({ ...prev, id: data.id }));
@@ -41,8 +40,7 @@ export default function Home() {
   // Update interview mutation
   const updateInterviewMutation = useMutation({
     mutationFn: async ({ id, updates }: { id: string, updates: any }) => {
-      const response = await apiRequest('PATCH', `/api/interviews/${id}`, updates);
-      return response.json();
+      return await apiRequest('PATCH', `/api/interviews/${id}`, updates);
     },
     onSuccess: (data) => {
       setInterviewState(prev => ({
@@ -55,8 +53,7 @@ export default function Home() {
   // Generate narrative mutation
   const generateNarrativeMutation = useMutation({
     mutationFn: async (id: string) => {
-      const response = await apiRequest('POST', `/api/interviews/${id}/narrative`);
-      return response.json();
+      return await apiRequest('POST', `/api/interviews/${id}/narrative`);
     },
     onSuccess: (data) => {
       setNarrative(data.narrative);
