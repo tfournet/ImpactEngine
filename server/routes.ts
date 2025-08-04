@@ -132,22 +132,63 @@ class IMPACTCalculator {
     
     // Phase 1: Quantify the Problem - Measure Manual Risk (from conversational responses)
     if (data.error_frequency && data.fixing_errors && calc.task_frequency_per_month && calc.primary_employee_hourly_rate) {
-      // Extract percentage from user input first (more accurate)
+      // Enhanced percentage conversion for natural language expressions
       const errorFreq = data.error_frequency.toLowerCase();
-      const percentMatch = errorFreq.match(/(\d+(?:\.\d+)?)%/);
       
+      // Direct percentage match
+      const percentMatch = errorFreq.match(/(\d+(?:\.\d+)?)%/);
       if (percentMatch) {
         calc.error_rate_percent = parseFloat(percentMatch[1]);
-      } else if (errorFreq.includes('1 in 10') || errorFreq.includes('1 in every 10')) {
+      }
+      // Fraction expressions (X out of Y)
+      else if (errorFreq.includes('out of')) {
+        const fractionMatch = errorFreq.match(/(\d+)\s*out\s*of\s*(\d+)/);
+        if (fractionMatch) {
+          const numerator = parseFloat(fractionMatch[1]);
+          const denominator = parseFloat(fractionMatch[2]);
+          calc.error_rate_percent = (numerator / denominator) * 100;
+        }
+      }
+      // Specific ratios (1 in X)
+      else if (errorFreq.includes('1 in 10') || errorFreq.includes('1 in every 10')) {
         calc.error_rate_percent = 10;
       } else if (errorFreq.includes('1 in 20') || errorFreq.includes('1 in every 20')) {
         calc.error_rate_percent = 5;
       } else if (errorFreq.includes('1 in 5') || errorFreq.includes('1 in every 5')) {
         calc.error_rate_percent = 20;
-      } else if (errorFreq.includes('rarely') || errorFreq.includes('uncommon')) {
+      } else if (errorFreq.includes('1 in 100')) {
+        calc.error_rate_percent = 1;
+      }
+      // General ratios (X in Y)
+      else if (errorFreq.includes(' in ')) {
+        const ratioMatch = errorFreq.match(/(\d+)\s*in\s*(\d+)/);
+        if (ratioMatch) {
+          const numerator = parseFloat(ratioMatch[1]);
+          const denominator = parseFloat(ratioMatch[2]);
+          calc.error_rate_percent = (numerator / denominator) * 100;
+        }
+      }
+      // Frequency expressions
+      else if (errorFreq.includes('half') || errorFreq.includes('50%')) {
+        calc.error_rate_percent = 50;
+      } else if (errorFreq.includes('quarter') || errorFreq.includes('25%')) {
+        calc.error_rate_percent = 25;
+      } else if (errorFreq.includes('third') || errorFreq.includes('33%')) {
+        calc.error_rate_percent = 33;
+      }
+      // Descriptive expressions
+      else if (errorFreq.includes('almost never') || errorFreq.includes('very rarely')) {
+        calc.error_rate_percent = 1;
+      } else if (errorFreq.includes('rarely') || errorFreq.includes('uncommon') || errorFreq.includes('seldom')) {
         calc.error_rate_percent = 2;
-      } else if (errorFreq.includes('often') || errorFreq.includes('frequent')) {
+      } else if (errorFreq.includes('sometimes') || errorFreq.includes('occasionally')) {
+        calc.error_rate_percent = 8;
+      } else if (errorFreq.includes('often') || errorFreq.includes('frequent') || errorFreq.includes('pretty often')) {
         calc.error_rate_percent = 15;
+      } else if (errorFreq.includes('very often') || errorFreq.includes('most of the time')) {
+        calc.error_rate_percent = 70;
+      } else if (errorFreq.includes('always') || errorFreq.includes('every time')) {
+        calc.error_rate_percent = 100;
       } else {
         calc.error_rate_percent = 8; // Default reasonable estimate
       }
@@ -181,7 +222,7 @@ class IMPACTCalculator {
       
       calc.direct_financial_loss_per_month = estimatedFinancialLoss;
       const effectiveHourlyRate = calc.primary_employee_hourly_rate;
-      calc.monthly_rework_cost = (calc.task_frequency_per_month * (calc.error_rate_percent / 100)) * 
+      calc.monthly_rework_cost = (calc.task_frequency_per_month * ((calc.error_rate_percent || 0) / 100)) * 
                                  (calc.rework_time_per_error / 60) * effectiveHourlyRate;
       calc.total_monthly_risk_cost = calc.monthly_rework_cost + calc.direct_financial_loss_per_month;
     }
