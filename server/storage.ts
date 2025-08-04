@@ -1,11 +1,23 @@
-import { type Interview, type InsertInterview } from "@shared/schema";
+import { 
+  type Interview, 
+  type InsertInterview,
+  type SharedBusinessCase,
+  type InsertSharedBusinessCase,
+  sharedBusinessCases
+} from "@shared/schema";
 import { randomUUID } from "crypto";
+import { db } from "./db";
+import { eq } from "drizzle-orm";
 
 export interface IStorage {
   getInterview(id: string): Promise<Interview | undefined>;
   createInterview(interview: InsertInterview): Promise<Interview>;
   updateInterview(id: string, updates: Partial<Interview>): Promise<Interview | undefined>;
   deleteInterview(id: string): Promise<boolean>;
+  
+  // Shared business case methods
+  saveSharedBusinessCase(businessCase: InsertSharedBusinessCase): Promise<SharedBusinessCase>;
+  getSharedBusinessCase(shareId: string): Promise<SharedBusinessCase | undefined>;
 }
 
 export class MemStorage implements IStorage {
@@ -51,6 +63,36 @@ export class MemStorage implements IStorage {
 
   async deleteInterview(id: string): Promise<boolean> {
     return this.interviews.delete(id);
+  }
+
+  // Generate a short random ID for sharing
+  private generateShareId(): string {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    let result = '';
+    for (let i = 0; i < 8; i++) {
+      result += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return result;
+  }
+
+  async saveSharedBusinessCase(businessCase: InsertSharedBusinessCase): Promise<SharedBusinessCase> {
+    const shareId = this.generateShareId();
+    const [saved] = await db
+      .insert(sharedBusinessCases)
+      .values({
+        ...businessCase,
+        shareId,
+      })
+      .returning();
+    return saved;
+  }
+
+  async getSharedBusinessCase(shareId: string): Promise<SharedBusinessCase | undefined> {
+    const [businessCase] = await db
+      .select()
+      .from(sharedBusinessCases)
+      .where(eq(sharedBusinessCases.shareId, shareId));
+    return businessCase;
   }
 }
 

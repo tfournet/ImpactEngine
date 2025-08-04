@@ -27,6 +27,24 @@ export const insertInterviewSchema = createInsertSchema(interviews).pick({
 export type InsertInterview = z.infer<typeof insertInterviewSchema>;
 export type Interview = typeof interviews.$inferSelect;
 
+// Shared business cases table for generating shareable URLs
+export const sharedBusinessCases = pgTable("shared_business_cases", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  shareId: varchar("share_id").unique().notNull(), // Short random ID for URLs
+  title: varchar("title").notNull(),
+  processDescription: text("process_description"),
+  userIntent: varchar("user_intent").notNull(),
+  responses: jsonb("responses").notNull(),
+  calculations: jsonb("calculations").notNull(),
+  narrative: jsonb("narrative"),
+  caseStudy: jsonb("case_study"),
+  createdAt: timestamp("created_at").defaultNow(),
+  expiresAt: timestamp("expires_at"), // Optional expiration date
+});
+
+export type InsertSharedBusinessCase = typeof sharedBusinessCases.$inferInsert;
+export type SharedBusinessCase = typeof sharedBusinessCases.$inferSelect;
+
 // Framework calculation types
 export const CalculationSchema = z.object({
   // Phase 1: Quantify the Problem

@@ -1,9 +1,22 @@
 // Version configuration for the IMPACT Business Case Builder
 // Update this version number with each app release
 
-export const APP_VERSION = "2.1.4";
+export const APP_VERSION = "2.2.0";
 
 export const VERSION_HISTORY = [
+  {
+    version: "2.2.0",
+    date: "2025-01-04",
+    features: [
+      "Added shareable business case URLs with database persistence",
+      "Save & Share Link button generates unique randomized URLs",
+      "Professional shared view page with complete business case display",
+      "Database-backed sharing system with PostgreSQL integration",
+      "Shareable links include all financial metrics, narratives, and case studies",
+      "Professional shared business case viewer with export capabilities",
+      "Enhanced sharing workflow with clipboard integration"
+    ]
+  },
   {
     version: "2.1.4",
     date: "2025-01-04",

@@ -749,6 +749,66 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Save business case and generate shareable URL
+  app.post('/api/interviews/:id/share', async (req, res) => {
+    try {
+      const interviewId = req.params.id;
+      const interview = await storage.getInterview(interviewId);
+      
+      if (!interview) {
+        return res.status(404).json({ message: 'Interview not found' });
+      }
+
+      // Get narrative and case study if available
+      const { narrative, caseStudy } = req.body;
+
+      // Create shareable business case
+      const sharedCase = await storage.saveSharedBusinessCase({
+        title: interview.responses.process_description || 'Business Case Analysis',
+        processDescription: interview.responses.process_description,
+        userIntent: interview.userIntent,
+        responses: interview.responses,
+        calculations: interview.calculations,
+        narrative: narrative || null,
+        caseStudy: caseStudy || null,
+      });
+
+      // Generate shareable URL
+      const shareUrl = `${req.protocol}://${req.get('host')}/share/${sharedCase.shareId}`;
+
+      res.json({
+        shareId: sharedCase.shareId,
+        shareUrl,
+        title: sharedCase.title,
+      });
+    } catch (error) {
+      console.error('Error creating shareable business case:', error);
+      res.status(500).json({ message: 'Failed to create shareable link' });
+    }
+  });
+
+  // Retrieve shared business case
+  app.get('/api/shared/:shareId', async (req, res) => {
+    try {
+      const { shareId } = req.params;
+      const sharedCase = await storage.getSharedBusinessCase(shareId);
+      
+      if (!sharedCase) {
+        return res.status(404).json({ message: 'Shared business case not found' });
+      }
+
+      // Check if expired (if expiration date is set)
+      if (sharedCase.expiresAt && new Date() > sharedCase.expiresAt) {
+        return res.status(410).json({ message: 'Shared business case has expired' });
+      }
+
+      res.json(sharedCase);
+    } catch (error) {
+      console.error('Error retrieving shared business case:', error);
+      res.status(500).json({ message: 'Failed to retrieve shared business case' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
