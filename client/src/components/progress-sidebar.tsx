@@ -133,6 +133,13 @@ export default function ProgressSidebar({ interviewState, onReset, narrative }: 
           </div>
           
           <div className="flex justify-between items-center py-2 border-b border-border">
+            <span className="text-sm text-muted-foreground">Monthly Automation Cost</span>
+            <span className="font-medium text-foreground">
+              {formatCurrency(interviewState.calculations.monthly_automation_cost)}
+            </span>
+          </div>
+          
+          <div className="flex justify-between items-center py-2 border-b border-border">
             <span className="text-sm text-muted-foreground">Implementation Cost</span>
             <span className="font-medium text-foreground">
               {formatCurrency(interviewState.calculations.one_time_investment_cost)}

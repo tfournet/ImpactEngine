@@ -194,20 +194,25 @@ Financial Calculations: ${JSON.stringify(data.calculations, null, 2)}
 
 Create a comprehensive business case with these sections:
 
-1. EXECUTIVE SUMMARY (2-3 sentences highlighting the opportunity)
-2. CURRENT STATE ANALYSIS (summarize the manual process costs and risks concisely without repeating specific numbers)
-3. PROPOSED SOLUTION (detail the automation approach and investment)
-4. FINANCIAL IMPACT (ROI, savings, payback period with specific numbers)
-5. RECOMMENDATIONS (next steps and implementation guidance)
+1. EXECUTIVE SUMMARY (Include specific facts and figures from current state analysis. Explain what roles, time, and costs are involved. Emphasize that time freed from repetitive processes always enables valuable activities that more directly benefit the business - like strategic work, customer service, innovation, or growth initiatives. Make this compelling and specific.)
+
+2. CURRENT STATE ANALYSIS (Detail the manual process with specific roles, time commitments, and costs. Explain the business impact of having staff tied up in repetitive work instead of high-value activities. Include error rates and rework costs.)
+
+3. PROPOSED SOLUTION (Detail the automation approach and investment required)
+
+4. FINANCIAL IMPACT (ROI, savings, payback period with specific numbers from calculations)
+
+5. RECOMMENDATIONS (Next steps and implementation guidance)
 
 Requirements:
-- Rewrite user inputs into professional business language
-- Convert casual descriptions into formal process analysis
+- Include specific financial figures and time commitments in the executive summary
+- Emphasize how freeing up staff time enables higher-value work that drives business growth
+- Convert casual descriptions into professional business language
 - Use specific financial figures from calculations
 - Create compelling, cohesive narratives
 - Write in ${data.userIntent === 'case_study' ? 'past tense (completed project)' : 'future tense (proposal)'}
 
-Return as JSON with the five sections as properties.`;
+Return as JSON with the five sections as properties: executiveSummary, currentStateAnalysis, proposedSolution, financialImpact, recommendations.`;
 
     try {
       const completion = await openai.chat.completions.create({

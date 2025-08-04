@@ -1,9 +1,22 @@
 // Version configuration for the IMPACT Business Case Builder
 // Update this version number with each app release
 
-export const APP_VERSION = "2.1.3";
+export const APP_VERSION = "2.1.4";
 
 export const VERSION_HISTORY = [
+  {
+    version: "2.1.4",
+    date: "2025-01-04",
+    features: [
+      "Fixed case study creation - corrected API endpoint path",
+      "Added monthly automation costs to live calculations display",
+      "Enhanced executive summary with business impact messaging",
+      "Improved detailed financial breakdown layout and data display",
+      "Added functional PDF export via browser print",
+      "Added CSV export functionality for financial data",
+      "Updated AI prompts to emphasize freed-up time for valuable activities"
+    ]
+  },
   {
     version: "2.1.3",
     date: "2025-01-04",

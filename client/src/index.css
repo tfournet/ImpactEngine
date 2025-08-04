@@ -107,6 +107,31 @@
   .text-teal {
     color: var(--teal);
   }
+}
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    color-adjust: exact !important;
+  }
+  
+  body {
+    background: white !important;
+    color: black !important;
+  }
+  
+  .no-print {
+    display: none !important;
+  }
+  
+  .print-break {
+    page-break-before: always;
+  }
+  
+  .card {
+    border: 1px solid #ccc !important;
+    margin-bottom: 20px !important;
+  }
 
   .border-dark {
     border-color: var(--dark-gray);

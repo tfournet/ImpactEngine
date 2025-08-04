@@ -24,9 +24,9 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
     setIsGeneratingCaseStudy(true);
     
     try {
-      const response = await apiRequest(`/api/interviews/${interviewState.id}/case-study`, 'POST') as any;
+      const response = await apiRequest(`/api/interviews/${interviewState.id}/convert-to-case-study`, 'POST') as any;
       
-      setCaseStudy(response.caseStudy);
+      setCaseStudy(response);
       
       toast({
         title: "Case Study Generated",
@@ -379,7 +379,7 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Monthly Operating:</span>
-                    <span className="font-medium text-foreground">{formatCurrency(calc.monthly_automation_cost)}</span>
+                    <span className="font-medium text-foreground">{formatCurrency(calc.monthly_automation_cost || 0)}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Monthly Savings:</span>
@@ -397,13 +397,42 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
 
         {/* Action Buttons */}
         <div className="flex flex-wrap gap-3">
-          <Button className="bg-red-500 hover:bg-red-600 text-white">
+          <Button 
+            onClick={() => window.print()}
+            className="bg-red-500 hover:bg-red-600 text-white"
+          >
             <FileText className="w-4 h-4 mr-2" />
             Export as PDF
           </Button>
-          <Button className="bg-green-500 hover:bg-green-600 text-white">
+          <Button 
+            onClick={() => {
+              const data = `Process,${interviewState.responses.process_description || 'Automation Project'}
+Monthly Manual Cost,${formatCurrency(calc.total_monthly_manual_cost)}
+Monthly Risk Cost,${formatCurrency(calc.total_monthly_risk_cost)}
+Implementation Cost,${formatCurrency(calc.one_time_investment_cost)}
+Monthly Automation Cost,${formatCurrency(calc.monthly_automation_cost || 0)}
+Net Monthly Savings,${formatCurrency(calc.net_monthly_savings)}
+Annual Savings,${formatCurrency(calc.annual_savings)}
+ROI,${formatPercent(calc.first_year_roi_percent)}
+Payback Period,${formatMonths(calc.payback_period_months)}`;
+              
+              const blob = new Blob([data], { type: 'text/csv' });
+              const url = window.URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = 'business-case-analysis.csv';
+              a.click();
+              window.URL.revokeObjectURL(url);
+              
+              toast({
+                title: "Exported Successfully",
+                description: "Financial data exported as CSV file",
+              });
+            }}
+            className="bg-green-500 hover:bg-green-600 text-white"
+          >
             <FileSpreadsheet className="w-4 h-4 mr-2" />
-            Export to Excel
+            Export to CSV
           </Button>
           <Button variant="outline">
             <Share className="w-4 h-4 mr-2" />
