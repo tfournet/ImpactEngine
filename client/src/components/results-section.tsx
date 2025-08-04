@@ -406,33 +406,64 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
           </Button>
           <Button 
             onClick={() => {
-              const data = `Process,${interviewState.responses.process_description || 'Automation Project'}
-Monthly Manual Cost,${formatCurrency(calc.total_monthly_manual_cost)}
-Monthly Risk Cost,${formatCurrency(calc.total_monthly_risk_cost)}
-Implementation Cost,${formatCurrency(calc.one_time_investment_cost)}
-Monthly Automation Cost,${formatCurrency(calc.monthly_automation_cost || 0)}
-Net Monthly Savings,${formatCurrency(calc.net_monthly_savings)}
-Annual Savings,${formatCurrency(calc.annual_savings)}
-ROI,${formatPercent(calc.first_year_roi_percent)}
-Payback Period,${formatMonths(calc.payback_period_months)}`;
+              // Create Excel-compatible data with proper formatting
+              const excelData = [
+                ['IMPACT Business Case Analysis', ''],
+                ['Process Description', interviewState.responses.process_description || 'Automation Project'],
+                ['Generated Date', new Date().toLocaleDateString()],
+                ['', ''],
+                ['CURRENT STATE COSTS', ''],
+                ['Monthly Manual Labor Cost', formatCurrency(calc.monthly_time_cost || 0)],
+                ['Monthly Risk/Error Cost', formatCurrency(calc.total_monthly_risk_cost || 0)],
+                ['Total Monthly Manual Cost', formatCurrency(calc.total_monthly_manual_cost || 0)],
+                ['', ''],
+                ['AUTOMATION INVESTMENT', ''],
+                ['One-time Implementation Cost', formatCurrency(calc.one_time_investment_cost || 0)],
+                ['Monthly Automation Cost', formatCurrency(calc.monthly_automation_cost || 0)],
+                ['', ''],
+                ['FINANCIAL RETURNS', ''],
+                ['Net Monthly Savings', formatCurrency(calc.net_monthly_savings || 0)],
+                ['Annual Savings', formatCurrency(calc.annual_savings || 0)],
+                ['First Year ROI', formatPercent(calc.first_year_roi_percent || 0)],
+                ['Payback Period', formatMonths(calc.payback_period_months || 0)],
+                ['', ''],
+                ['PROCESS DETAILS', ''],
+                ['Time per Task', interviewState.responses.manual_time_per_task || 'N/A'],
+                ['Frequency per Month', interviewState.responses.task_frequency_per_month || 'N/A'],
+                ['Employee Hourly Rate', formatCurrency(calc.primary_employee_hourly_rate || 0)],
+                ['Error Rate', interviewState.responses.error_frequency || 'N/A'],
+                ['Rework Time per Error', interviewState.responses.fixing_errors || 'N/A']
+              ];
               
-              const blob = new Blob([data], { type: 'text/csv' });
+              // Convert to CSV format for Excel compatibility
+              const csvContent = excelData.map(row => 
+                row.map(cell => 
+                  typeof cell === 'string' && cell.includes(',') ? `"${cell}"` : cell
+                ).join(',')
+              ).join('\n');
+              
+              // Add BOM for proper Excel encoding
+              const bom = '\uFEFF';
+              const blob = new Blob([bom + csvContent], { 
+                type: 'text/csv;charset=utf-8' 
+              });
+              
               const url = window.URL.createObjectURL(blob);
               const a = document.createElement('a');
               a.href = url;
-              a.download = 'business-case-analysis.csv';
+              a.download = `IMPACT-Business-Case-${new Date().toISOString().split('T')[0]}.csv`;
               a.click();
               window.URL.revokeObjectURL(url);
               
               toast({
-                title: "Exported Successfully",
-                description: "Financial data exported as CSV file",
+                title: "Excel Export Complete",
+                description: "Business case data exported as Excel-compatible CSV file",
               });
             }}
             className="bg-green-500 hover:bg-green-600 text-white"
           >
             <FileSpreadsheet className="w-4 h-4 mr-2" />
-            Export to CSV
+            Export to Excel
           </Button>
           <Button variant="outline">
             <Share className="w-4 h-4 mr-2" />
