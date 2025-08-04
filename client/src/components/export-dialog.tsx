@@ -8,7 +8,7 @@ import type { InterviewState, BusinessCaseNarrative } from "@/types/interview";
 
 interface ExportDialogProps {
   interviewState: InterviewState;
-  narrative: BusinessCaseNarrative | null;
+  narrative?: BusinessCaseNarrative | null;
 }
 
 export default function ExportDialog({ interviewState, narrative }: ExportDialogProps) {

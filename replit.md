@@ -55,6 +55,9 @@ Natural language processing: Accept all common ways users express percentages an
 - **Live Calculation Updates**: Calculations and formula explanations appear immediately when sufficient data is provided during the interview.
 - **Enhanced Frequency Conversion**: Automatically converts daily/weekly frequencies to monthly values with explanations.
 - **Conversational Time Parsing**: Intelligently parses complex time inputs (e.g., "1 hour and 15 minutes").
+- **Version Management**: Centralized version tracking system for app updates and feature releases.
+- **Enhanced Export System**: Professional business case export with multiple format options.
+- **Live Calculation Display**: Real-time ROI and payback period updates in progress sidebar.
 
 ## External Dependencies
 

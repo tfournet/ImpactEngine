@@ -1,0 +1,41 @@
+// Version configuration for the IMPACT Business Case Builder
+// Update this version number with each app release
+
+export const APP_VERSION = "2.1.0";
+
+export const VERSION_HISTORY = [
+  {
+    version: "2.1.0",
+    date: "2025-01-04",
+    features: [
+      "Enhanced Progress Sidebar with live ROI and payback period display",
+      "Professional Export Dialog (copy summary, download JSON, copy narrative)",
+      "Live savings display in chat input area",
+      "Formula tooltips with calculation explanations",
+      "Improved natural language percentage processing"
+    ]
+  },
+  {
+    version: "2.0.0", 
+    date: "2025-01-03",
+    features: [
+      "Natural language percentage processing fully resolved",
+      "Export functionality with comprehensive business case sharing",
+      "Live ROI/payback display in progress sidebar",
+      "Enhanced chat interface with real-time calculation updates"
+    ]
+  },
+  {
+    version: "1.0.0",
+    date: "2025-01-01", 
+    features: [
+      "Initial IMPACT framework implementation",
+      "AI-powered conversational interface",
+      "Real-time calculation engine",
+      "Comprehensive narrative generation"
+    ]
+  }
+];
+
+export const getLatestVersion = () => APP_VERSION;
+export const getVersionHistory = () => VERSION_HISTORY;

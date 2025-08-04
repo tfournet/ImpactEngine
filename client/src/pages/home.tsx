@@ -5,6 +5,7 @@ import { useToast } from "@/hooks/use-toast";
 import ChatInterface from "@/components/chat-interface";
 import ProgressSidebar from "@/components/progress-sidebar";
 import ResultsSection from "@/components/results-section";
+import VersionInfo from "@/components/version-info";
 import type { InterviewState, BusinessCaseNarrative } from "@/types/interview";
 
 export default function Home() {
@@ -202,8 +203,11 @@ export default function Home() {
               <span className="text-muted-foreground">|</span>
               <span className="text-muted-foreground">Automation ROI Framework</span>
             </div>
-            <div className="text-sm text-muted-foreground">
-              Built for automation professionals
+            <div className="flex items-center space-x-4">
+              <div className="text-sm text-muted-foreground">
+                Built for automation professionals
+              </div>
+              <VersionInfo />
             </div>
           </div>
         </div>
