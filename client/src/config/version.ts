@@ -1,9 +1,19 @@
 // Version configuration for the IMPACT Business Case Builder
 // Update this version number with each app release
 
-export const APP_VERSION = "2.1.2";
+export const APP_VERSION = "2.1.3";
 
 export const VERSION_HISTORY = [
+  {
+    version: "2.1.3",
+    date: "2025-01-04",
+    features: [
+      "Fixed all null reference errors in ResultsSection component",
+      "Added comprehensive null-safe checks for narrative object",
+      "Resolved page crashes during chat input and results display",
+      "Enhanced error handling for business case rendering"
+    ]
+  },
   {
     version: "2.1.2",
     date: "2025-01-04", 

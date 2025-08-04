@@ -131,7 +131,7 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
           
           <CardContent className="space-y-6">
             {/* Rich narrative sections for proposals */}
-            {narrative.currentState && (
+            {narrative?.currentState && (
               <div className="space-y-4">
                 <h4 className="font-semibold text-foreground text-lg">{narrative.currentState.title}</h4>
                 <div className="grid gap-4 text-sm">
@@ -155,7 +155,7 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
               </div>
             )}
 
-            {narrative.proposedSolution && (
+            {narrative?.proposedSolution && (
               <div className="space-y-4">
                 <h4 className="font-semibold text-foreground text-lg">{narrative.proposedSolution.title}</h4>
                 <div className="grid gap-4 text-sm">
@@ -175,7 +175,7 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
               </div>
             )}
 
-            {narrative.impactAnalysis && (
+            {narrative?.impactAnalysis && (
               <div className="space-y-4">
                 <h4 className="font-semibold text-foreground text-lg">{narrative.impactAnalysis.title}</h4>
                 <div className="grid gap-4 text-sm">
@@ -195,7 +195,7 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
               </div>
             )}
 
-            {narrative.recommendation && (
+            {narrative?.recommendation && (
               <div className="p-4 bg-primary/10 border border-primary/20 rounded">
                 <h4 className="font-semibold text-primary mb-2">Recommendation:</h4>
                 <p className="text-primary/90 text-sm">{narrative.recommendation}</p>
@@ -203,7 +203,7 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
             )}
 
             {/* Rich narrative sections for case studies */}
-            {narrative.challenge && (
+            {narrative?.challenge && (
               <div className="space-y-4">
                 <h4 className="font-semibold text-foreground text-lg">{narrative.challenge.title}</h4>
                 <div className="grid gap-4 text-sm">
@@ -223,7 +223,7 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
               </div>
             )}
 
-            {narrative.solution && (
+            {narrative?.solution && (
               <div className="space-y-4">
                 <h4 className="font-semibold text-foreground text-lg">{narrative.solution.title}</h4>
                 <div className="grid gap-4 text-sm">
@@ -239,7 +239,7 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
               </div>
             )}
 
-            {narrative.results && (
+            {narrative?.results && (
               <div className="space-y-4">
                 <h4 className="font-semibold text-foreground text-lg">{narrative.results.title}</h4>
                 <div className="grid gap-4 text-sm">
@@ -259,7 +259,7 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
               </div>
             )}
 
-            {narrative.lessons && (
+            {narrative?.lessons && (
               <div className="p-4 bg-primary/10 border border-primary/20 rounded">
                 <h4 className="font-semibold text-primary mb-2">Key Learnings:</h4>
                 <p className="text-primary/90 text-sm">{narrative.lessons}</p>
@@ -267,37 +267,37 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
             )}
 
             {/* Current AI format fallback */}
-            {!narrative.currentState && !narrative.challenge && (narrative.EXECUTIVE_SUMMARY || narrative.CURRENT_STATE_ANALYSIS || narrative.PROPOSED_SOLUTION) && (
+            {!narrative?.currentState && !narrative?.challenge && (narrative?.EXECUTIVE_SUMMARY || narrative?.CURRENT_STATE_ANALYSIS || narrative?.PROPOSED_SOLUTION) && (
               <div className="space-y-4">
-                {narrative.EXECUTIVE_SUMMARY && (
+                {narrative?.EXECUTIVE_SUMMARY && (
                   <div>
                     <h4 className="font-semibold text-foreground mb-2">Executive Summary</h4>
                     <p className="text-muted-foreground">{narrative.EXECUTIVE_SUMMARY}</p>
                   </div>
                 )}
                 
-                {narrative.CURRENT_STATE_ANALYSIS && (
+                {narrative?.CURRENT_STATE_ANALYSIS && (
                   <div>
                     <h4 className="font-semibold text-foreground mb-2">Current State Analysis</h4>
                     <p className="text-muted-foreground">{narrative.CURRENT_STATE_ANALYSIS}</p>
                   </div>
                 )}
                 
-                {narrative.PROPOSED_SOLUTION && (
+                {narrative?.PROPOSED_SOLUTION && (
                   <div>
                     <h4 className="font-semibold text-foreground mb-2">Proposed Solution</h4>
                     <p className="text-muted-foreground">{narrative.PROPOSED_SOLUTION}</p>
                   </div>
                 )}
                 
-                {narrative.FINANCIAL_IMPACT && (
+                {narrative?.FINANCIAL_IMPACT && (
                   <div>
                     <h4 className="font-semibold text-foreground mb-2">Financial Impact</h4>
                     <p className="text-muted-foreground">{narrative.FINANCIAL_IMPACT}</p>
                   </div>
                 )}
                 
-                {narrative.RECOMMENDATIONS && (
+                {narrative?.RECOMMENDATIONS && (
                   <div className="p-4 bg-primary/10 border border-primary/20 rounded">
                     <h4 className="font-semibold text-primary mb-2">Recommendations</h4>
                     <p className="text-primary/90 text-sm">{narrative.RECOMMENDATIONS}</p>
@@ -307,23 +307,23 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
             )}
 
             {/* Legacy format fallback */}
-            {!narrative.currentState && !narrative.challenge && !narrative.EXECUTIVE_SUMMARY && (narrative.problem || narrative.solution_simple || narrative.impact_simple) && (
+            {!narrative?.currentState && !narrative?.challenge && !narrative?.EXECUTIVE_SUMMARY && (narrative?.problem || narrative?.solution_simple || narrative?.impact_simple) && (
               <div className="space-y-4">
-                {narrative.problem && (
+                {narrative?.problem && (
                   <div>
                     <h4 className="font-semibold text-foreground mb-2">The Problem:</h4>
                     <p className="text-muted-foreground">{narrative.problem}</p>
                   </div>
                 )}
                 
-                {narrative.solution_simple && (
+                {narrative?.solution_simple && (
                   <div>
                     <h4 className="font-semibold text-foreground mb-2">The Solution:</h4>
                     <p className="text-muted-foreground">{narrative.solution_simple}</p>
                   </div>
                 )}
                 
-                {narrative.impact_simple && (
+                {narrative?.impact_simple && (
                   <div>
                     <h4 className="font-semibold text-foreground mb-2">The IMPACT:</h4>
                     <p className="text-muted-foreground">{narrative.impact_simple}</p>
