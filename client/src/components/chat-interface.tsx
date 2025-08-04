@@ -164,8 +164,12 @@ First, I need to understand the manual process. ${firstStep.questions[0].text}
       [currentQuestion.field]: userMessage
     };
 
+    // Update state immediately with new response
+    onStateUpdate({ responses: updatedResponses });
+
     // Update calculations immediately when new data is provided
     let calculationMessage = "";
+    let updatedCalculations = {};
     try {
       if (interviewState.id) {
         const updateResponse = await fetch(`/api/interviews/${interviewState.id}`, {
@@ -179,10 +183,11 @@ First, I need to understand the manual process. ${firstStep.questions[0].text}
         });
         const updateData = await updateResponse.json();
         
+        updatedCalculations = updateData.calculations || {};
+        
         // Update state with latest calculations immediately
         onStateUpdate({ 
-          calculations: updateData.calculations,
-          responses: updatedResponses 
+          calculations: updatedCalculations
         });
         
         // Show formula explanations if calculations were updated

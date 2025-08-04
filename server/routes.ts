@@ -120,6 +120,9 @@ class IMPACTCalculator {
       // Calculate primary person time costs (convert minutes to hours)
       calc.monthly_time_cost = (calc.manual_time_per_task / 60) * calc.task_frequency_per_month * calc.primary_employee_hourly_rate;
       
+      // Initialize total monthly manual cost with primary employee cost
+      calc.total_monthly_manual_cost = calc.monthly_time_cost;
+      
       // Calculate additional people costs if data provided
       calc.additional_people_cost = 0;
       if (data.additional_people_time_per_task && data.additional_people_average_hourly_rate) {
@@ -127,6 +130,7 @@ class IMPACTCalculator {
         const additionalHourlyRate = parseFloat(data.additional_people_average_hourly_rate);
         calc.additional_people_cost = (additionalTimePerTask / 60) * calc.task_frequency_per_month * additionalHourlyRate;
         calc.monthly_time_cost += calc.additional_people_cost;
+        calc.total_monthly_manual_cost += calc.additional_people_cost;
       }
     }
     
@@ -277,8 +281,11 @@ class IMPACTCalculator {
     }
     
     // Phase 3: Realize the IMPACT - Calculate Net Savings
-    if (calc.monthly_time_cost !== undefined && calc.total_monthly_risk_cost !== undefined) {
-      calc.total_monthly_manual_cost = calc.monthly_time_cost + calc.total_monthly_risk_cost;
+    // Update total monthly manual cost if we have either time cost or risk cost
+    if (calc.monthly_time_cost !== undefined || calc.total_monthly_risk_cost !== undefined) {
+      const timeCost = calc.monthly_time_cost || 0;
+      const riskCost = calc.total_monthly_risk_cost || 0;
+      calc.total_monthly_manual_cost = timeCost + riskCost;
       
       // Calculate savings even if no automation cost provided yet
       const automationCost = calc.monthly_automation_cost || 0;

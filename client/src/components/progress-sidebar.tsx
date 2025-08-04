@@ -121,7 +121,7 @@ export default function ProgressSidebar({ interviewState, onReset, narrative }: 
           <div className="flex justify-between items-center py-2 border-b border-border">
             <span className="text-sm text-muted-foreground">Monthly Manual Cost</span>
             <span className="font-medium text-foreground">
-              {formatCurrency(interviewState.calculations.total_monthly_manual_cost)}
+              {formatCurrency(interviewState.calculations.total_monthly_manual_cost || interviewState.calculations.monthly_time_cost)}
             </span>
           </div>
           

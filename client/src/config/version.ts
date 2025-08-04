@@ -1,15 +1,25 @@
 // Version configuration for the IMPACT Business Case Builder
 // Update this version number with each app release
 
-export const APP_VERSION = "2.1.1";
+export const APP_VERSION = "2.1.2";
 
 export const VERSION_HISTORY = [
+  {
+    version: "2.1.2",
+    date: "2025-01-04", 
+    features: [
+      "Fixed Monthly Manual Cost not updating immediately in sidebar",
+      "Enhanced calculation field mapping for live updates",
+      "Fixed null reference error in ResultsSection component",
+      "Improved immediate calculation display logic"
+    ]
+  },
   {
     version: "2.1.1",
     date: "2025-01-04",
     features: [
       "Fixed live calculations update issue - sidebar now updates immediately",
-      "Added visual indicator for active calculations",
+      "Added visual indicator for active calculations", 
       "Improved state synchronization between chat and progress sidebar",
       "Enhanced real-time calculation display"
     ]

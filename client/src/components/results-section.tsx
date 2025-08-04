@@ -122,9 +122,9 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
         <Card className="bg-card border-border mb-6">
           <CardHeader>
             <CardTitle className="text-foreground">
-              {narrative.title || 'Executive Summary'}
+              {narrative?.title || 'Executive Summary'}
             </CardTitle>
-            {(narrative.executiveSummary || narrative.EXECUTIVE_SUMMARY) && (
+            {(narrative?.executiveSummary || narrative?.EXECUTIVE_SUMMARY) && (
               <p className="text-muted-foreground text-sm mt-2">{narrative.executiveSummary || narrative.EXECUTIVE_SUMMARY}</p>
             )}
           </CardHeader>
