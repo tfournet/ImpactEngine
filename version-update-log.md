@@ -2,6 +2,25 @@
 
 This file tracks all version updates made to the IMPACT Business Case Builder application.
 
+## Version 2.4.4 - 2025-08-04
+**Title:** Version Configuration Centralization Fix
+
+### Bug Fixes
+- Fixed VersionInfo component to use centralized version from shared/version.ts
+- Corrected version display showing outdated 2.2.0 instead of current version
+- Centralized all version management to single source of truth
+
+### Technical Details
+- Updated VersionInfo import from @/config/version to @shared/version
+- Ensured consistent version display across all components
+- Eliminated version configuration duplication
+
+### Files Modified
+- `client/src/components/version-info.tsx` - Fixed version import path
+- `shared/version.ts` - Version increment to 2.4.4
+
+---
+
 ## Version 2.4.3 - 2025-08-04
 **Title:** UI Version Display Fix
 

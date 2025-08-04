@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Info, History, Star } from "lucide-react";
-import { APP_VERSION, VERSION_HISTORY } from "@/config/version";
+import { APP_VERSION, VERSION_HISTORY } from "@shared/version";
 
 export default function VersionInfo() {
   const [isOpen, setIsOpen] = useState(false);
@@ -37,7 +37,7 @@ export default function VersionInfo() {
               </div>
               
               <div className="space-y-1 pl-4 border-l-2 border-border">
-                {release.features.map((feature, featureIndex) => (
+                {(release.features || release.changes || []).map((feature: string, featureIndex: number) => (
                   <div key={featureIndex} className="text-sm text-muted-foreground">
                     • {feature}
                   </div>

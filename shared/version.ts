@@ -1,14 +1,64 @@
 // Version management for IMPACT Business Case Builder
-export const APP_VERSION = '2.4.3';
+export const APP_VERSION = '2.4.4';
 export const VERSION_DATE = '2025-08-04';
 
 // Version history and changelog
 export const VERSION_HISTORY = [
   {
+    version: '2.4.4',
+    date: '2025-08-04',
+    features: [
+      'Fixed VersionInfo component to use centralized version management',
+      'Corrected version display showing outdated 2.2.0',
+      'Centralized all version configuration to single source',
+      'Eliminated version duplication across components'
+    ]
+  },
+  {
+    version: '2.4.3',
+    date: '2025-08-04',
+    features: [
+      'Removed duplicate version display from bottom-right corner',
+      'Kept single version display in footer via VersionInfo component',
+      'Cleaned up redundant version indicators in UI'
+    ]
+  },
+  {
+    version: '2.4.2',
+    date: '2025-08-04',
+    features: [
+      'Fixed double JSON parsing error in home.tsx mutation functions',
+      'Removed redundant .json() calls on already-parsed API responses',
+      'Resolved "Failed to create interview session" error',
+      'Fixed mutation functions for create, update, and narrative generation'
+    ]
+  },
+  {
+    version: '2.4.1',
+    date: '2025-08-04',
+    features: [
+      'Fixed critical API parameter order issue in queryClient.ts',
+      'Corrected apiRequest function signature to match expected parameter order',
+      'Resolved runtime error: "/api/interviews is not a valid HTTP method"',
+      'Ensured frontend interview creation functionality works properly'
+    ]
+  },
+  {
+    version: '2.4.0',
+    date: '2025-08-04',
+    features: [
+      'Created complete MSP helpdesk ticket triage automation business case',
+      'Fixed calculation engine issues preventing IMPACT framework calculations',
+      'Implemented comprehensive testing suite for end-to-end validation',
+      'Added professional narrative generation with ROI emphasis (6-10 mentions)',
+      'Built shareable URL system with database persistence testing',
+      'Validated real MSP data: 1850 tickets/month, 409% ROI, 2.4-month payback'
+    ]
+  },
+  {
     version: '2.3.0',
     date: '2025-08-04',
-    title: 'Complete Invoice Processing Business Case Implementation',
-    changes: [
+    features: [
       'Created comprehensive invoice processing automation business case with real MSP data',
       'Fixed investment cost calculation issues for proper payback period display',
       'Enhanced natural language processing for complex error rate expressions',
@@ -17,46 +67,39 @@ export const VERSION_HISTORY = [
       'Tested end-to-end sharing functionality with database persistence',
       'Implemented professional formatting ready for PDF export',
       'Validated all calculation accuracy with manual verification checks'
-    ],
-    type: 'major'
+    ]
   },
   {
     version: '2.2.0',
     date: '2025-08-04',
-    title: 'Natural Language Processing & ROI Enhancement',
-    changes: [
-      'Fixed natural language error rate processing ("1 in every 15 tickets" → 6.67%)',
-      'Enhanced automation cost calculation display ($725/month)',
+    features: [
+      'Fixed natural language error rate processing',
+      'Enhanced automation cost calculation display',
       'Improved AI narrative ROI emphasis with multiple mentions',
       'Real-time ROI and payback calculations working correctly',
       'Comprehensive export functionality validated'
-    ],
-    type: 'minor'
+    ]
   },
   {
     version: '2.1.0',
     date: '2025-08-04',
-    title: 'Core IMPACT Framework Implementation',
-    changes: [
+    features: [
       'Implemented complete IMPACT framework methodology',
       'Added real-time calculation engine',
       'Created AI-powered conversational interface',
       'Built sharing system with database persistence',
       'Added professional narrative generation'
-    ],
-    type: 'minor'
+    ]
   },
   {
     version: '2.0.0',
     date: '2025-08-04',
-    title: 'Initial IMPACT Business Case Builder',
-    changes: [
+    features: [
       'Created foundation for MSP automation business case platform',
       'Implemented React frontend with dark theme',
       'Added PostgreSQL database integration',
       'Built initial interview workflow'
-    ],
-    type: 'major'
+    ]
   }
 ];
 
