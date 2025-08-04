@@ -339,6 +339,19 @@ class IMPACTCalculator {
       console.log(`✅ Total monthly automation cost: $${calc.monthly_automation_cost}`);
     }
     
+    // Phase 2: Handle development cost calculation if not already set
+    if (!calc.one_time_investment_cost && data.development_hours && data.development_hourly_rate) {
+      const developmentCost = parseFloat(data.development_hours) * parseFloat(data.development_hourly_rate);
+      let totalInvestment = developmentCost;
+      
+      if (data.other_upfront_costs && !isNaN(parseFloat(data.other_upfront_costs))) {
+        totalInvestment += parseFloat(data.other_upfront_costs);
+      }
+      
+      calc.one_time_investment_cost = totalInvestment;
+      console.log(`✅ Investment calculation: Development($${developmentCost}) + Other($${data.other_upfront_costs || 0}) = $${totalInvestment}`);
+    }
+
     // Phase 3: Realize the IMPACT - Calculate Net Savings
     // Update total monthly manual cost if we have either time cost or risk cost
     if (calc.monthly_time_cost !== undefined || calc.total_monthly_risk_cost !== undefined) {
@@ -357,10 +370,12 @@ class IMPACTCalculator {
         if (calc.one_time_investment_cost && calc.one_time_investment_cost > 0) {
           calc.payback_period_months = calc.one_time_investment_cost / calc.net_monthly_savings;
           calc.first_year_roi_percent = ((calc.annual_savings - calc.one_time_investment_cost) / calc.one_time_investment_cost) * 100;
+          console.log(`✅ ROI calculation: Investment($${calc.one_time_investment_cost}) vs Annual($${calc.annual_savings}) = ${calc.first_year_roi_percent.toFixed(0)}%`);
         } else {
           // If no upfront cost, show immediate ROI
           calc.payback_period_months = 0;
           calc.first_year_roi_percent = 999; // Effectively infinite ROI
+          console.log(`⚠️ No investment cost provided, defaulting to 999% ROI`);
         }
       }
     }
