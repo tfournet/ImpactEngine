@@ -2,6 +2,26 @@
 
 This file tracks all version updates made to the IMPACT Business Case Builder application.
 
+## Version 2.4.1 - 2025-08-04
+**Title:** API Parameter Fix for Frontend Stability
+
+### Bug Fixes
+- Fixed critical API parameter order issue in queryClient.ts causing fetch errors
+- Corrected apiRequest function signature to match expected parameter order
+- Resolved runtime error: "'/api/interviews' is not a valid HTTP method"
+- Ensured frontend interview creation functionality works properly
+
+### Technical Details
+- Updated `client/src/lib/queryClient.ts` apiRequest function parameters from (url, method, data) to (method, url, data)
+- Fixed parameter mismatch between function signature and actual usage
+- Maintained backward compatibility with existing API calls
+
+### Files Modified
+- `client/src/lib/queryClient.ts` - Fixed function parameter order
+- `shared/version.ts` - Version increment to 2.4.1
+
+---
+
 ## Version 2.4.0 - 2025-08-04
 **Title:** Ticket Triage Automation Business Case with Comprehensive Testing
 

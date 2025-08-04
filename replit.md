@@ -99,7 +99,7 @@ When requesting testing, please ask for:
 5. **Performance Testing**: Check response times and calculation accuracy
 6. **Data Persistence Testing**: Verify database operations and shareable URLs
 
-### Key Features Validated (Last Updated: 2025-08-04 17:46 - v2.4.0)
+### Key Features Validated (Last Updated: 2025-08-04 17:48 - v2.4.1)
 - ✅ **Fixed Natural Language Error Rate Processing**: "1 in every 15 tickets" correctly converts to 6.67%
 - ✅ **Fixed Automation Cost Calculation**: Proper display of monthly automation costs ($725/month)
 - ✅ **Enhanced AI Narrative ROI Emphasis**: Business cases now prominently feature ROI metrics multiple times
@@ -115,6 +115,7 @@ When requesting testing, please ask for:
 - ✅ **Comprehensive IMPACT framework**: All 6 phases functional with live calculations
 - ✅ **Complete Invoice Processing Business Case**: Real MSP data with 827% ROI validation (v2.3.0)
 - ✅ **Ticket Triage Automation Business Case**: MSP helpdesk automation with 409% ROI validation (v2.4.0)
+- ✅ **API Parameter Fix**: Resolved frontend fetch errors for stable interview creation (v2.4.1)
 - ✅ **Calculation Engine Fix**: Resolved bulk update issues preventing IMPACT framework calculations
 - ✅ **Comprehensive Testing Suite**: End-to-end validation including narrative generation and sharing
 - ✅ **Professional PDF Export Readiness**: All financial data formatted for stakeholder presentations
