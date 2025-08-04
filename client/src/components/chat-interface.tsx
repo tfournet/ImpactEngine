@@ -166,12 +166,39 @@ First, I need to understand the manual process. ${firstStep.questions[0].text}
 
     onStateUpdate({ responses: updatedResponses });
 
+    // Update calculations immediately when new data is provided
+    let calculationMessage = "";
+    try {
+      if (interviewState.id) {
+        const updateResponse = await fetch(`/api/interviews/${interviewState.id}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ 
+            response: { [currentQuestion.field]: userMessage },
+            currentPhase: interviewState.currentPhase,
+            currentStep: interviewState.currentStep
+          })
+        });
+        const updateData = await updateResponse.json();
+        
+        // Update state with latest calculations
+        onStateUpdate({ calculations: updateData.calculations });
+        
+        // Show formula explanations if calculations were updated
+        if (updateData.formulaExplanations && updateData.formulaExplanations.length > 0) {
+          calculationMessage = "\n\n" + updateData.formulaExplanations.join("\n");
+        }
+      }
+    } catch (error) {
+      console.error('Error updating calculations:', error);
+    }
+
     await showTypingIndicator();
 
     // Initialize combined message variable
     let combinedMessage = "";
 
-    // Use AI-powered response generation with calculation display
+    // Use AI-powered response generation
     try {
       if (interviewState.id) {
         const response = await fetch(`/api/interviews/${interviewState.id}/chat`, {
@@ -203,41 +230,15 @@ First, I need to understand the manual process. ${firstStep.questions[0].text}
           combinedMessage = "Got it.";
         }
 
-        // Add IMPACT framework formula explanations if available
-        let calculationMessage = "";
-        if (aiResponse.shouldShowCalculations && interviewState.calculations) {
-          // Try to get formula explanations from the server response
-          try {
-            const updateResponse = await fetch(`/api/interviews/${interviewState.id}`, {
-              method: 'PATCH',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ 
-                response: { [currentQuestion.id]: userMessage },
-                currentPhase: interviewState.currentPhase,
-                currentStep: interviewState.currentStep
-              })
-            });
-            const updateData = await updateResponse.json();
-            
-            if (updateData.formulaExplanations && updateData.formulaExplanations.length > 0) {
-              calculationMessage = "\n\n" + updateData.formulaExplanations.join("\n");
-              // Update the state with latest calculations
-              onStateUpdate({ calculations: updateData.calculations });
-            }
-          } catch (error) {
-            console.error('Error getting formula explanations:', error);
-            calculationMessage = "\n\n📊 **IMPACT Framework Calculations Applied**\n\nYour inputs have been processed using the IMPACT methodology.";
-          }
-        }
-        
+        // Add live calculation results if available
         if (calculationMessage) {
           combinedMessage += calculationMessage;
         }
       }
     } catch (error) {
       console.error('AI response error:', error);
-      // Fallback to standard response if AI fails
-      combinedMessage = "Let me continue with the next question.";
+      // Fallback to standard response if AI fails, but still show calculations
+      combinedMessage = "Got it." + calculationMessage;
     }
 
     // AI will handle follow-up questions based on response completeness
