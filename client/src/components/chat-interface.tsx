@@ -296,20 +296,20 @@ First, I need to understand the manual process. ${firstStep.questions[0].text}
   };
 
   return (
-    <Card className="h-[600px] flex flex-col">
+    <Card className="h-full flex flex-col">
       {/* Chat Header */}
-      <div className="gradient-primary px-6 py-4 wave-bg">
+      <div className="gradient-primary px-4 lg:px-6 py-4 wave-bg">
         <div className="flex items-center space-x-3">
           <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
             <Bot className="text-white" size={20} />
           </div>
-          <div>
+          <div className="min-w-0 flex-1">
             <h2 className="text-white font-semibold">{BOT_CONFIG.name}</h2>
             <p className="text-white/80 text-sm">{BOT_CONFIG.title}</p>
           </div>
-          <div className="flex items-center gap-2 ml-auto">
+          <div className="flex items-center gap-2">
             {interviewState.userIntent && (
-              <Badge variant="secondary" className="bg-white/20 text-white border-white/30">
+              <Badge variant="secondary" className="bg-white/20 text-white border-white/30 text-xs">
                 {interviewState.userIntent === 'proposal' ? 'Proposal' : 'Case Study'}
               </Badge>
             )}
@@ -328,7 +328,7 @@ First, I need to understand the manual process. ${firstStep.questions[0].text}
       </div>
 
       {/* Messages Area */}
-      <div className="flex-1 overflow-y-auto p-6 space-y-4 min-h-0">
+      <div className="flex-1 overflow-y-auto p-4 lg:p-6 space-y-4 min-h-0">
         {messages.map((message) => (
           <div key={message.id} className={`chat-bubble ${message.type === 'user' ? 'flex justify-end' : 'flex items-start space-x-3'}`}>
             {message.type === 'bot' && (
@@ -337,7 +337,7 @@ First, I need to understand the manual process. ${firstStep.questions[0].text}
               </div>
             )}
             
-            <div className={`max-w-lg ${
+            <div className={`max-w-xs sm:max-w-sm lg:max-w-lg ${
               message.type === 'user' 
                 ? 'bg-primary text-primary-foreground px-4 py-3 rounded-2xl rounded-tr-md'
                 : 'bg-card text-card-foreground rounded-2xl rounded-tl-md px-4 py-3 border border-border'

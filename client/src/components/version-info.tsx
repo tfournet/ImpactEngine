@@ -37,7 +37,7 @@ export default function VersionInfo() {
               </div>
               
               <div className="space-y-1 pl-4 border-l-2 border-border">
-                {(release.features || release.changes || []).map((feature: string, featureIndex: number) => (
+                {(release.features || []).map((feature: string, featureIndex: number) => (
                   <div key={featureIndex} className="text-sm text-muted-foreground">
                     • {feature}
                   </div>

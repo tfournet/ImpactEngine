@@ -61,6 +61,109 @@ export class AIService {
     };
   }
 
+  // Function to analyze if user response makes sense for the question
+  static analyzeResponseClarity(question: string, response: string, expectedDataType?: string): {
+    isValid: boolean;
+    reason?: string;
+    reaskQuestion?: string;
+  } {
+    const cleanResponse = response.toLowerCase().trim();
+    
+    // Check for extremely vague or non-responsive answers
+    const vagueResponses = [
+      'i don\'t know', 'not sure', 'maybe', 'possibly', 'idk', 'unsure',
+      'hard to say', 'unclear', 'not really', 'sort of', 'kind of',
+      'whatever', 'anything', 'something', 'nothing', 'no idea'
+    ];
+    
+    if (vagueResponses.some(vague => cleanResponse.includes(vague)) && cleanResponse.length < 25) {
+      return {
+        isValid: false,
+        reason: 'Response is too vague or indicates uncertainty',
+        reaskQuestion: this.generateClarificationQuestion(question, 'vague')
+      };
+    }
+    
+    // Check for time-related questions
+    if (question.toLowerCase().includes('time') || question.toLowerCase().includes('hour') || question.toLowerCase().includes('minute')) {
+      if (expectedDataType === 'time_hours' && !cleanResponse.match(/\d+/) && !cleanResponse.includes('hour') && !cleanResponse.includes('minute')) {
+        return {
+          isValid: false,
+          reason: 'Time estimate expected but no time units provided',
+          reaskQuestion: this.generateClarificationQuestion(question, 'time')
+        };
+      }
+    }
+    
+    // Check for frequency questions
+    if (question.toLowerCase().includes('frequency') || question.toLowerCase().includes('often') || question.toLowerCase().includes('many times')) {
+      if (!cleanResponse.match(/\d+/) && !cleanResponse.includes('day') && !cleanResponse.includes('week') && !cleanResponse.includes('month') && cleanResponse.length < 15) {
+        return {
+          isValid: false,
+          reason: 'Frequency estimate expected but no specific frequency provided',
+          reaskQuestion: this.generateClarificationQuestion(question, 'frequency')
+        };
+      }
+    }
+    
+    // Check for cost/rate questions
+    if (question.toLowerCase().includes('cost') || question.toLowerCase().includes('rate') || question.toLowerCase().includes('salary') || question.toLowerCase().includes('dollar')) {
+      if (!cleanResponse.match(/\d+/) && !cleanResponse.includes('$') && !cleanResponse.includes('dollar') && cleanResponse.length < 15) {
+        return {
+          isValid: false,
+          reason: 'Cost or rate estimate expected but no monetary value provided',
+          reaskQuestion: this.generateClarificationQuestion(question, 'cost')
+        };
+      }
+    }
+    
+    // Check for very short, non-descriptive answers to process questions
+    if (question.toLowerCase().includes('process') || question.toLowerCase().includes('describe') || question.toLowerCase().includes('what')) {
+      if (cleanResponse.length < 8 && !cleanResponse.match(/\d+/)) {
+        return {
+          isValid: false,
+          reason: 'Description is too brief to be helpful',
+          reaskQuestion: this.generateClarificationQuestion(question, 'description')
+        };
+      }
+    }
+    
+    return { isValid: true };
+  }
+
+  static generateClarificationQuestion(originalQuestion: string, type: string): string {
+    const alternatives = {
+      vague: [
+        "Let me ask this a different way - could you give me a specific estimate?",
+        "I need a more concrete answer to calculate accurately. Can you provide your best guess?",
+        "Even a rough estimate would be helpful. What would you say?"
+      ],
+      time: [
+        "I need to know the time this takes. For example, would you say 30 minutes, 2 hours, or something else?",
+        "Let's get specific about timing. How long would you estimate this process takes?",
+        "Time is crucial for our calculations. Could you estimate in hours or minutes?"
+      ],
+      frequency: [
+        "I need to understand how often this happens. Is it daily, weekly, monthly, or something else?",
+        "Let's be specific about frequency. How many times does this occur in a typical week or month?",
+        "For accurate calculations, I need the frequency. Would you say it's once a day, several times a week, or how often?"
+      ],
+      cost: [
+        "I need a monetary value for our ROI calculations. What's your best estimate in dollars?",
+        "Let's talk money - what would you estimate this costs per hour or per year?",
+        "Financial impact is key. Could you provide a dollar amount, even if it's a rough estimate?"
+      ],
+      description: [
+        "Could you tell me more about this? I need more detail to understand the full picture.",
+        "Let me get a better understanding. Can you walk me through this in more detail?",
+        "I'd like to learn more about this process. Could you describe what actually happens?"
+      ]
+    };
+
+    const options = alternatives[type] || alternatives.vague;
+    return options[Math.floor(Math.random() * options.length)];
+  }
+
   static async generateResponse(context: {
     currentStep: string;
     currentQuestion: string;
@@ -73,13 +176,23 @@ export class AIService {
     response: string;
     shouldShowCalculations: boolean;
     needsClarification: boolean;
+    reaskQuestion?: string;
     shouldAdvance: boolean;
     clarificationQuestion?: string;
   }> {
-    // Format previous responses for context
-    const previousAnswers = Object.entries(context.allResponses)
-      .map(([key, value]) => `${key}: ${value}`)
-      .join('\n');
+    // First, analyze response clarity
+    const clarityAnalysis = this.analyzeResponseClarity(context.currentQuestion, context.userResponse, context.expectedDataType);
+    
+    if (!clarityAnalysis.isValid) {
+      return {
+        response: clarityAnalysis.reaskQuestion || "Could you clarify that response?",
+        shouldShowCalculations: false,
+        needsClarification: true,
+        shouldAdvance: false,
+        reaskQuestion: clarityAnalysis.reaskQuestion,
+        clarificationQuestion: clarityAnalysis.reaskQuestion
+      };
+    }
 
     // Check if user response matches expected data type
     const inputValidation = this.validateInput(context.userResponse, context.expectedDataType);

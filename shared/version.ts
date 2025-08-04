@@ -1,9 +1,21 @@
 // Version management for IMPACT Business Case Builder
-export const APP_VERSION = '2.4.4';
+export const APP_VERSION = '2.5.0';
 export const VERSION_DATE = '2025-08-04';
 
 // Version history and changelog
 export const VERSION_HISTORY = [
+  {
+    version: '2.5.0',
+    date: '2025-08-04',
+    features: [
+      'Enhanced AI to intelligently re-ask questions when answers don\'t make sense',
+      'Added smart response analysis to detect vague, unclear, or inappropriate answers',
+      'Implemented randomized clarification questions for better user engagement',
+      'Made chat interface fully responsive to window size changes',
+      'Improved message bubble sizing for mobile and desktop screens',
+      'Enhanced chat header and input area with responsive padding'
+    ]
+  },
   {
     version: '2.4.4',
     date: '2025-08-04',

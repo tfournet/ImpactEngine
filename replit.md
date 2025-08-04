@@ -99,7 +99,7 @@ When requesting testing, please ask for:
 5. **Performance Testing**: Check response times and calculation accuracy
 6. **Data Persistence Testing**: Verify database operations and shareable URLs
 
-### Key Features Validated (Last Updated: 2025-08-04 17:54 - v2.4.4)
+### Key Features Validated (Last Updated: 2025-08-04 18:05 - v2.5.0)
 - ✅ **Fixed Natural Language Error Rate Processing**: "1 in every 15 tickets" correctly converts to 6.67%
 - ✅ **Fixed Automation Cost Calculation**: Proper display of monthly automation costs ($725/month)
 - ✅ **Enhanced AI Narrative ROI Emphasis**: Business cases now prominently feature ROI metrics multiple times
@@ -119,6 +119,8 @@ When requesting testing, please ask for:
 - ✅ **JSON Parsing Fix**: Fixed double parsing error preventing interview creation in frontend (v2.4.2)
 - ✅ **UI Version Display Fix**: Removed duplicate version numbers from interface (v2.4.3)
 - ✅ **Version Configuration Fix**: Centralized version management to single source (v2.4.4)
+- ✅ **Intelligent AI Re-asking**: AI now detects unclear answers and re-asks questions differently (v2.5.0)
+- ✅ **Responsive Chat Interface**: Chat window now scales properly with browser window size (v2.5.0)
 - ✅ **Calculation Engine Fix**: Resolved bulk update issues preventing IMPACT framework calculations
 - ✅ **Comprehensive Testing Suite**: End-to-end validation including narrative generation and sharing
 - ✅ **Professional PDF Export Readiness**: All financial data formatted for stakeholder presentations

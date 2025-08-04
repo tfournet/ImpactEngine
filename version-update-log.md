@@ -2,6 +2,32 @@
 
 This file tracks all version updates made to the IMPACT Business Case Builder application.
 
+## Version 2.5.0 - 2025-08-04
+**Title:** Intelligent AI Re-asking & Responsive Chat Interface
+
+### New Features
+- Enhanced AI service with intelligent response analysis to detect unclear answers
+- AI now re-asks questions in different ways when responses don't make sense
+- Implemented smart detection for vague responses ("I don't know", "maybe", etc.)
+- Added randomized clarification questions for better user engagement
+- Made chat interface fully responsive to window size changes
+- Improved message bubble sizing for mobile and desktop screens
+
+### Technical Details
+- Added `analyzeResponseClarity()` function to detect problematic responses
+- Created `generateClarificationQuestion()` with randomized alternative phrasings
+- Enhanced chat interface with responsive padding and sizing classes
+- Improved max-width handling for message bubbles across screen sizes
+- Fixed TypeScript errors in version-info.tsx component
+
+### Files Modified
+- `server/ai-service.ts` - Added intelligent response analysis and re-asking logic
+- `client/src/components/chat-interface.tsx` - Made responsive with proper sizing
+- `client/src/pages/home.tsx` - Updated layout to scale with window height
+- `client/src/components/version-info.tsx` - Fixed TypeScript compatibility
+
+---
+
 ## Version 2.4.4 - 2025-08-04
 **Title:** Version Configuration Centralization Fix
 
