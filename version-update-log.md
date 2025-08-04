@@ -2,6 +2,20 @@
 
 This file tracks all version updates made to the IMPACT Business Case Builder application.
 
+## Version 2.4.3 - 2025-08-04
+**Title:** UI Version Display Fix
+
+### Bug Fixes
+- Removed duplicate version display from bottom-right corner
+- Kept single version display in footer via VersionInfo component
+- Cleaned up redundant version indicators in UI
+
+### Files Modified
+- `client/src/App.tsx` - Removed duplicate version display
+- `shared/version.ts` - Version increment to 2.4.3
+
+---
+
 ## Version 2.4.2 - 2025-08-04
 **Title:** Frontend JSON Parsing Fix for Interview Creation
 

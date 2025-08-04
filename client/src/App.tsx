@@ -25,9 +25,7 @@ function App() {
         <Toaster />
         <Router />
         {/* Version indicator for development */}
-        <div className="fixed bottom-2 right-2 text-xs text-muted-foreground/50 pointer-events-none">
-          {formatVersion()}
-        </div>
+
       </TooltipProvider>
     </QueryClientProvider>
   );
