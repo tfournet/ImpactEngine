@@ -332,21 +332,21 @@ export default function AIReviewInterface({ interviewState, onStateUpdate, onCom
               <div className="space-y-2 text-sm">
                 <div className="font-medium">Process:</div>
                 <div className="text-muted-foreground text-xs">
-                  {interviewState.responses?.process_description || 'Not provided'}
+                  {interviewState.responses?.processDescription || 'Not provided'}
                 </div>
               </div>
               
               <div className="space-y-2 text-sm">
                 <div className="font-medium">Primary Person:</div>
                 <div className="text-muted-foreground text-xs">
-                  {interviewState.responses?.primary_person_role || 'Not provided'} - {interviewState.responses?.primary_person_rate || 'Rate not provided'}
+                  {interviewState.responses?.primaryPersonRole || 'Not provided'} - ${interviewState.responses?.primaryPersonRate || 'Rate not provided'}/hr
                 </div>
               </div>
               
               <div className="space-y-2 text-sm">
                 <div className="font-medium">Automation Cost:</div>
                 <div className="text-muted-foreground text-xs">
-                  {interviewState.responses?.automation_cost || 'Not provided'}
+                  {interviewState.calculations?.monthly_automation_cost ? `$${Math.round(interviewState.calculations.monthly_automation_cost)}/month` : 'Not calculated'}
                 </div>
               </div>
             </CardContent>
