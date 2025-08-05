@@ -812,8 +812,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const responses = interview.responses as any;
       
       // Generate case study narrative (past tense)
-      const caseStudy = await AIService.rewriteBusinessNarrative({
-        userIntent: 'case_study',
+      const caseStudy = await AIService.generateCaseStudyNarrative({
         responses,
         calculations: calc
       });

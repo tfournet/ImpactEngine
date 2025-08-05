@@ -366,6 +366,119 @@ Return as JSON with the five sections as properties: executiveSummary, currentSt
     }
   }
 
+  static async generateCaseStudyNarrative(data: {
+    responses: any;
+    calculations: any;
+  }): Promise<{
+    title: string;
+    executiveSummary: string;
+    challenge: {
+      title: string;
+      situation: string;
+      problems: string;
+      impact: string;
+    };
+    solution: {
+      title: string;
+      deployment: string;
+      operation: string;
+    };
+    results: {
+      title: string;
+      savings: string;
+      roi: string;
+      benefits: string;
+    };
+    lessons: string;
+  }> {
+    const prompt = `Create a comprehensive case study narrative for a completed automation project using the IMPACT framework data:
+
+Process Details: ${JSON.stringify(data.responses, null, 2)}
+Financial Results: ${JSON.stringify(data.calculations, null, 2)}
+
+IMPACT Framework Results (Past Tense - Project Completed):
+I - Identified Manual Costs: $${data.calculations?.monthly_time_cost || 0}/month in labor
+M - Measured Risk Costs: $${data.calculations?.total_monthly_risk_cost || 0}/month in errors/rework  
+P - Planned Investment: $${data.calculations?.one_time_investment_cost || 0} upfront
+A - Assessed Automation Costs: $${data.calculations?.monthly_automation_cost || 0}/month ongoing
+C - Calculated Savings: $${data.calculations?.net_monthly_savings || 0}/month net savings
+T - Timeline: ${data.calculations?.payback_period_months || 0} months payback achieved, ${data.calculations?.first_year_roi_percent || 0}% ROI delivered
+
+Create a case study with these sections:
+
+1. EXECUTIVE SUMMARY 
+   - Lead with achieved ROI: "${data.calculations?.first_year_roi_percent || 0}% return on investment delivered"
+   - Highlight annual savings realized: "$${data.calculations?.annual_savings || 0} in annual cost savings achieved"
+   - Reference IMPACT framework methodology validation
+   - Mention payback period achieved: "${data.calculations?.payback_period_months || 0} months to break even"
+
+2. CHALLENGE (Business problem that was solved)
+   - Title: Brief problem statement
+   - Situation: Describe the business context before automation
+   - Problems: Detail the specific operational challenges
+   - Impact: Quantify the cost and risk impacts that were occurring
+
+3. SOLUTION (What was implemented)
+   - Title: Brief solution description
+   - Deployment: How the automation was implemented
+   - Operation: How the automated solution now works
+
+4. RESULTS (Outcomes achieved)
+   - Title: Results summary
+   - Savings: Specific cost savings delivered
+   - ROI: Return on investment achieved with percentages
+   - Benefits: Additional operational benefits realized
+
+5. LESSONS (Key learnings from the project)
+
+Requirements:
+- Write entirely in PAST TENSE (project completed)
+- MUST emphasize actual ROI delivered prominently
+- Include all financial figures showing achieved results
+- Reference the IMPACT methodology validation
+- Use "achieved", "delivered", "realized" language throughout
+
+Return as JSON with the exact structure: { title, executiveSummary, challenge: { title, situation, problems, impact }, solution: { title, deployment, operation }, results: { title, savings, roi, benefits }, lessons }`;
+
+    try {
+      const completion = await openai.chat.completions.create({
+        model: "gpt-4o-mini",
+        messages: [{ role: "user", content: prompt }],
+        max_tokens: 2000,
+        temperature: 0.3,
+      });
+
+      const content = completion.choices[0]?.message?.content || '{}';
+      // Clean up common JSON formatting issues from AI responses
+      const cleanContent = content.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+      return JSON.parse(cleanContent);
+    } catch (error) {
+      console.error('Case study generation error:', error);
+      return {
+        title: "Automation Project Case Study",
+        executiveSummary: "This automation project successfully delivered significant operational improvements and cost savings.",
+        challenge: {
+          title: "Operational Challenge",
+          situation: "The organization faced manual process inefficiencies.",
+          problems: "Time-consuming manual tasks and error-prone workflows.",
+          impact: "Significant resource allocation and operational risks."
+        },
+        solution: {
+          title: "Automation Solution",
+          deployment: "Implemented automated workflow system.",
+          operation: "Streamlined operations with reduced manual intervention."
+        },
+        results: {
+          title: "Delivered Results",
+          savings: `Achieved $${data.calculations?.annual_savings || 0} in annual savings.`,
+          roi: `Delivered ${data.calculations?.first_year_roi_percent || 0}% return on investment.`,
+          benefits: "Improved operational efficiency and reduced error rates."
+        },
+        lessons: "The IMPACT framework provided valuable structure for quantifying and achieving automation benefits."
+      };
+    }
+  }
+
   private static formatCalculations(calc: any): string {
     if (calc.monthly_time_cost) {
       return `💰 **Current Cost**: $${calc.monthly_time_cost.toFixed(0)}/month`;
