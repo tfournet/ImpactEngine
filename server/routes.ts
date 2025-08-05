@@ -349,8 +349,35 @@ class IMPACTCalculator {
     
     // Calculate investment from time and rate
     if (implementationTimeField && implementationRateField) {
-      const timeMinutes = parseTimeToMinutes(implementationTimeField.toString());
-      const timeHours = timeMinutes / 60;
+      // Use the same time parsing logic as for manual tasks
+      const timeInput = implementationTimeField.toString().toLowerCase();
+      const timeUnit = data.implementationTimeUnit || data.implementationUnit || 'hours';
+      let minutes = 0;
+      
+      // Parse implementation time with unit support
+      const hourMatch = timeInput.match(/(\d+(?:\.\d+)?)\s*hour/);
+      const minuteMatch = timeInput.match(/(\d+(?:\.\d+)?)\s*minute/);
+      const numberOnlyMatch = timeInput.match(/^(\d+(?:\.\d+)?)$/);
+      
+      if (hourMatch && minuteMatch) {
+        minutes = parseFloat(hourMatch[1]) * 60 + parseFloat(minuteMatch[1]);
+      } else if (hourMatch) {
+        minutes = parseFloat(hourMatch[1]) * 60;
+      } else if (minuteMatch) {
+        minutes = parseFloat(minuteMatch[1]);
+      } else if (numberOnlyMatch) {
+        const timeValue = parseFloat(numberOnlyMatch[1]);
+        console.log(`🕐 Implementation time parsing: value=${timeValue}, unit="${timeUnit}"`);
+        if (timeUnit && timeUnit.toLowerCase().includes('hour')) {
+          minutes = timeValue * 60;
+          console.log(`✅ Implementation: Converted ${timeValue} hours to ${minutes} minutes`);
+        } else {
+          minutes = timeValue; // Default to minutes
+          console.log(`✅ Implementation: Using ${timeValue} as minutes directly`);
+        }
+      }
+      
+      const timeHours = minutes / 60;
       const rate = parseFloat(implementationRateField.toString().replace(/[$\/hour]/g, ''));
       calc.one_time_investment_cost = timeHours * rate;
       console.log(`Implementation cost: ${timeHours}h × $${rate}/h = $${calc.one_time_investment_cost}`);
@@ -395,10 +422,12 @@ class IMPACTCalculator {
     
     // Calculate maintenance costs
     if (maintenanceTimeField && maintenanceRateField) {
-      const maintenanceMinutes = parseTimeToMinutes(maintenanceTimeField.toString());
-      const maintenanceHours = maintenanceMinutes / 60;
+      // Parse maintenance time as numeric hours directly (from form input)
+      const maintenanceHours = parseFloat(maintenanceTimeField.toString());
       const maintenanceRate = parseFloat(maintenanceRateField.toString().replace(/[$\/hour]/g, ''));
-      totalMonthlyCost += maintenanceHours * maintenanceRate;
+      const maintenanceMonthlyCost = maintenanceHours * maintenanceRate;
+      totalMonthlyCost += maintenanceMonthlyCost;
+      console.log(`Maintenance cost: ${maintenanceHours}h × $${maintenanceRate}/h = $${maintenanceMonthlyCost}/month`);
     }
     
     // Add direct ongoing cost field from form
