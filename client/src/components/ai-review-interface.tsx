@@ -75,7 +75,7 @@ export default function AIReviewInterface({ interviewState, onStateUpdate, onCom
 
     // Start AI review process
     try {
-      const response = await apiRequest(`/api/interviews/${interviewState.id}/ai-review`, 'POST');
+      const response = await apiRequest('POST', `/api/interviews/${interviewState.id}/ai-review`);
       
       if (response.questions && response.questions.length > 0) {
         await showTypingIndicator();
@@ -108,7 +108,7 @@ export default function AIReviewInterface({ interviewState, onStateUpdate, onCom
     await showTypingIndicator();
 
     try {
-      const response = await apiRequest(`/api/interviews/${interviewState.id}/ai-review`, 'POST', {
+      const response = await apiRequest('POST', `/api/interviews/${interviewState.id}/ai-review`, {
         userResponse: userMessage
       });
 
@@ -143,7 +143,7 @@ export default function AIReviewInterface({ interviewState, onStateUpdate, onCom
     
     try {
       // Generate the business case narrative
-      const response = await apiRequest(`/api/interviews/${interviewState.id}/narrative`, 'POST');
+      const response = await apiRequest('POST', `/api/interviews/${interviewState.id}/narrative`);
 
       onStateUpdate({ 
         currentStep: 'complete',

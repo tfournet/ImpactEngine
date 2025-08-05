@@ -1,9 +1,20 @@
 // Version management for IMPACT Business Case Builder
-export const APP_VERSION = '3.2.8';
+export const APP_VERSION = '3.2.9';
 export const VERSION_DATE = '2025-08-05';
 
 // Version history and changelog
 export const VERSION_HISTORY = [
+  {
+    version: '3.2.9',
+    date: '2025-08-05',
+    features: [
+      'Fixed critical apiRequest parameter order causing fetch method errors',
+      'Corrected all instances of apiRequest(url, method, data) to apiRequest(method, url, data)',
+      'Fixed calculation API calls in form-interface, ai-review-interface, and results-section',
+      'Resolved "not a valid HTTP method" errors preventing live calculations',
+      'Ensured proper parameter order consistency across all API request calls'
+    ]
+  },
   {
     version: '3.2.8',
     date: '2025-08-05',

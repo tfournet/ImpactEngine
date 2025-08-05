@@ -24,7 +24,7 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
     setIsGeneratingCaseStudy(true);
     
     try {
-      const response = await apiRequest(`/api/interviews/${interviewState.id}/case-study`, 'POST');
+      const response = await apiRequest('POST', `/api/interviews/${interviewState.id}/case-study`);
       
       setCaseStudy(response);
       
@@ -623,7 +623,7 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
           <Button 
             onClick={async () => {
               try {
-                const response = await apiRequest(`/api/interviews/${interviewState.id}/share`, 'POST', {
+                const response = await apiRequest('POST', `/api/interviews/${interviewState.id}/share`, {
                   narrative,
                   caseStudy
                 });

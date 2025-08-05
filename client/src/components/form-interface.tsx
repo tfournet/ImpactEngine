@@ -281,7 +281,7 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
       setIsCalculating(true);
       
       try {
-        const response = await apiRequest(`/api/interviews/${interviewState.id}/calculate`, 'POST', {
+        const response = await apiRequest('POST', `/api/interviews/${interviewState.id}/calculate`, {
           responses: {
             process_description: formData.processDescription,
             process_steps: formData.processSteps,
