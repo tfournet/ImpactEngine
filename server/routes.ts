@@ -112,6 +112,7 @@ class IMPACTCalculator {
 
   static calculate(data: any): Calculations {
     console.log('🧮 IMPACT Calculator called with data:', Object.keys(data || {}));
+    console.log('🧮 Current time data: timePerTask=', data.currentTimePerTask, 'timeUnit=', data.currentTimeUnit);
     
     if (!data) {
       console.log('❌ No data provided to calculator');
@@ -126,8 +127,9 @@ class IMPACTCalculator {
     const rateField = data.primaryPersonRate || data.primary_employee_hourly_rate || data.primary_person_rate;
     
     if (timeField && frequencyField && rateField) {
-      // Parse conversational time input
+      // Parse conversational time input with unit support
       const timeInput = timeField.toLowerCase();
+      const timeUnit = data.currentTimeUnit || data.timeUnit || 'minutes';
       let minutes = 0;
       
       // Extract hours and minutes from conversational input
@@ -145,8 +147,17 @@ class IMPACTCalculator {
         // "45 minutes"
         minutes = parseFloat(minuteMatch[1]);
       } else if (numberOnlyMatch) {
-        // Just a number, assume minutes
-        minutes = parseFloat(numberOnlyMatch[1]);
+        // Just a number - check the unit field
+        const timeValue = parseFloat(numberOnlyMatch[1]);
+        console.log(`🕐 Time parsing: value=${timeValue}, unit="${timeUnit}"`);
+        if (timeUnit && timeUnit.toLowerCase().includes('hour')) {
+          minutes = timeValue * 60;
+          console.log(`✅ Converted ${timeValue} hours to ${minutes} minutes`);
+        } else {
+          // Default to minutes if unit not specified or is minutes
+          minutes = timeValue;
+          console.log(`✅ Using ${timeValue} as minutes directly`);
+        }
       }
       
       calc.manual_time_per_task = minutes;
