@@ -1,9 +1,21 @@
 // Version management for IMPACT Business Case Builder
-export const APP_VERSION = '3.2.1';
+export const APP_VERSION = '3.2.2';
 export const VERSION_DATE = '2025-08-05';
 
 // Version history and changelog
 export const VERSION_HISTORY = [
+  {
+    version: '3.2.2',
+    date: '2025-08-05',
+    features: [
+      'Improved Additional Specific Risks visual design with subtle slate colors for better readability',
+      'Reorganized fields with Risk Type first for better categorization workflow',
+      'Added intelligent conditional fields: financial/tangible risks show frequency and cost, non-tangible risks focus on qualitative description',
+      'Enhanced user experience with contextual placeholders and helpful guidance text',
+      'Cleaner 12-column responsive grid layout for better field organization',
+      'Reduced visual noise while maintaining professional appearance'
+    ]
+  },
   {
     version: '3.2.1',
     date: '2025-08-05',
