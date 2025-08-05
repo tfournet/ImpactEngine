@@ -1,9 +1,21 @@
 // Version management for IMPACT Business Case Builder
-export const APP_VERSION = '3.7.7';
+export const APP_VERSION = '3.7.8';
 export const VERSION_DATE = '2025-08-05';
 
 // Version history and changelog
 export const VERSION_HISTORY = [
+  {
+    version: '3.7.8',
+    date: '2025-08-05',
+    features: [
+      'Replaced static Executive Summary with AI-generated dynamic narrative using actual data',
+      'Enhanced AI prompts to create personalized business cases with specific process details',
+      'Removed generic template language in favor of data-driven storytelling',
+      'Improved narrative generation to use real numbers, roles, processes, and timeframes',
+      'Enhanced Executive Summary to avoid em-dashes and create flowing business narratives',
+      'Added specific data injection for process description, time, frequency, roles, and financial figures'
+    ]
+  },
   {
     version: '3.7.7',
     date: '2025-08-05',
