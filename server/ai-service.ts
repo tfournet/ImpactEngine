@@ -313,13 +313,14 @@ T - Timeline: ${data.calculations?.payback_period_months || 0} months payback, $
 Create these sections:
 
 1. EXECUTIVE SUMMARY 
-   - Start by IDENTIFYING the business problem and its cost: "$${data.calculations?.total_monthly_manual_cost || 0}/month in manual costs"
-   - MEASURE the additional risk costs: "$${data.calculations?.total_monthly_risk_cost || 0}/month in error-related expenses" 
-   - PROJECT the solution investment: "$${data.calculations?.one_time_investment_cost || 0} upfront investment"
-   - ACCOUNT for ongoing automation costs: "$${data.calculations?.monthly_automation_cost || 0}/month maintenance"
-   - CALCULATE the net impact: "$${data.calculations?.net_monthly_savings || 0}/month savings, $${data.calculations?.annual_savings || 0}/year"
-   - TRACK the ROI timeline: "${data.calculations?.payback_period_months || 0} months payback, ${data.calculations?.first_year_roi_percent || 0}% ROI"
-   - Build the narrative using the IMPACT framework methodology to demonstrate clear business value
+   Write a compelling narrative similar to these examples that tells the story of the business problem and solution:
+   
+   ${data.responses?.automationType === 'internal' ? 
+     `"I'm writing to propose a solution to a problem that's not just about inefficiency, but about our identity as a strategic partner. Our current ${data.responses?.processDescription || 'process'} is holding us back. Right now, we are spending significant time on manual work that costs us $${data.calculations?.total_monthly_manual_cost || 0} in direct labor each month, plus $${data.calculations?.total_monthly_risk_cost || 0} in risk-related costs. All told, we have a problem worth $${(data.calculations?.total_monthly_manual_cost || 0) + (data.calculations?.total_monthly_risk_cost || 0)} every single month."` :
+     `"Thank you for discussing your ${data.responses?.processDescription || 'process'} with us. Following our conversation, we have prepared a business case that outlines a significant opportunity to enhance your business through targeted automation. Your current process carries substantial recurring costs: $${data.calculations?.total_monthly_manual_cost || 0}/month in direct labor and $${data.calculations?.total_monthly_risk_cost || 0}/month in operational risks."`
+   }
+   
+   Continue with: "We can solve this permanently. For a one-time investment of $${data.calculations?.one_time_investment_cost || 0}, we will build an automation that eliminates these costs. With just $${data.calculations?.monthly_automation_cost || 0}/month in maintenance, this delivers $${data.calculations?.net_monthly_savings || 0}/month in net savings and pays for itself in ${(data.calculations?.payback_period_months || 0).toFixed(1)} months with ${data.calculations?.first_year_roi_percent || 0}% first-year ROI."
 
 2. CURRENT STATE ANALYSIS (Detail the I-Identify and M-Measure components: manual costs and risk costs)
 

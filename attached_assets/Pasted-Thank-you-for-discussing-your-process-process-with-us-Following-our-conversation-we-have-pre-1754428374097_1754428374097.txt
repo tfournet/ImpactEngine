@@ -1,0 +1,15 @@
+Thank you for discussing your {{ process }} process with us. Following our conversation, we have prepared a business case that outlines a significant opportunity to {{ how we can enhance the business }} through a targeted automation solution.
+Based on our analysis, your current {{ process }} carries a substantial and recurring cost.
+Direct Labor Costs: Your {{ staff involved }} are spending a combined {{ time to do the task manually }} per  {{ task name }} tasks. With an average of {{ times per month }} {{ task triggers }} per month, this represents a direct labor cost of approximately {{ monthly time cost }} every single month.
+Financial and Security Risk: The true cost, however, lies in the risk. A single missed step — such as {{  mistake examples }} — creates a significant compliance and security liability. Furthermore, the complexity of the process leads to an average of {{ potential lost revenue }} per month in uncaptured final billable items. Conservatively, the financial impact of this risk is over {{ monthly risk cost }} per month.
+When combined, the total business cost of this manual process is nearly {{ manual time costs + total monthly risk cost }}.
+
+We propose to solve this challenge permanently. For a one-time project fee of {{ one-time investment cost }}, we will design, build, and deploy a custom automation workflow that handles your entire client offboarding process. Once live, we will manage and monitor this automation for a recurring service fee of {{ monthly maintenance cost }} per month.
+This workflow will ensure every step is performed perfectly, every time—from data archival and access revocation to final bill generation—triggered by a single click from your team.
+
+The financial impact of this solution is clear and immediate.
+Net Monthly Savings: By eliminating the manual costs and risks, this automation will deliver a net savings of {{ net monthly savings }} per month for your firm.
+Annual Savings: This translates to over {{ annual savings }} in savings every year.
+Payback Period: You will achieve a full return on your initial investment in {{ time to positive ROI }}.
+First-Year ROI: The first-year return on investment for this project will be over {{ first year ROI }}%.
+This is an opportunity to not only save significant time and money but also to fundamentally improve your firm's security posture and operational efficiency. We are confident this solution will be a valuable asset to your practice.

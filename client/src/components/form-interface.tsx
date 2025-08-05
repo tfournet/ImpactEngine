@@ -48,6 +48,9 @@ interface ManualRisk {
 }
 
 interface FormData {
+  // Automation Type
+  automationType: string;
+  
   // I - Identify Process
   processDescription: string;
   processSteps: string;
@@ -134,6 +137,7 @@ const IMPACT_SECTIONS = [
 
 export default function FormInterface({ interviewState, onStateUpdate, onFormComplete, onBackToHome }: FormInterfaceProps) {
   const [formData, setFormData] = useState<FormData>({
+    automationType: 'internal',
     processDescription: '',
     processSteps: '',
     currentTimePerTask: '',
@@ -1126,7 +1130,7 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
             </div>
             <div className="text-center">
               <div className="text-2xl font-bold text-orange-600">
-                {calculations.payback_period_months ? Math.round(calculations.payback_period_months) + ' mo' : 'Immediate'}
+                {calculations.payback_period_months ? (calculations.payback_period_months).toFixed(1) + ' mo' : 'Immediate'}
               </div>
               <div className="text-sm text-muted-foreground">Payback Period</div>
             </div>
@@ -1221,6 +1225,37 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
           Complete the sections below to build your automation business case with live ROI calculations
         </p>
         
+        {/* Automation Type Selection */}
+        <div className="flex items-center justify-center gap-4 mb-6">
+          <Label className="text-sm font-medium text-slate-600 dark:text-slate-400">
+            Automation Type:
+          </Label>
+          <div className="flex gap-2">
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="radio"
+                name="automationType"
+                value="internal"
+                checked={formData.automationType === 'internal'}
+                onChange={(e) => setFormData(prev => ({ ...prev, automationType: e.target.value }))}
+                className="text-blue-600"
+              />
+              <span className="text-sm">Internal (our own processes)</span>
+            </label>
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="radio"
+                name="automationType"
+                value="external"
+                checked={formData.automationType === 'external'}
+                onChange={(e) => setFormData(prev => ({ ...prev, automationType: e.target.value }))}
+                className="text-green-600"
+              />
+              <span className="text-sm">External (client proposal)</span>
+            </label>
+          </div>
+        </div>
+
         {/* Auto-fill dropdown - single line with text and dropdown */}
         <div className="flex items-center justify-center gap-3">
           <Label className="text-sm font-medium text-teal-600 dark:text-teal-400 whitespace-nowrap">
