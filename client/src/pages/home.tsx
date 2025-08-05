@@ -192,6 +192,7 @@ export default function Home() {
             interviewState={interviewState}
             onStateUpdate={handleStateUpdate}
             onFormComplete={() => handleStateUpdate({ currentStep: 'ai_review', currentPhase: 3 })}
+            onBackToHome={handleReset}
           />
         )}
         

@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { Calculator, CheckCircle2, AlertCircle, DollarSign, Plus, X } from "lucide-react";
+import { Calculator, CheckCircle2, AlertCircle, DollarSign, Plus, X, ArrowLeft } from "lucide-react";
 import type { InterviewState, UserIntent } from "@/types/interview";
 import { apiRequest } from "@/lib/queryClient";
 
@@ -14,6 +14,7 @@ interface FormInterfaceProps {
   interviewState: InterviewState;
   onStateUpdate: (updates: Partial<InterviewState>) => void;
   onFormComplete: () => void;
+  onBackToHome?: () => void;
 }
 
 interface AdditionalPerson {
@@ -127,7 +128,7 @@ const IMPACT_SECTIONS = [
   }
 ];
 
-export default function FormInterface({ interviewState, onStateUpdate, onFormComplete }: FormInterfaceProps) {
+export default function FormInterface({ interviewState, onStateUpdate, onFormComplete, onBackToHome }: FormInterfaceProps) {
   const [formData, setFormData] = useState<FormData>({
     processDescription: '',
     processSteps: '',
@@ -432,38 +433,58 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
             </Button>
           </div>
           
-          <div className="space-y-2">
+          <div className="space-y-3">
             {additionalPeople.map((person) => (
-              <div key={person.id} className="grid grid-cols-1 md:grid-cols-5 gap-2 p-3 border rounded-lg">
-                <Input
-                  placeholder="Role (e.g., Manager)"
-                  value={person.role}
-                  onChange={(e) => updatePerson(person.id, 'role', e.target.value)}
-                />
-                <Input
-                  placeholder="Task they do"
-                  value={person.taskName}
-                  onChange={(e) => updatePerson(person.id, 'taskName', e.target.value)}
-                />
-                <Input
-                  placeholder="Time per task"
-                  value={person.timePerTask}
-                  onChange={(e) => updatePerson(person.id, 'timePerTask', e.target.value)}
-                />
-                <Input
-                  placeholder="Hourly rate"
-                  value={person.hourlyRate}
-                  onChange={(e) => updatePerson(person.id, 'hourlyRate', e.target.value)}
-                />
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => removePerson(person.id)}
-                  className="flex items-center gap-2"
-                >
-                  <X className="w-4 h-4" />
-                </Button>
+              <div key={person.id} className="p-4 border rounded-lg bg-green-50 dark:bg-green-950/20 border-green-200 dark:border-green-700">
+                <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
+                  <div>
+                    <Label className="text-xs font-medium text-green-700 dark:text-green-300">Role</Label>
+                    <Input
+                      placeholder="e.g., Manager"
+                      value={person.role}
+                      onChange={(e) => updatePerson(person.id, 'role', e.target.value)}
+                      className="mt-1 border-green-300 dark:border-green-600"
+                    />
+                  </div>
+                  <div>
+                    <Label className="text-xs font-medium text-green-700 dark:text-green-300">Task they do</Label>
+                    <Input
+                      placeholder="e.g., Review tickets"
+                      value={person.taskName}
+                      onChange={(e) => updatePerson(person.id, 'taskName', e.target.value)}
+                      className="mt-1 border-green-300 dark:border-green-600"
+                    />
+                  </div>
+                  <div>
+                    <Label className="text-xs font-medium text-green-700 dark:text-green-300">Time per task</Label>
+                    <Input
+                      placeholder="e.g., 30 minutes"
+                      value={person.timePerTask}
+                      onChange={(e) => updatePerson(person.id, 'timePerTask', e.target.value)}
+                      className="mt-1 border-green-300 dark:border-green-600"
+                    />
+                  </div>
+                  <div>
+                    <Label className="text-xs font-medium text-green-700 dark:text-green-300">Hourly rate</Label>
+                    <Input
+                      placeholder="e.g., $45/hour"
+                      value={person.hourlyRate}
+                      onChange={(e) => updatePerson(person.id, 'hourlyRate', e.target.value)}
+                      className="mt-1 border-green-300 dark:border-green-600"
+                    />
+                  </div>
+                  <div className="flex items-end">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => removePerson(person.id)}
+                      className="w-full flex items-center justify-center gap-2 border-green-300 dark:border-green-600"
+                    >
+                      <X className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </div>
               </div>
             ))}
           </div>
@@ -916,8 +937,44 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
     </Card>
   );
 
+  const renderTSection = () => (
+    <Card className="border-2 border-indigo-200 dark:border-indigo-800">
+      <CardHeader>
+        <div className="flex items-center gap-3">
+          <div className={`w-8 h-8 rounded-full bg-indigo-500 flex items-center justify-center text-white font-bold`}>
+            T
+          </div>
+          <div>
+            <CardTitle>Transform with Action Plan</CardTitle>
+            <CardDescription>Generate comprehensive business case and implementation roadmap</CardDescription>
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <div className="text-center text-muted-foreground py-8">
+          Complete the sections above to unlock your transformation action plan and detailed business case report
+        </div>
+      </CardContent>
+    </Card>
+  );
+
   return (
     <div className="max-w-4xl mx-auto p-6 space-y-6">
+      {/* Back Button */}
+      {onBackToHome && (
+        <div className="mb-6">
+          <Button
+            onClick={onBackToHome}
+            variant="outline"
+            size="sm"
+            className="flex items-center gap-2"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Back to Home
+          </Button>
+        </div>
+      )}
+      
       <div className="text-center mb-8">
         <h1 className="text-3xl font-bold mb-2">IMPACT Framework Business Case Builder</h1>
         <p className="text-muted-foreground">
@@ -930,6 +987,7 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
       {renderProjectSection()}
       {renderAccountSection()}
       {renderCalculationsSection()}
+      {renderTSection()}
 
       <div className="flex justify-center pt-6">
         <Button
