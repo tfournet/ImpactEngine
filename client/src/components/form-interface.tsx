@@ -1222,7 +1222,7 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
         </p>
         
         {/* Auto-fill dropdown - single line with text and dropdown */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center justify-center gap-3">
           <Label className="text-sm font-medium text-teal-600 dark:text-teal-400 whitespace-nowrap">
             Want to start with a common automation use case?
           </Label>

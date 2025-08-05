@@ -420,14 +420,24 @@ class IMPACTCalculator {
     
     let totalMonthlyCost = 0;
     
-    // Calculate maintenance costs
-    if (maintenanceTimeField && maintenanceRateField) {
+    // Calculate maintenance costs using developer/implementation rate
+    if (maintenanceTimeField) {
       // Parse maintenance time as numeric hours directly (from form input)
       const maintenanceHours = parseFloat(maintenanceTimeField.toString());
-      const maintenanceRate = parseFloat(maintenanceRateField.toString().replace(/[$\/hour]/g, ''));
-      const maintenanceMonthlyCost = maintenanceHours * maintenanceRate;
-      totalMonthlyCost += maintenanceMonthlyCost;
-      console.log(`Maintenance cost: ${maintenanceHours}h × $${maintenanceRate}/h = $${maintenanceMonthlyCost}/month`);
+      // Use implementation rate (developer rate) instead of primary person rate for maintenance
+      const developerRate = data.implementationRate || data.implementation_rate || data.dev_hourly_rate;
+      if (developerRate) {
+        const maintenanceRate = parseFloat(developerRate.toString().replace(/[$\/hour]/g, ''));
+        const maintenanceMonthlyCost = maintenanceHours * maintenanceRate;
+        totalMonthlyCost += maintenanceMonthlyCost;
+        console.log(`Maintenance cost: ${maintenanceHours}h × $${maintenanceRate}/h (developer rate) = $${maintenanceMonthlyCost}/month`);
+      } else if (maintenanceRateField) {
+        // Fallback to provided maintenance rate if no developer rate available
+        const maintenanceRate = parseFloat(maintenanceRateField.toString().replace(/[$\/hour]/g, ''));
+        const maintenanceMonthlyCost = maintenanceHours * maintenanceRate;
+        totalMonthlyCost += maintenanceMonthlyCost;
+        console.log(`Maintenance cost: ${maintenanceHours}h × $${maintenanceRate}/h = $${maintenanceMonthlyCost}/month`);
+      }
     }
     
     // Add direct ongoing cost field from form
@@ -593,8 +603,8 @@ class IMPACTCalculator {
     ];
     
     currencyFields.forEach(field => {
-      if (calc[field] !== undefined && calc[field] !== null) {
-        calc[field] = Math.round(calc[field] * 100) / 100;
+      if (calc[field as keyof typeof calc] !== undefined && calc[field as keyof typeof calc] !== null) {
+        (calc as any)[field] = Math.round((calc as any)[field] * 100) / 100;
       }
     });
     

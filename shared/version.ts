@@ -1,9 +1,21 @@
 // Version management for IMPACT Business Case Builder
-export const APP_VERSION = '3.7.0';
+export const APP_VERSION = '3.7.1';
 export const VERSION_DATE = '2025-08-05';
 
 // Version history and changelog
 export const VERSION_HISTORY = [
+  {
+    version: '3.7.1',
+    date: '2025-08-05',
+    features: [
+      'Fixed dropdown centering for common automation use case selection',
+      'Corrected maintenance cost calculation to use developer rate instead of task-doer rate',
+      'Enhanced Executive Summary to follow proper IMPACT framework structure (I-M-P-A-C-T progression)',
+      'Improved case study generation with better IMPACT methodology narrative',
+      'Fixed TypeScript currency rounding errors in calculation engine',
+      'Updated version number per bug fix protocol (smallest increment)'
+    ]
+  },
   {
     version: '3.6.0',
     date: '2025-08-05',

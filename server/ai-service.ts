@@ -313,10 +313,13 @@ T - Timeline: ${data.calculations?.payback_period_months || 0} months payback, $
 Create these sections:
 
 1. EXECUTIVE SUMMARY 
-   - Lead with the ROI: "${data.calculations?.first_year_roi_percent || 0}% first-year return on investment"
-   - Highlight annual savings: "$${data.calculations?.annual_savings || 0} in annual cost savings"
-   - Reference IMPACT framework methodology validation
-   - Mention payback period: "${data.calculations?.payback_period_months || 0} months to break even"
+   - Start by IDENTIFYING the business problem and its cost: "$${data.calculations?.total_monthly_manual_cost || 0}/month in manual costs"
+   - MEASURE the additional risk costs: "$${data.calculations?.total_monthly_risk_cost || 0}/month in error-related expenses" 
+   - PROJECT the solution investment: "$${data.calculations?.one_time_investment_cost || 0} upfront investment"
+   - ACCOUNT for ongoing automation costs: "$${data.calculations?.monthly_automation_cost || 0}/month maintenance"
+   - CALCULATE the net impact: "$${data.calculations?.net_monthly_savings || 0}/month savings, $${data.calculations?.annual_savings || 0}/year"
+   - TRACK the ROI timeline: "${data.calculations?.payback_period_months || 0} months payback, ${data.calculations?.first_year_roi_percent || 0}% ROI"
+   - Build the narrative using the IMPACT framework methodology to demonstrate clear business value
 
 2. CURRENT STATE ANALYSIS (Detail the I-Identify and M-Measure components: manual costs and risk costs)
 
@@ -396,13 +399,14 @@ Return as JSON with the five sections as properties: executiveSummary, currentSt
 Process Details: ${JSON.stringify(data.responses, null, 2)}
 Financial Results: ${JSON.stringify(data.calculations, null, 2)}
 
-IMPACT Framework Results (Past Tense - Project Completed):
-I - Identified Manual Costs: $${data.calculations?.monthly_time_cost || 0}/month in labor
-M - Measured Risk Costs: $${data.calculations?.total_monthly_risk_cost || 0}/month in errors/rework  
-P - Planned Investment: $${data.calculations?.one_time_investment_cost || 0} upfront
-A - Assessed Automation Costs: $${data.calculations?.monthly_automation_cost || 0}/month ongoing
-C - Calculated Savings: $${data.calculations?.net_monthly_savings || 0}/month net savings
-T - Timeline: ${data.calculations?.payback_period_months || 0} months payback achieved, ${data.calculations?.first_year_roi_percent || 0}% ROI delivered
+IMPACT Framework Results (Past Tense - Project Successfully Completed):
+
+I - IDENTIFIED the Problem: We identified $${data.calculations?.total_monthly_manual_cost || 0}/month in manual processing costs
+M - MEASURED the Risks: We measured $${data.calculations?.total_monthly_risk_cost || 0}/month in error-related costs and operational risks
+P - PROJECTED the Investment: We projected $${data.calculations?.one_time_investment_cost || 0} in upfront development costs
+A - ACCOUNTED for Ongoing Costs: We accounted for $${data.calculations?.monthly_automation_cost || 0}/month in maintenance and operational costs
+C - CALCULATED the Savings: We calculated $${data.calculations?.net_monthly_savings || 0}/month net savings ($${data.calculations?.annual_savings || 0}/year)
+T - TRACKED the Results: We achieved payback in ${data.calculations?.payback_period_months || 0} months with ${data.calculations?.first_year_roi_percent || 0}% ROI
 
 Create a case study with these sections:
 
