@@ -166,7 +166,7 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
   const [isCalculating, setIsCalculating] = useState(false);
   const [completedSections, setCompletedSections] = useState<Set<string>>(new Set());
 
-  // Common use case templates
+  // Common use case templates with comprehensive field coverage
   const commonUseCases = [
     {
       name: "Client employee offboarding",
@@ -179,9 +179,17 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
         primaryPersonRole: "IT Administrator",
         primaryPersonRate: "65",
         commonErrors: "Missing security group removals, forgotten file transfers, incomplete equipment collection",
+        errorDiscovery: "Client reports access issues or missing files after employee departure",
         errorFrequency: "2 out of 10 times",
+        fixingErrors: "Re-check all systems, recover files from backups, update missed security groups",
+        errorRecoveryTime: "45 minutes",
+        errorImpact: "Security vulnerabilities, client dissatisfaction, additional billable hours",
         implementationTime: "25",
-        implementationRate: "150"
+        implementationRate: "150",
+        ongoingCostDescription: "Automation platform licensing",
+        ongoingCost: "50",
+        ongoingCostFrequency: "monthly",
+        maintenanceTimeHours: "2"
       }
     },
     {
@@ -195,9 +203,17 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
         primaryPersonRole: "IT Administrator",
         primaryPersonRate: "65",
         commonErrors: "Incorrect permissions, missing software licenses, delayed equipment setup",
+        errorDiscovery: "New employee cannot access required systems or applications",
         errorFrequency: "3 out of 10 times",
+        fixingErrors: "Correct permissions, procure licenses, expedite equipment setup",
+        errorRecoveryTime: "1.5 hours",
+        errorImpact: "Employee productivity delays, client billing delays, frustrated new hires",
         implementationTime: "30",
-        implementationRate: "150"
+        implementationRate: "150",
+        ongoingCostDescription: "Identity management platform subscription",
+        ongoingCost: "75",
+        ongoingCostFrequency: "monthly",
+        maintenanceTimeHours: "3"
       }
     },
     {
@@ -211,9 +227,17 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
         primaryPersonRole: "Help Desk Technician",
         primaryPersonRate: "35",
         commonErrors: "Insufficient identity verification, insecure password delivery, documentation gaps",
+        errorDiscovery: "Security audit findings or unauthorized access incidents",
         errorFrequency: "1 in every 20 times",
+        fixingErrors: "Implement additional verification steps, secure communication channels",
+        errorRecoveryTime: "30 minutes",
+        errorImpact: "Security risks, compliance violations, potential data breaches",
         implementationTime: "15",
-        implementationRate: "125"
+        implementationRate: "125",
+        ongoingCostDescription: "Self-service password reset portal",
+        ongoingCost: "25",
+        ongoingCostFrequency: "monthly",
+        maintenanceTimeHours: "1"
       }
     },
     {
@@ -227,9 +251,17 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
         primaryPersonRole: "Help Desk Coordinator",
         primaryPersonRate: "45",
         commonErrors: "Miscategorization, incorrect priority assignment, routing to wrong team",
+        errorDiscovery: "Client complaints about response times or wrong team assignments",
         errorFrequency: "1 in every 15 times",
+        fixingErrors: "Re-route tickets, adjust priorities, communicate with clients",
+        errorRecoveryTime: "20 minutes",
+        errorImpact: "Delayed resolutions, client frustration, SLA violations",
         implementationTime: "20",
-        implementationRate: "135"
+        implementationRate: "135",
+        ongoingCostDescription: "AI ticket analysis service",
+        ongoingCost: "40",
+        ongoingCostFrequency: "monthly",
+        maintenanceTimeHours: "2"
       }
     }
   ];
