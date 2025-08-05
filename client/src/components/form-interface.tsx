@@ -435,42 +435,42 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
           
           <div className="space-y-3">
             {additionalPeople.map((person) => (
-              <div key={person.id} className="p-4 border rounded-lg bg-green-50 dark:bg-green-950/20 border-green-200 dark:border-green-700">
+              <div key={person.id} className="p-4 border rounded-lg">
                 <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
                   <div>
-                    <Label className="text-xs font-medium text-green-700 dark:text-green-300">Role</Label>
+                    <Label className="text-xs font-medium text-muted-foreground">Role</Label>
                     <Input
                       placeholder="e.g., Manager"
                       value={person.role}
                       onChange={(e) => updatePerson(person.id, 'role', e.target.value)}
-                      className="mt-1 border-green-300 dark:border-green-600"
+                      className="mt-1"
                     />
                   </div>
                   <div>
-                    <Label className="text-xs font-medium text-green-700 dark:text-green-300">Task they do</Label>
+                    <Label className="text-xs font-medium text-muted-foreground">Task they do</Label>
                     <Input
                       placeholder="e.g., Review tickets"
                       value={person.taskName}
                       onChange={(e) => updatePerson(person.id, 'taskName', e.target.value)}
-                      className="mt-1 border-green-300 dark:border-green-600"
+                      className="mt-1"
                     />
                   </div>
                   <div>
-                    <Label className="text-xs font-medium text-green-700 dark:text-green-300">Time per task</Label>
+                    <Label className="text-xs font-medium text-muted-foreground">Time per task</Label>
                     <Input
                       placeholder="e.g., 30 minutes"
                       value={person.timePerTask}
                       onChange={(e) => updatePerson(person.id, 'timePerTask', e.target.value)}
-                      className="mt-1 border-green-300 dark:border-green-600"
+                      className="mt-1"
                     />
                   </div>
                   <div>
-                    <Label className="text-xs font-medium text-green-700 dark:text-green-300">Hourly rate</Label>
+                    <Label className="text-xs font-medium text-muted-foreground">Hourly rate</Label>
                     <Input
                       placeholder="e.g., $45/hour"
                       value={person.hourlyRate}
                       onChange={(e) => updatePerson(person.id, 'hourlyRate', e.target.value)}
-                      className="mt-1 border-green-300 dark:border-green-600"
+                      className="mt-1"
                     />
                   </div>
                   <div className="flex items-end">
@@ -479,7 +479,7 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
                       variant="outline"
                       size="sm"
                       onClick={() => removePerson(person.id)}
-                      className="w-full flex items-center justify-center gap-2 border-green-300 dark:border-green-600"
+                      className="w-full flex items-center justify-center gap-2"
                     >
                       <X className="w-4 h-4" />
                     </Button>

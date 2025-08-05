@@ -1,9 +1,21 @@
 // Version management for IMPACT Business Case Builder
-export const APP_VERSION = '3.2.4';
+export const APP_VERSION = '3.2.5';
 export const VERSION_DATE = '2025-08-05';
 
 // Version history and changelog
 export const VERSION_HISTORY = [
+  {
+    version: '3.2.5',
+    date: '2025-08-05',
+    features: [
+      'Fixed Additional People styling to match other + button sections',
+      'Removed green colored background for consistent clean appearance',
+      'Standardized labels to use muted-foreground text color',
+      'Removed custom border colors - now uses standard theme borders',
+      'Perfect visual consistency across all dynamic form sections',
+      'Clean, professional card layout throughout the entire form'
+    ]
+  },
   {
     version: '3.2.4',
     date: '2025-08-05',
