@@ -23,11 +23,17 @@ interface AdditionalPerson {
   hourlyRate: string;
 }
 
-interface MaintenanceCost {
+interface OngoingCost {
   id: string;
   description: string;
   cost: string;
   frequency: string;
+}
+
+interface OneTimeCost {
+  id: string;
+  description: string;
+  cost: string;
 }
 
 interface ManualRisk {
@@ -40,6 +46,7 @@ interface ManualRisk {
 interface FormData {
   // I - Identify Process
   processDescription: string;
+  processSteps: string;
   currentTimePerTask: string;
   taskFrequency: string;
   primaryPersonRole: string;
@@ -55,8 +62,10 @@ interface FormData {
   implementationCost: string;
   
   // A - Account for Ongoing Costs
-  automationCost: string;
-  maintenanceCost: string;
+  ongoingCostDescription: string;
+  ongoingCost: string;
+  ongoingCostFrequency: string;
+  maintenanceTimeHours: string;
   
   // C - Calculate Net Savings (computed)
   // T - Track Impact (reporting phase)
@@ -116,6 +125,7 @@ const IMPACT_SECTIONS = [
 export default function FormInterface({ interviewState, onStateUpdate, onFormComplete }: FormInterfaceProps) {
   const [formData, setFormData] = useState<FormData>({
     processDescription: '',
+    processSteps: '',
     currentTimePerTask: '',
     taskFrequency: '',
     primaryPersonRole: '',
@@ -125,12 +135,15 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
     riskImpactCost: '',
     implementationTime: '',
     implementationCost: '',
-    automationCost: '',
-    maintenanceCost: ''
+    ongoingCostDescription: '',
+    ongoingCost: '',
+    ongoingCostFrequency: 'monthly',
+    maintenanceTimeHours: ''
   });
 
   const [additionalPeople, setAdditionalPeople] = useState<AdditionalPerson[]>([]);
-  const [maintenanceCosts, setMaintenanceCosts] = useState<MaintenanceCost[]>([]);
+  const [ongoingCosts, setOngoingCosts] = useState<OngoingCost[]>([]);
+  const [oneTimeCosts, setOneTimeCosts] = useState<OneTimeCost[]>([]);
   const [manualRisks, setManualRisks] = useState<ManualRisk[]>([]);
   
   const [calculations, setCalculations] = useState<any>({});
@@ -158,22 +171,41 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
     ));
   };
 
-  const addMaintenanceCost = () => {
-    const newCost: MaintenanceCost = {
+  const addOngoingCost = () => {
+    const newCost: OngoingCost = {
       id: Math.random().toString(36).substr(2, 9),
       description: '',
       cost: '',
       frequency: 'monthly'
     };
-    setMaintenanceCosts(prev => [...prev, newCost]);
+    setOngoingCosts(prev => [...prev, newCost]);
   };
 
-  const removeMaintenanceCost = (id: string) => {
-    setMaintenanceCosts(prev => prev.filter(c => c.id !== id));
+  const removeOngoingCost = (id: string) => {
+    setOngoingCosts(prev => prev.filter(c => c.id !== id));
   };
 
-  const updateMaintenanceCost = (id: string, field: keyof Omit<MaintenanceCost, 'id'>, value: string) => {
-    setMaintenanceCosts(prev => prev.map(c => 
+  const updateOngoingCost = (id: string, field: keyof Omit<OngoingCost, 'id'>, value: string) => {
+    setOngoingCosts(prev => prev.map(c => 
+      c.id === id ? { ...c, [field]: value } : c
+    ));
+  };
+
+  const addOneTimeCost = () => {
+    const newCost: OneTimeCost = {
+      id: Math.random().toString(36).substr(2, 9),
+      description: '',
+      cost: ''
+    };
+    setOneTimeCosts(prev => [...prev, newCost]);
+  };
+
+  const removeOneTimeCost = (id: string) => {
+    setOneTimeCosts(prev => prev.filter(c => c.id !== id));
+  };
+
+  const updateOneTimeCost = (id: string, field: keyof Omit<OneTimeCost, 'id'>, value: string) => {
+    setOneTimeCosts(prev => prev.map(c => 
       c.id === id ? { ...c, [field]: value } : c
     ));
   };
@@ -208,7 +240,7 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
       case 'project':
         return !!(formData.implementationTime && formData.implementationCost);
       case 'account':
-        return !!(formData.automationCost);
+        return !!(formData.ongoingCost && formData.ongoingCostFrequency);
       default:
         return false;
     }
@@ -223,7 +255,7 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
       }
     });
     setCompletedSections(newCompleted);
-  }, [formData, additionalPeople, maintenanceCosts, manualRisks]);
+  }, [formData, additionalPeople, ongoingCosts, oneTimeCosts, manualRisks]);
 
   // Live calculations
   useEffect(() => {
@@ -241,19 +273,22 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
         const response = await apiRequest(`/api/interviews/${interviewState.id}/calculate`, 'POST', {
           responses: {
             process_description: formData.processDescription,
+            process_steps: formData.processSteps,
             current_time_per_task: formData.currentTimePerTask,
             task_frequency: formData.taskFrequency,
             error_rate: formData.errorRate,
             primary_person_role: formData.primaryPersonRole,
             primary_person_rate: formData.primaryPersonRate,
-            automation_cost: formData.automationCost,
+            ongoing_cost: formData.ongoingCost,
+            ongoing_cost_frequency: formData.ongoingCostFrequency,
+            maintenance_time_hours: formData.maintenanceTimeHours,
             implementation_time: formData.implementationTime,
             implementation_cost: formData.implementationCost,
-            maintenance_cost: formData.maintenanceCost,
             risk_description: formData.riskDescription,
             risk_impact_cost: formData.riskImpactCost,
             additional_people: additionalPeople,
-            maintenance_costs: maintenanceCosts,
+            ongoing_costs: ongoingCosts,
+            one_time_costs: oneTimeCosts,
             manual_risks: manualRisks
           }
         });
@@ -269,7 +304,7 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
 
     const debounceTimer = setTimeout(performCalculations, 500);
     return () => clearTimeout(debounceTimer);
-  }, [formData, additionalPeople, maintenanceCosts, manualRisks, interviewState.id]);
+  }, [formData, additionalPeople, ongoingCosts, oneTimeCosts, manualRisks, interviewState.id]);
 
   const handleInputChange = (field: keyof FormData, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -307,6 +342,17 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
             placeholder="e.g., Monthly invoice processing, user onboarding, ticket triage..."
             value={formData.processDescription}
             onChange={(e) => handleInputChange('processDescription', e.target.value)}
+            className="mt-1"
+          />
+        </div>
+        
+        <div>
+          <Label htmlFor="processSteps">Describe the main steps of this manual process</Label>
+          <Textarea
+            id="processSteps"
+            placeholder="e.g., 1. Collect timesheets, 2. Review billable hours, 3. Generate invoices, 4. Send to clients..."
+            value={formData.processSteps}
+            onChange={(e) => handleInputChange('processSteps', e.target.value)}
             className="mt-1"
           />
         </div>
@@ -448,34 +494,36 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
             </Button>
           </div>
           
-          {manualRisks.map((risk) => (
-            <div key={risk.id} className="grid grid-cols-1 md:grid-cols-4 gap-2 p-3 border rounded-lg">
-              <Input
-                placeholder="Risk description"
-                value={risk.description}
-                onChange={(e) => updateManualRisk(risk.id, 'description', e.target.value)}
-              />
-              <Input
-                placeholder="How often"
-                value={risk.frequency}
-                onChange={(e) => updateManualRisk(risk.id, 'frequency', e.target.value)}
-              />
-              <Input
-                placeholder="Cost impact"
-                value={risk.impactCost}
-                onChange={(e) => updateManualRisk(risk.id, 'impactCost', e.target.value)}
-              />
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => removeManualRisk(risk.id)}
-                className="flex items-center gap-2"
-              >
-                <X className="w-4 h-4" />
-              </Button>
-            </div>
-          ))}
+          <div className="space-y-2">
+            {manualRisks.map((risk) => (
+              <div key={risk.id} className="grid grid-cols-1 md:grid-cols-4 gap-2 p-3 border rounded-lg">
+                <Input
+                  placeholder="Risk description"
+                  value={risk.description}
+                  onChange={(e) => updateManualRisk(risk.id, 'description', e.target.value)}
+                />
+                <Input
+                  placeholder="How often"
+                  value={risk.frequency}
+                  onChange={(e) => updateManualRisk(risk.id, 'frequency', e.target.value)}
+                />
+                <Input
+                  placeholder="Cost impact"
+                  value={risk.impactCost}
+                  onChange={(e) => updateManualRisk(risk.id, 'impactCost', e.target.value)}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => removeManualRisk(risk.id)}
+                  className="flex items-center gap-2"
+                >
+                  <X className="w-4 h-4" />
+                </Button>
+              </div>
+            ))}
+          </div>
         </div>
 
         {manualRisks.length === 0 && (
@@ -542,6 +590,48 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
             />
           </div>
         </div>
+
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <Label className="text-base font-medium">Additional One-Time Costs</Label>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={addOneTimeCost}
+              className="flex items-center gap-2"
+            >
+              <Plus className="w-4 h-4" />
+              Add Cost
+            </Button>
+          </div>
+          
+          <div className="space-y-2">
+            {oneTimeCosts.map((cost) => (
+              <div key={cost.id} className="grid grid-cols-1 md:grid-cols-3 gap-2 p-3 border rounded-lg">
+                <Input
+                  placeholder="Description (e.g., Training, Setup)"
+                  value={cost.description}
+                  onChange={(e) => updateOneTimeCost(cost.id, 'description', e.target.value)}
+                />
+                <Input
+                  placeholder="Cost amount"
+                  value={cost.cost}
+                  onChange={(e) => updateOneTimeCost(cost.id, 'cost', e.target.value)}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => removeOneTimeCost(cost.id)}
+                  className="flex items-center gap-2"
+                >
+                  <X className="w-4 h-4" />
+                </Button>
+              </div>
+            ))}
+          </div>
+        </div>
       </CardContent>
     </Card>
   );
@@ -561,25 +651,62 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <Label htmlFor="ongoingCostDescription">Ongoing cost description</Label>
+            <Input
+              id="ongoingCostDescription"
+              placeholder="e.g., Platform licensing"
+              value={formData.ongoingCostDescription}
+              onChange={(e) => handleInputChange('ongoingCostDescription', e.target.value)}
+              className="mt-1"
+            />
+          </div>
+          
+          <div>
+            <Label htmlFor="ongoingCost">Cost amount</Label>
+            <Input
+              id="ongoingCost"
+              placeholder="e.g., $750, $50"
+              value={formData.ongoingCost}
+              onChange={(e) => handleInputChange('ongoingCost', e.target.value)}
+              className="mt-1"
+            />
+          </div>
+          
+          <div>
+            <Label htmlFor="ongoingCostFrequency">Per timeframe</Label>
+            <select
+              id="ongoingCostFrequency"
+              value={formData.ongoingCostFrequency}
+              onChange={(e) => handleInputChange('ongoingCostFrequency', e.target.value)}
+              className="mt-1 w-full px-3 py-2 border rounded-md bg-background"
+            >
+              <option value="monthly">Per month</option>
+              <option value="annually">Per year</option>
+            </select>
+          </div>
+        </div>
+
         <div>
-          <Label htmlFor="automationCost">Automation platform cost</Label>
+          <Label htmlFor="maintenanceTimeHours">Maintenance time (hours per month)</Label>
           <Input
-            id="automationCost"
-            placeholder="e.g., $750/month, $50 per user"
-            value={formData.automationCost}
-            onChange={(e) => handleInputChange('automationCost', e.target.value)}
+            id="maintenanceTimeHours"
+            placeholder="e.g., 4 hours, 0.5"
+            value={formData.maintenanceTimeHours}
+            onChange={(e) => handleInputChange('maintenanceTimeHours', e.target.value)}
             className="mt-1"
           />
         </div>
 
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <Label className="text-base font-medium">Additional Maintenance Costs</Label>
+            <Label className="text-base font-medium">Additional Ongoing Costs</Label>
             <Button
               type="button"
               variant="outline"
               size="sm"
-              onClick={addMaintenanceCost}
+              onClick={addOngoingCost}
               className="flex items-center gap-2"
             >
               <Plus className="w-4 h-4" />
@@ -587,52 +714,40 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
             </Button>
           </div>
           
-          {maintenanceCosts.map((cost) => (
-            <div key={cost.id} className="grid grid-cols-1 md:grid-cols-4 gap-2 p-3 border rounded-lg">
-              <Input
-                placeholder="Description"
-                value={cost.description}
-                onChange={(e) => updateMaintenanceCost(cost.id, 'description', e.target.value)}
-              />
-              <Input
-                placeholder="Cost amount"
-                value={cost.cost}
-                onChange={(e) => updateMaintenanceCost(cost.id, 'cost', e.target.value)}
-              />
-              <select
-                value={cost.frequency}
-                onChange={(e) => updateMaintenanceCost(cost.id, 'frequency', e.target.value)}
-                className="px-3 py-2 border rounded-md bg-background"
-              >
-                <option value="monthly">Monthly</option>
-                <option value="quarterly">Quarterly</option>
-                <option value="annually">Annually</option>
-              </select>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => removeMaintenanceCost(cost.id)}
-                className="flex items-center gap-2"
-              >
-                <X className="w-4 h-4" />
-              </Button>
-            </div>
-          ))}
-        </div>
-
-        {maintenanceCosts.length === 0 && (
-          <div>
-            <Label htmlFor="maintenanceCost">General maintenance cost</Label>
-            <Input
-              id="maintenanceCost"
-              placeholder="e.g., $150/month for monitoring and updates"
-              value={formData.maintenanceCost}
-              onChange={(e) => handleInputChange('maintenanceCost', e.target.value)}
-              className="mt-1"
-            />
+          <div className="space-y-2">
+            {ongoingCosts.map((cost) => (
+              <div key={cost.id} className="grid grid-cols-1 md:grid-cols-4 gap-2 p-3 border rounded-lg">
+                <Input
+                  placeholder="Description"
+                  value={cost.description}
+                  onChange={(e) => updateOngoingCost(cost.id, 'description', e.target.value)}
+                />
+                <Input
+                  placeholder="Cost amount"
+                  value={cost.cost}
+                  onChange={(e) => updateOngoingCost(cost.id, 'cost', e.target.value)}
+                />
+                <select
+                  value={cost.frequency}
+                  onChange={(e) => updateOngoingCost(cost.id, 'frequency', e.target.value)}
+                  className="px-3 py-2 border rounded-md bg-background"
+                >
+                  <option value="monthly">Per month</option>
+                  <option value="annually">Per year</option>
+                </select>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => removeOngoingCost(cost.id)}
+                  className="flex items-center gap-2"
+                >
+                  <X className="w-4 h-4" />
+                </Button>
+              </div>
+            ))}
           </div>
-        )}
+        </div>
       </CardContent>
     </Card>
   );

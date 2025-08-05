@@ -1,9 +1,22 @@
 // Version management for IMPACT Business Case Builder
-export const APP_VERSION = '3.0.0';
+export const APP_VERSION = '3.1.0';
 export const VERSION_DATE = '2025-08-05';
 
 // Version history and changelog
 export const VERSION_HISTORY = [
+  {
+    version: '3.1.0',
+    date: '2025-08-05',
+    features: [
+      'Enhanced IMPACT Framework with comprehensive dynamic form elements',
+      'Added process steps description field in Identify section',
+      'Fixed layout stability for Add Risk buttons in Measure section',
+      'Added Additional One-Time Costs with + buttons in Project section',
+      'Restructured Account section: Ongoing Costs with timeframe dropdowns',
+      'Added maintenance time tracking in hours per month',
+      'Improved form organization following exact IMPACT methodology'
+    ]
+  },
   {
     version: '3.0.0',
     date: '2025-08-05',
