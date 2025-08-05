@@ -1,0 +1,178 @@
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { ArrowRight, Calculator, Target, FileText, CheckCircle } from "lucide-react";
+
+interface LandingInterfaceProps {
+  onStartProposal: () => void;
+  onStartCaseStudy: () => void;
+}
+
+export default function LandingInterface({ onStartProposal, onStartCaseStudy }: LandingInterfaceProps) {
+  return (
+    <div className="max-w-6xl mx-auto space-y-8">
+      {/* Hero Section */}
+      <div className="text-center space-y-6">
+        <div className="space-y-4">
+          <Badge variant="outline" className="px-4 py-2 text-sm font-medium">
+            ✨ New: Form-Based Interface with Live Calculations
+          </Badge>
+          <h1 className="text-4xl md:text-5xl font-bold text-foreground">
+            Build Compelling 
+            <span className="gradient-text"> Automation Business Cases</span>
+          </h1>
+          <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
+            Use the IMPACT framework to calculate ROI, demonstrate value, and create professional 
+            business cases for your automation projects. Get real-time financial analysis as you enter your data.
+          </p>
+        </div>
+
+        {/* Key Features */}
+        <div className="grid md:grid-cols-3 gap-6 mt-12">
+          <div className="flex flex-col items-center text-center space-y-3">
+            <div className="w-12 h-12 gradient-primary rounded-lg flex items-center justify-center">
+              <Calculator className="w-6 h-6 text-white" />
+            </div>
+            <h3 className="font-semibold text-foreground">Live ROI Calculations</h3>
+            <p className="text-sm text-muted-foreground">
+              See payback periods and savings update in real-time as you complete the form
+            </p>
+          </div>
+          
+          <div className="flex flex-col items-center text-center space-y-3">
+            <div className="w-12 h-12 gradient-primary rounded-lg flex items-center justify-center">
+              <Target className="w-6 h-6 text-white" />
+            </div>
+            <h3 className="font-semibold text-foreground">IMPACT Framework</h3>
+            <p className="text-sm text-muted-foreground">
+              Structured methodology to quantify problems, define solutions, and realize impact
+            </p>
+          </div>
+          
+          <div className="flex flex-col items-center text-center space-y-3">
+            <div className="w-12 h-12 gradient-primary rounded-lg flex items-center justify-center">
+              <FileText className="w-6 h-6 text-white" />
+            </div>
+            <h3 className="font-semibold text-foreground">Professional Reports</h3>
+            <p className="text-sm text-muted-foreground">
+              AI-generated business cases with executive summaries and financial analysis
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Intent Selection */}
+      <div className="grid md:grid-cols-2 gap-6 mt-16">
+        <Card className="relative overflow-hidden hover:shadow-lg transition-shadow cursor-pointer group" 
+              onClick={onStartProposal}>
+          <div className="absolute top-0 right-0 w-32 h-32 gradient-primary opacity-10 rounded-full -translate-y-16 translate-x-16"></div>
+          <CardHeader className="space-y-3">
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-xl font-semibold">Future Automation Proposal</CardTitle>
+              <ArrowRight className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
+            </div>
+            <CardDescription className="text-base leading-relaxed">
+              Build a business case for an automation project you're planning. Calculate potential 
+              ROI and create compelling proposals for stakeholders.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+                <CheckCircle className="w-4 h-4 text-green-500" />
+                <span>ROI projections and payback calculations</span>
+              </div>
+              <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+                <CheckCircle className="w-4 h-4 text-green-500" />
+                <span>Risk assessment and mitigation planning</span>
+              </div>
+              <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+                <CheckCircle className="w-4 h-4 text-green-500" />
+                <span>Professional proposal documentation</span>
+              </div>
+            </div>
+            <Button className="w-full" size="lg">
+              Start Building Proposal
+              <ArrowRight className="w-4 h-4 ml-2" />
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card className="relative overflow-hidden hover:shadow-lg transition-shadow cursor-pointer group" 
+              onClick={onStartCaseStudy}>
+          <div className="absolute top-0 right-0 w-32 h-32 gradient-primary opacity-10 rounded-full -translate-y-16 translate-x-16"></div>
+          <CardHeader className="space-y-3">
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-xl font-semibold">Completed Automation Case Study</CardTitle>
+              <ArrowRight className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
+            </div>
+            <CardDescription className="text-base leading-relaxed">
+              Document an automation project you've already implemented. Showcase actual results 
+              and create case studies to demonstrate success.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+                <CheckCircle className="w-4 h-4 text-green-500" />
+                <span>Actual ROI and performance metrics</span>
+              </div>
+              <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+                <CheckCircle className="w-4 h-4 text-green-500" />
+                <span>Before/after impact documentation</span>
+              </div>
+              <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+                <CheckCircle className="w-4 h-4 text-green-500" />
+                <span>Professional case study reports</span>
+              </div>
+            </div>
+            <Button className="w-full" variant="outline" size="lg">
+              Create Case Study
+              <ArrowRight className="w-4 h-4 ml-2" />
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Process Overview */}
+      <div className="bg-muted/30 rounded-lg p-8 mt-16">
+        <div className="text-center space-y-4 mb-8">
+          <h2 className="text-2xl font-semibold text-foreground">How It Works</h2>
+          <p className="text-muted-foreground">Three simple phases to create your business case</p>
+        </div>
+        
+        <div className="grid md:grid-cols-3 gap-8">
+          <div className="text-center space-y-3">
+            <div className="w-8 h-8 bg-primary text-primary-foreground rounded-full flex items-center justify-center mx-auto font-semibold">
+              1
+            </div>
+            <h3 className="font-semibold text-foreground">Complete Initial Form</h3>
+            <p className="text-sm text-muted-foreground">
+              Fill out comprehensive automation details with live ROI calculations
+            </p>
+          </div>
+          
+          <div className="text-center space-y-3">
+            <div className="w-8 h-8 bg-primary text-primary-foreground rounded-full flex items-center justify-center mx-auto font-semibold">
+              2
+            </div>
+            <h3 className="font-semibold text-foreground">AI Review & Clarification</h3>
+            <p className="text-sm text-muted-foreground">
+              Roy analyzes your responses and asks targeted clarifying questions
+            </p>
+          </div>
+          
+          <div className="text-center space-y-3">
+            <div className="w-8 h-8 bg-primary text-primary-foreground rounded-full flex items-center justify-center mx-auto font-semibold">
+              3
+            </div>
+            <h3 className="font-semibold text-foreground">Professional Report</h3>
+            <p className="text-sm text-muted-foreground">
+              Generate compelling business case with executive summary and financial analysis
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -5,6 +5,7 @@ import { useToast } from "@/hooks/use-toast";
 import ChatInterface from "@/components/chat-interface";
 import FormInterface from "@/components/form-interface";
 import AIReviewInterface from "@/components/ai-review-interface";
+import LandingInterface from "@/components/landing-interface";
 import ProgressSidebar from "@/components/progress-sidebar";
 import ResultsSection from "@/components/results-section";
 import VersionInfo from "@/components/version-info";
@@ -177,8 +178,16 @@ export default function Home() {
       </header>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Render different interfaces based on current step */}
-        {(!interviewState.currentStep || interviewState.currentStep === 'form_input') && (
+        {/* Landing page for new users */}
+        {!interviewState.userIntent && (
+          <LandingInterface
+            onStartProposal={() => handleStateUpdate({ userIntent: 'proposal', currentStep: 'form_input' })}
+            onStartCaseStudy={() => handleStateUpdate({ userIntent: 'case_study', currentStep: 'form_input' })}
+          />
+        )}
+
+        {/* Form interface after user intent is selected */}
+        {interviewState.userIntent && (!interviewState.currentStep || interviewState.currentStep === 'form_input') && (
           <FormInterface
             interviewState={interviewState}
             onStateUpdate={handleStateUpdate}
