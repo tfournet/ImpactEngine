@@ -1225,34 +1225,36 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
           Complete the sections below to build your automation business case with live ROI calculations
         </p>
         
-        {/* Automation Type Selection */}
-        <div className="flex items-center justify-center gap-4 mb-6">
-          <Label className="text-sm font-medium text-slate-600 dark:text-slate-400">
-            Automation Type:
-          </Label>
-          <div className="flex gap-2">
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="radio"
-                name="automationType"
-                value="internal"
-                checked={formData.automationType === 'internal'}
-                onChange={(e) => setFormData(prev => ({ ...prev, automationType: e.target.value }))}
-                className="text-blue-600"
-              />
-              <span className="text-sm">Internal (our own processes)</span>
-            </label>
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="radio"
-                name="automationType"
-                value="external"
-                checked={formData.automationType === 'external'}
-                onChange={(e) => setFormData(prev => ({ ...prev, automationType: e.target.value }))}
-                className="text-green-600"
-              />
-              <span className="text-sm">External (client proposal)</span>
-            </label>
+        {/* Automation Type Selection - Prominent Teal Design */}
+        <div className="bg-teal-50 dark:bg-teal-900/20 border-2 border-teal-300 dark:border-teal-600 rounded-lg p-4 mb-6">
+          <div className="flex items-center justify-center gap-6">
+            <Label className="text-lg font-semibold text-teal-700 dark:text-teal-300">
+              Automation Type:
+            </Label>
+            <div className="flex gap-4">
+              <label className="flex items-center gap-3 cursor-pointer bg-white dark:bg-slate-800 px-4 py-2 rounded-lg border-2 border-teal-200 dark:border-teal-700 hover:border-teal-400 dark:hover:border-teal-500 transition-colors">
+                <input
+                  type="radio"
+                  name="automationType"
+                  value="internal"
+                  checked={formData.automationType === 'internal'}
+                  onChange={(e) => setFormData(prev => ({ ...prev, automationType: e.target.value }))}
+                  className="w-4 h-4 text-teal-600 focus:ring-teal-500"
+                />
+                <span className="font-medium text-teal-700 dark:text-teal-300">Internal (our own processes)</span>
+              </label>
+              <label className="flex items-center gap-3 cursor-pointer bg-white dark:bg-slate-800 px-4 py-2 rounded-lg border-2 border-teal-200 dark:border-teal-700 hover:border-teal-400 dark:hover:border-teal-500 transition-colors">
+                <input
+                  type="radio"
+                  name="automationType"
+                  value="external"
+                  checked={formData.automationType === 'external'}
+                  onChange={(e) => setFormData(prev => ({ ...prev, automationType: e.target.value }))}
+                  className="w-4 h-4 text-teal-600 focus:ring-teal-500"
+                />
+                <span className="font-medium text-teal-700 dark:text-teal-300">External (client proposal)</span>
+              </label>
+            </div>
           </div>
         </div>
 
