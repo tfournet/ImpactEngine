@@ -583,93 +583,92 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
               const isTangibleRisk = ['operational', 'missed_revenue', 'financial'].includes(risk.riskType);
               
               return (
-                <div key={risk.id} className="p-4 border rounded-lg bg-slate-50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-700">
-                  <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
-                    {/* Risk Type - First */}
-                    <div className="md:col-span-2">
-                      <Label className="text-xs font-medium text-slate-600 dark:text-slate-400">Risk Type</Label>
-                      <select
-                        value={risk.riskType}
-                        onChange={(e) => updateManualRisk(risk.id, 'riskType', e.target.value)}
-                        className="mt-1 w-full px-3 py-2 border rounded-md bg-background text-sm border-slate-300 dark:border-slate-600"
-                      >
-                        <option value="operational">Operational</option>
-                        <option value="missed_revenue">Missed Revenue</option>
-                        <option value="financial">Financial Loss</option>
-                        <option value="compliance">Compliance</option>
-                        <option value="security">Security</option>
-                        <option value="reputation">Reputation</option>
-                        <option value="client_satisfaction">Client Satisfaction</option>
-                        <option value="other">Other</option>
-                      </select>
-                    </div>
-                    
-                    {/* Description */}
-                    <div className="md:col-span-4">
-                      <Label className="text-xs font-medium text-slate-600 dark:text-slate-400">Description</Label>
-                      <Input
-                        placeholder={isTangibleRisk ? "e.g., Server downtime causing lost billable hours" : "e.g., Client trust damage from security incident"}
-                        value={risk.description}
-                        onChange={(e) => updateManualRisk(risk.id, 'description', e.target.value)}
-                        className="mt-1 border-slate-300 dark:border-slate-600"
-                      />
-                    </div>
-                    
-                    {/* Conditional Fields for Tangible Risks */}
-                    {isTangibleRisk ? (
-                      <>
-                        <div className="md:col-span-2">
-                          <Label className="text-xs font-medium text-slate-600 dark:text-slate-400">Frequency</Label>
-                          <Input
-                            placeholder="e.g., 2, 0.5"
-                            value={risk.frequency}
-                            onChange={(e) => updateManualRisk(risk.id, 'frequency', e.target.value)}
-                            className="mt-1 border-slate-300 dark:border-slate-600"
-                          />
-                        </div>
-                        
-                        <div className="md:col-span-2">
-                          <Label className="text-xs font-medium text-slate-600 dark:text-slate-400">Per</Label>
-                          <select
-                            value={risk.frequencyUnit}
-                            onChange={(e) => updateManualRisk(risk.id, 'frequencyUnit', e.target.value)}
-                            className="mt-1 w-full px-3 py-2 border rounded-md bg-background text-sm border-slate-300 dark:border-slate-600"
-                          >
-                            <option value="monthly">Month</option>
-                            <option value="quarterly">Quarter</option>
-                            <option value="annually">Year</option>
-                          </select>
-                        </div>
-                        
-                        <div className="md:col-span-1">
-                          <Label className="text-xs font-medium text-slate-600 dark:text-slate-400">Impact ($)</Label>
-                          <Input
-                            placeholder="e.g., 5000"
-                            value={risk.impactCost}
-                            onChange={(e) => updateManualRisk(risk.id, 'impactCost', e.target.value)}
-                            className="mt-1 border-slate-300 dark:border-slate-600"
-                          />
-                        </div>
-                      </>
-                    ) : (
-                      <div className="md:col-span-5 flex items-center">
-                        <div className="text-sm text-slate-500 dark:text-slate-400 italic">
-                          Non-financial risk - describe the qualitative impact in the description above
-                        </div>
+                <div key={risk.id} className="p-4 border rounded-lg">
+                  <div className="space-y-3">
+                    {/* First row: Risk Type and Description */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                      <div>
+                        <Label className="text-xs font-medium text-muted-foreground">Risk Type</Label>
+                        <select
+                          value={risk.riskType}
+                          onChange={(e) => updateManualRisk(risk.id, 'riskType', e.target.value)}
+                          className="mt-1 w-full px-3 py-2 border rounded-md bg-background text-sm"
+                        >
+                          <option value="operational">Operational</option>
+                          <option value="missed_revenue">Missed Revenue</option>
+                          <option value="financial">Financial Loss</option>
+                          <option value="compliance">Compliance</option>
+                          <option value="security">Security</option>
+                          <option value="reputation">Reputation</option>
+                          <option value="client_satisfaction">Client Satisfaction</option>
+                          <option value="other">Other</option>
+                        </select>
                       </div>
-                    )}
+                      
+                      <div className="md:col-span-2">
+                        <Label className="text-xs font-medium text-muted-foreground">Description</Label>
+                        <Input
+                          placeholder={isTangibleRisk ? "e.g., Server downtime causing lost billable hours" : "e.g., Client trust damage from security incident"}
+                          value={risk.description}
+                          onChange={(e) => updateManualRisk(risk.id, 'description', e.target.value)}
+                          className="mt-1"
+                        />
+                      </div>
+                    </div>
                     
-                    {/* Remove Button */}
-                    <div className="md:col-span-1 flex items-end">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => removeManualRisk(risk.id)}
-                        className="w-full flex items-center justify-center gap-2 border-slate-300 dark:border-slate-600"
-                      >
-                        <X className="w-4 h-4" />
-                      </Button>
+                    {/* Second row: Conditional fields for tangible risks + Remove button */}
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+                      {isTangibleRisk ? (
+                        <>
+                          <div>
+                            <Label className="text-xs font-medium text-muted-foreground">Frequency</Label>
+                            <Input
+                              placeholder="e.g., 2, 0.5"
+                              value={risk.frequency}
+                              onChange={(e) => updateManualRisk(risk.id, 'frequency', e.target.value)}
+                              className="mt-1"
+                            />
+                          </div>
+                          
+                          <div>
+                            <Label className="text-xs font-medium text-muted-foreground">Per</Label>
+                            <select
+                              value={risk.frequencyUnit}
+                              onChange={(e) => updateManualRisk(risk.id, 'frequencyUnit', e.target.value)}
+                              className="mt-1 w-full px-3 py-2 border rounded-md bg-background text-sm"
+                            >
+                              <option value="monthly">Month</option>
+                              <option value="quarterly">Quarter</option>
+                              <option value="annually">Year</option>
+                            </select>
+                          </div>
+                          
+                          <div>
+                            <Label className="text-xs font-medium text-muted-foreground">Impact ($)</Label>
+                            <Input
+                              placeholder="e.g., 5000"
+                              value={risk.impactCost}
+                              onChange={(e) => updateManualRisk(risk.id, 'impactCost', e.target.value)}
+                              className="mt-1"
+                            />
+                          </div>
+                        </>
+                      ) : (
+                        <div className="md:col-span-3"></div>
+                      )}
+                      
+                      {/* Remove Button */}
+                      <div className="flex items-end">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => removeManualRisk(risk.id)}
+                          className="w-full flex items-center justify-center gap-2"
+                        >
+                          <X className="w-4 h-4" />
+                        </Button>
+                      </div>
                     </div>
                   </div>
                 </div>
