@@ -1,9 +1,20 @@
 // Version management for IMPACT Business Case Builder
-export const APP_VERSION = '3.7.5';
+export const APP_VERSION = '3.7.6';
 export const VERSION_DATE = '2025-08-05';
 
 // Version history and changelog
 export const VERSION_HISTORY = [
+  {
+    version: '3.7.6',
+    date: '2025-08-05',
+    features: [
+      'Added bold text formatting throughout Executive Summary for better readability',
+      'Enhanced narrative sections with markdown-style bold formatting (**text**)',
+      'Improved visual hierarchy with bolded key financial figures and benefits',
+      'Enhanced Current State Analysis, Proposed Solution, and Financial Impact sections with formatting',
+      'Added proper HTML rendering for bold text in narrative display components'
+    ]
+  },
   {
     version: '3.7.5',
     date: '2025-08-05',

@@ -315,47 +315,47 @@ Create these sections:
 1. EXECUTIVE SUMMARY 
    Write a compelling narrative that fully details the business case with these components:
    
-   OPENING: ${data.responses?.automationType === 'internal' ? 
-     `"I'm writing to propose a solution to a problem that's not just about inefficiency, but about our identity as a strategic partner. Our current ${data.responses?.processDescription || 'process'} is holding us back. Right now, we are spending significant time on manual work that costs us $${data.calculations?.total_monthly_manual_cost || 0} in direct labor each month, plus $${data.calculations?.total_monthly_risk_cost || 0} in risk-related costs from errors and inconsistencies. All told, we have a problem worth $${(data.calculations?.total_monthly_manual_cost || 0) + (data.calculations?.total_monthly_risk_cost || 0)} every single month."` :
-     `"Thank you for discussing your ${data.responses?.processDescription || 'process'} with us. Following our conversation, we have prepared a business case that outlines a significant opportunity to enhance your business through targeted automation. Your current process carries substantial recurring costs: $${data.calculations?.total_monthly_manual_cost || 0}/month in direct labor and $${data.calculations?.total_monthly_risk_cost || 0}/month in operational risks from manual errors and delays."`
+   **OPENING:** ${data.responses?.automationType === 'internal' ? 
+     `"I'm writing to propose a solution to a problem that's not just about inefficiency, but about **our identity as a strategic partner**. Our current ${data.responses?.processDescription || 'process'} is holding us back. Right now, we are spending significant time on manual work that costs us **$${data.calculations?.total_monthly_manual_cost || 0} in direct labor** each month, plus **$${data.calculations?.total_monthly_risk_cost || 0} in risk-related costs** from errors and inconsistencies. All told, we have a problem worth **$${(data.calculations?.total_monthly_manual_cost || 0) + (data.calculations?.total_monthly_risk_cost || 0)} every single month**."` :
+     `"Thank you for discussing your ${data.responses?.processDescription || 'process'} with us. Following our conversation, we have prepared a business case that outlines a **significant opportunity** to enhance your business through targeted automation. Your current process carries substantial recurring costs: **$${data.calculations?.total_monthly_manual_cost || 0}/month in direct labor** and **$${data.calculations?.total_monthly_risk_cost || 0}/month in operational risks** from manual errors and delays."`
    }
    
-   APPROACH: "We have an opportunity to turn this liability into an asset. By investing in a targeted automation solution, we can eliminate these manual processes entirely. Our approach will be to build a robust, reliable automation that handles every step of the ${data.responses?.processDescription || 'process'} flawlessly, removing human error and ensuring consistent, timely execution every time."
+   **APPROACH:** "We have an opportunity to **turn this liability into an asset**. By investing in a targeted automation solution, we can **eliminate these manual processes entirely**. Our approach will be to build a **robust, reliable automation** that handles every step of the ${data.responses?.processDescription || 'process'} flawlessly, removing human error and ensuring **consistent, timely execution every time**."
    
-   INVESTMENT REQUIRED: "The financial commitment is straightforward and justified. For a one-time investment of $${data.calculations?.one_time_investment_cost || 0}, we will design, build, test, and deploy a comprehensive automation solution. This investment covers ${data.responses?.implementationTime || 'development'} hours of expert development time at $${data.responses?.implementationRate || 'market'}/hour, ensuring a professional-grade solution that meets all requirements."
+   **INVESTMENT REQUIRED:** "The financial commitment is **straightforward and justified**. For a one-time investment of **$${data.calculations?.one_time_investment_cost || 0}**, we will design, build, test, and deploy a comprehensive automation solution. This investment covers **${data.responses?.implementationTime || 'development'} hours of expert development time** at **$${data.responses?.implementationRate || 'market'}/hour**, ensuring a **professional-grade solution** that meets all requirements."
    
-   ONGOING OPERATIONS: "Once deployed, this automation will require minimal ongoing investment. For just $${data.calculations?.monthly_automation_cost || 0} per month in maintenance and monitoring, we ensure the system operates flawlessly. This ongoing cost covers system updates, performance monitoring, and any minor adjustments needed to maintain peak efficiency."
+   **ONGOING OPERATIONS:** "Once deployed, this automation will require **minimal ongoing investment**. For just **$${data.calculations?.monthly_automation_cost || 0} per month** in maintenance and monitoring, we ensure the system operates flawlessly. This ongoing cost covers **system updates, performance monitoring**, and any minor adjustments needed to maintain **peak efficiency**."
    
-   FINANCIAL IMPACT: "The financial case is compelling. This automation delivers $${data.calculations?.net_monthly_savings || 0} in net monthly savings, translating to $${data.calculations?.annual_savings || 0} in annual cost reduction. The project pays for itself in just ${(data.calculations?.payback_period_months || 0).toFixed(1)} months and delivers a remarkable ${data.calculations?.first_year_roi_percent || 0}% first-year return on investment."
+   **FINANCIAL IMPACT:** "The financial case is **compelling**. This automation delivers **$${data.calculations?.net_monthly_savings || 0} in net monthly savings**, translating to **$${data.calculations?.annual_savings || 0} in annual cost reduction**. The project **pays for itself in just ${(data.calculations?.payback_period_months || 0).toFixed(1)} months** and delivers a **remarkable ${data.calculations?.first_year_roi_percent || 0}% first-year return on investment**."
    
-   CLOSING: ${data.responses?.automationType === 'internal' ? 
-     `"But this isn't just about saving money. It's about what we do with the time we get back. This is our chance to reallocate our most valuable asset—our team's time—away from administrative tasks and back to the strategic, high-value work that truly drives our growth and client satisfaction."` :
-     `"This is an opportunity to not only save significant time and money but also to fundamentally improve operational efficiency and consistency. We are confident this solution will be a valuable asset that enhances your business operations while delivering exceptional returns."`
+   **CLOSING:** ${data.responses?.automationType === 'internal' ? 
+     `"But this isn't just about saving money. It's about **what we do with the time we get back**. This is our chance to **reallocate our most valuable asset—our team's time**—away from administrative tasks and back to the **strategic, high-value work** that truly drives our growth and client satisfaction."` :
+     `"This is an opportunity to not only **save significant time and money** but also to **fundamentally improve operational efficiency and consistency**. We are confident this solution will be a **valuable asset** that enhances your business operations while delivering **exceptional returns**."`
    }
 
-2. CURRENT STATE ANALYSIS 
+2. **CURRENT STATE ANALYSIS**
    Detail the I-Identify and M-Measure components:
-   - Manual process analysis showing $${data.calculations?.monthly_time_cost || 0}/month in labor costs
-   - Risk assessment identifying $${data.calculations?.total_monthly_risk_cost || 0}/month in error-related expenses
-   - Total current burden of $${data.calculations?.total_monthly_manual_cost || 0}/month affecting operational efficiency
+   - **Manual process analysis** showing **$${data.calculations?.monthly_time_cost || 0}/month in labor costs**
+   - **Risk assessment** identifying **$${data.calculations?.total_monthly_risk_cost || 0}/month in error-related expenses**
+   - **Total current burden** of **$${data.calculations?.total_monthly_manual_cost || 0}/month** affecting operational efficiency
 
-3. PROPOSED SOLUTION OVERVIEW
+3. **PROPOSED SOLUTION OVERVIEW**
    Explain P-Plan and A-Assess components:
-   - Comprehensive automation approach eliminating manual ${data.responses?.processDescription || 'process'} steps
-   - Investment requirement of $${data.calculations?.one_time_investment_cost || 0} for complete solution development
-   - Ongoing operations requiring only $${data.calculations?.monthly_automation_cost || 0}/month for maintenance and monitoring
+   - **Comprehensive automation approach** eliminating manual ${data.responses?.processDescription || 'process'} steps
+   - **Investment requirement** of **$${data.calculations?.one_time_investment_cost || 0}** for complete solution development
+   - **Ongoing operations** requiring only **$${data.calculations?.monthly_automation_cost || 0}/month** for maintenance and monitoring
 
-4. FINANCIAL IMPACT & ROI ANALYSIS
-   - Emphasize ROI prominently: "This project delivers an exceptional ${data.calculations?.first_year_roi_percent || 0}% return on investment"
-   - Monthly savings: $${data.calculations?.net_monthly_savings || 0} net benefit every month
-   - Annual impact: $${data.calculations?.annual_savings || 0} in cost reduction annually
-   - Payback timeline: Investment recovered in ${(data.calculations?.payback_period_months || 0).toFixed(1)} months
-   - Show IMPACT formula validation with specific dollar amounts demonstrating clear business value
+4. **FINANCIAL IMPACT & ROI ANALYSIS**
+   - Emphasize ROI prominently: "This project delivers an **exceptional ${data.calculations?.first_year_roi_percent || 0}% return on investment**"
+   - **Monthly savings:** **$${data.calculations?.net_monthly_savings || 0} net benefit** every month
+   - **Annual impact:** **$${data.calculations?.annual_savings || 0} in cost reduction** annually
+   - **Payback timeline:** Investment recovered in **${(data.calculations?.payback_period_months || 0).toFixed(1)} months**
+   - Show **IMPACT formula validation** with specific dollar amounts demonstrating **clear business value**
 
-5. EXECUTIVE RECOMMENDATIONS 
-   - Lead with ROI justification: "With ${data.calculations?.first_year_roi_percent || 0}% ROI, this project delivers exceptional value and should be approved immediately"
-   - Reference how the IMPACT methodology validates this as a strategic investment with measurable returns
-   - Recommend immediate implementation to begin realizing these substantial cost savings
+5. **EXECUTIVE RECOMMENDATIONS**
+   - Lead with ROI justification: "With **${data.calculations?.first_year_roi_percent || 0}% ROI**, this project delivers **exceptional value and should be approved immediately**"
+   - Reference how the **IMPACT methodology validates** this as a **strategic investment with measurable returns**
+   - Recommend **immediate implementation** to begin realizing these **substantial cost savings**
 
 Requirements:
 - MUST emphasize ROI prominently in Executive Summary and Financial Impact sections

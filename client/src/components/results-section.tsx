@@ -125,13 +125,17 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
               {narrative?.title || 'Executive Summary'}
             </CardTitle>
             {(narrative?.executiveSummary || narrative?.EXECUTIVE_SUMMARY) && (
-              <div className="text-muted-foreground text-sm mt-2 whitespace-pre-line">{
-                typeof (narrative.executiveSummary || narrative.EXECUTIVE_SUMMARY) === 'string' 
-                  ? (narrative.executiveSummary || narrative.EXECUTIVE_SUMMARY)
-                  : typeof (narrative.executiveSummary || narrative.EXECUTIVE_SUMMARY) === 'object'
-                  ? Object.values(narrative.executiveSummary || narrative.EXECUTIVE_SUMMARY).join('\n\n')
-                  : JSON.stringify(narrative.executiveSummary || narrative.EXECUTIVE_SUMMARY)
-              }</div>
+              <div className="text-muted-foreground text-sm mt-2 whitespace-pre-line prose prose-sm max-w-none"
+                   dangerouslySetInnerHTML={{
+                     __html: (typeof (narrative.executiveSummary || narrative.EXECUTIVE_SUMMARY) === 'string' 
+                       ? (narrative.executiveSummary || narrative.EXECUTIVE_SUMMARY)
+                       : typeof (narrative.executiveSummary || narrative.EXECUTIVE_SUMMARY) === 'object'
+                       ? Object.values(narrative.executiveSummary || narrative.EXECUTIVE_SUMMARY).join('\n\n')
+                       : JSON.stringify(narrative.executiveSummary || narrative.EXECUTIVE_SUMMARY))
+                       .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                       .replace(/\n/g, '<br>')
+                   }}
+              />
             )}
           </CardHeader>
           
@@ -143,15 +147,33 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
                 <div className="grid gap-4 text-sm">
                   <div>
                     <h5 className="font-medium text-foreground mb-2">Process Analysis:</h5>
-                    <p className="text-muted-foreground">{typeof narrative.currentState.process === 'string' ? narrative.currentState.process : JSON.stringify(narrative.currentState.process)}</p>
+                    <div className="text-muted-foreground prose prose-sm max-w-none"
+                         dangerouslySetInnerHTML={{
+                           __html: (typeof narrative.currentState.process === 'string' ? narrative.currentState.process : JSON.stringify(narrative.currentState.process))
+                             .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                             .replace(/\n/g, '<br>')
+                         }}
+                    />
                   </div>
                   <div>
                     <h5 className="font-medium text-foreground mb-2">Labor Costs:</h5>
-                    <p className="text-muted-foreground">{typeof narrative.currentState.costs === 'string' ? narrative.currentState.costs : JSON.stringify(narrative.currentState.costs)}</p>
+                    <div className="text-muted-foreground prose prose-sm max-w-none"
+                         dangerouslySetInnerHTML={{
+                           __html: (typeof narrative.currentState.costs === 'string' ? narrative.currentState.costs : JSON.stringify(narrative.currentState.costs))
+                             .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                             .replace(/\n/g, '<br>')
+                         }}
+                    />
                   </div>
                   <div>
                     <h5 className="font-medium text-foreground mb-2">Risk Assessment:</h5>
-                    <p className="text-muted-foreground">{typeof narrative.currentState.risks === 'string' ? narrative.currentState.risks : JSON.stringify(narrative.currentState.risks)}</p>
+                    <div className="text-muted-foreground prose prose-sm max-w-none"
+                         dangerouslySetInnerHTML={{
+                           __html: (typeof narrative.currentState.risks === 'string' ? narrative.currentState.risks : JSON.stringify(narrative.currentState.risks))
+                             .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                             .replace(/\n/g, '<br>')
+                         }}
+                    />
                   </div>
                   <div className="p-3 bg-red-500/10 border border-red-500/20 rounded">
                     <h5 className="font-medium text-red-400 mb-2">Total Current Cost:</h5>
