@@ -1,9 +1,21 @@
 // Version management for IMPACT Business Case Builder
-export const APP_VERSION = '3.7.6';
+export const APP_VERSION = '3.7.7';
 export const VERSION_DATE = '2025-08-05';
 
 // Version history and changelog
 export const VERSION_HISTORY = [
+  {
+    version: '3.7.7',
+    date: '2025-08-05',
+    features: [
+      'Enhanced Executive Summary with larger, whiter fonts and bold numbers in different colors',
+      'Removed section headers (OPENING:, APPROACH:, etc.) for cleaner narrative flow',
+      'Added special formatting for financial figures ($X in green, %X in blue, months in orange)',
+      'Fixed case study generation to open in new tab with complete formatted case study page',
+      'Improved case study styling with professional gradient design and success metrics',
+      'Enhanced narrative display with proper bold text rendering and line breaks'
+    ]
+  },
   {
     version: '3.7.6',
     date: '2025-08-05',

@@ -26,11 +26,100 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
     try {
       const response = await apiRequest('POST', `/api/interviews/${interviewState.id}/case-study`);
       
-      setCaseStudy(response);
+      // Open case study in new tab instead of just setting state
+      const caseStudyWindow = window.open('', '_blank');
+      if (!caseStudyWindow) {
+        toast({
+          title: "Popup Blocked",
+          description: "Please allow popups to view the case study in a new tab.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      const caseStudyData = response.caseStudy;
+      const calc = interviewState.calculations;
+      
+      // Create a complete case study page
+      const caseStudyHtml = `
+<!DOCTYPE html>
+<html>
+<head>
+  <title>IMPACT Automation Case Study</title>
+  <style>
+    body { font-family: 'Segoe UI', system-ui, sans-serif; line-height: 1.7; margin: 0; padding: 40px; background: linear-gradient(135deg, #1e293b 0%, #334155 100%); color: #e2e8f0; min-height: 100vh; }
+    .container { max-width: 900px; margin: 0 auto; background: rgba(30, 41, 59, 0.8); backdrop-filter: blur(10px); padding: 40px; border-radius: 16px; box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+    .header { text-align: center; margin-bottom: 40px; border-bottom: 3px solid #06b6d4; padding-bottom: 30px; }
+    .header h1 { font-size: 2.5rem; font-weight: 700; color: #06b6d4; margin: 0; text-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+    .header .subtitle { font-size: 1.2rem; color: #94a3b8; margin-top: 10px; }
+    .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin: 30px 0; }
+    .metric-card { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); padding: 25px; border-radius: 12px; text-align: center; border: 1px solid #334155; box-shadow: 0 8px 16px rgba(0,0,0,0.2); }
+    .metric-value { font-size: 2rem; font-weight: 800; margin-bottom: 8px; }
+    .metric-label { font-size: 0.9rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; }
+    .savings { color: #10b981; }
+    .roi { color: #3b82f6; }
+    .payback { color: #f59e0b; }
+    .annual { color: #8b5cf6; }
+    .section { margin: 40px 0; padding: 30px; background: rgba(15, 23, 42, 0.6); border-radius: 12px; border-left: 4px solid #06b6d4; }
+    .section-title { font-size: 1.8rem; font-weight: 600; color: #06b6d4; margin-bottom: 20px; }
+    .narrative { font-size: 1.1rem; line-height: 1.8; color: #cbd5e1; }
+    .narrative strong { color: #e2e8f0; font-weight: 600; }
+    .highlight { background: linear-gradient(135deg, #065f46 0%, #047857 100%); padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #10b981; }
+    .success-badge { display: inline-block; background: #059669; color: white; padding: 8px 16px; border-radius: 20px; font-size: 0.9rem; font-weight: 600; margin-bottom: 20px; }
+    @media print { body { background: white; color: black; } .container { box-shadow: none; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🎯 Automation Success Story</h1>
+      <div class="subtitle">IMPACT Framework Case Study: ${interviewState.responses?.processDescription || 'Business Process Automation'}</div>
+      <div class="success-badge">✅ Project Completed Successfully</div>
+    </div>
+
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-value savings">$${Math.round(calc?.net_monthly_savings || 0).toLocaleString()}</div>
+        <div class="metric-label">Monthly Savings Achieved</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value roi">${Math.round(calc?.first_year_roi_percent || 0)}%</div>
+        <div class="metric-label">Actual ROI Delivered</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value payback">${(calc?.payback_period_months || 0).toFixed(1)} mo</div>
+        <div class="metric-label">Payback Period</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value annual">$${Math.round(calc?.annual_savings || 0).toLocaleString()}</div>
+        <div class="metric-label">Annual Impact</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Project Results Summary</div>
+      <div class="narrative">
+        ${caseStudyData?.narrative || `We successfully automated the ${interviewState.responses?.processDescription || 'manual process'}, delivering exceptional results that exceeded expectations. The implementation was completed on time and budget, immediately delivering the projected savings of <strong>$${Math.round(calc?.net_monthly_savings || 0).toLocaleString()} per month</strong> while eliminating manual errors and improving operational efficiency.
+
+        <div class="highlight">
+          <strong>Key Achievement:</strong> This automation project delivered a remarkable <strong>${Math.round(calc?.first_year_roi_percent || 0)}% return on investment</strong> in the first year, paying for itself in just <strong>${(calc?.payback_period_months || 0).toFixed(1)} months</strong>.
+        </div>
+
+        The project eliminated <strong>${Math.round((calc?.monthly_time_cost || 0) / (calc?.primary_employee_hourly_rate || 1))} hours</strong> of manual work per month, allowing our team to focus on higher-value strategic activities. Error rates dropped to near zero, and process consistency improved dramatically.
+
+        This successful automation demonstrates the power of the IMPACT methodology in identifying, measuring, planning, assessing, calculating, and tracking automation opportunities that deliver real business value.`}
+      </div>
+    </div>
+  </div>
+</body>
+</html>`;
+
+      caseStudyWindow.document.write(caseStudyHtml);
+      caseStudyWindow.document.close();
       
       toast({
         title: "Case Study Generated",
-        description: "Successfully created a case study section showing completed project results!",
+        description: "Successfully opened case study in new tab showing completed project results!",
       });
     } catch (error) {
       toast({
@@ -125,14 +214,18 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
               {narrative?.title || 'Executive Summary'}
             </CardTitle>
             {(narrative?.executiveSummary || narrative?.EXECUTIVE_SUMMARY) && (
-              <div className="text-muted-foreground text-sm mt-2 whitespace-pre-line prose prose-sm max-w-none"
+              <div className="text-slate-100 dark:text-slate-100 text-base mt-4 whitespace-pre-line leading-relaxed"
                    dangerouslySetInnerHTML={{
                      __html: (typeof (narrative.executiveSummary || narrative.EXECUTIVE_SUMMARY) === 'string' 
                        ? (narrative.executiveSummary || narrative.EXECUTIVE_SUMMARY)
                        : typeof (narrative.executiveSummary || narrative.EXECUTIVE_SUMMARY) === 'object'
                        ? Object.values(narrative.executiveSummary || narrative.EXECUTIVE_SUMMARY).join('\n\n')
                        : JSON.stringify(narrative.executiveSummary || narrative.EXECUTIVE_SUMMARY))
-                       .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                       .replace(/\*\*\$([0-9,]+)\*\*/g, '<strong class="text-green-400 font-bold text-lg">$$$1</strong>')
+                       .replace(/\*\*([0-9,]+\.?[0-9]*%?)\*\*/g, '<strong class="text-blue-400 font-bold text-lg">$1</strong>')
+                       .replace(/\*\*([0-9,]+\.?[0-9]*)\s*(months?|mo)\*\*/g, '<strong class="text-orange-400 font-bold text-lg">$1 $2</strong>')
+                       .replace(/\*\*(.*?)\*\*/g, '<strong class="text-white">$1</strong>')
+                       .replace(/\*\*OPENING:\*\*|\*\*APPROACH:\*\*|\*\*INVESTMENT REQUIRED:\*\*|\*\*ONGOING OPERATIONS:\*\*|\*\*FINANCIAL IMPACT:\*\*|\*\*CLOSING:\*\*/g, '')
                        .replace(/\n/g, '<br>')
                    }}
               />
