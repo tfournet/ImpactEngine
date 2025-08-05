@@ -41,7 +41,9 @@ interface ManualRisk {
   id: string;
   description: string;
   frequency: string;
+  frequencyUnit: string;
   impactCost: string;
+  riskType: string;
 }
 
 interface FormData {
@@ -221,7 +223,9 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
       id: Math.random().toString(36).substr(2, 9),
       description: '',
       frequency: '',
-      impactCost: ''
+      frequencyUnit: 'monthly',
+      impactCost: '',
+      riskType: 'operational'
     };
     setManualRisks(prev => [...prev, newRisk]);
   };
@@ -553,33 +557,81 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
             </Button>
           </div>
           
-          <div className="space-y-2">
+          <div className="space-y-3">
             {manualRisks.map((risk) => (
-              <div key={risk.id} className="grid grid-cols-1 md:grid-cols-4 gap-2 p-3 border rounded-lg">
-                <Input
-                  placeholder="Risk description"
-                  value={risk.description}
-                  onChange={(e) => updateManualRisk(risk.id, 'description', e.target.value)}
-                />
-                <Input
-                  placeholder="How often"
-                  value={risk.frequency}
-                  onChange={(e) => updateManualRisk(risk.id, 'frequency', e.target.value)}
-                />
-                <Input
-                  placeholder="Cost impact"
-                  value={risk.impactCost}
-                  onChange={(e) => updateManualRisk(risk.id, 'impactCost', e.target.value)}
-                />
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => removeManualRisk(risk.id)}
-                  className="flex items-center gap-2"
-                >
-                  <X className="w-4 h-4" />
-                </Button>
+              <div key={risk.id} className="grid grid-cols-1 md:grid-cols-6 gap-2 p-4 border rounded-lg bg-orange-50 dark:bg-orange-950/20">
+                <div className="md:col-span-2">
+                  <Label className="text-xs font-medium text-muted-foreground">Description</Label>
+                  <Input
+                    placeholder="e.g., Data breach from incorrect permissions"
+                    value={risk.description}
+                    onChange={(e) => updateManualRisk(risk.id, 'description', e.target.value)}
+                    className="mt-1"
+                  />
+                </div>
+                
+                <div>
+                  <Label className="text-xs font-medium text-muted-foreground">Frequency</Label>
+                  <Input
+                    placeholder="e.g., 2, 0.5"
+                    value={risk.frequency}
+                    onChange={(e) => updateManualRisk(risk.id, 'frequency', e.target.value)}
+                    className="mt-1"
+                  />
+                </div>
+                
+                <div>
+                  <Label className="text-xs font-medium text-muted-foreground">Per</Label>
+                  <select
+                    value={risk.frequencyUnit}
+                    onChange={(e) => updateManualRisk(risk.id, 'frequencyUnit', e.target.value)}
+                    className="mt-1 w-full px-3 py-2 border rounded-md bg-background text-sm"
+                  >
+                    <option value="monthly">Month</option>
+                    <option value="quarterly">Quarter</option>
+                    <option value="annually">Year</option>
+                  </select>
+                </div>
+                
+                <div>
+                  <Label className="text-xs font-medium text-muted-foreground">Impact ($)</Label>
+                  <Input
+                    placeholder="e.g., 5000, 250"
+                    value={risk.impactCost}
+                    onChange={(e) => updateManualRisk(risk.id, 'impactCost', e.target.value)}
+                    className="mt-1"
+                  />
+                </div>
+                
+                <div>
+                  <Label className="text-xs font-medium text-muted-foreground">Risk Type</Label>
+                  <select
+                    value={risk.riskType}
+                    onChange={(e) => updateManualRisk(risk.id, 'riskType', e.target.value)}
+                    className="mt-1 w-full px-3 py-2 border rounded-md bg-background text-sm"
+                  >
+                    <option value="operational">Operational</option>
+                    <option value="missed_revenue">Missed Revenue</option>
+                    <option value="compliance">Compliance</option>
+                    <option value="security">Security</option>
+                    <option value="reputation">Reputation</option>
+                    <option value="financial">Financial Loss</option>
+                    <option value="client_satisfaction">Client Satisfaction</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+                
+                <div className="flex items-end">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => removeManualRisk(risk.id)}
+                    className="w-full flex items-center justify-center gap-2"
+                  >
+                    <X className="w-4 h-4" />
+                  </Button>
+                </div>
               </div>
             ))}
           </div>

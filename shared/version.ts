@@ -1,9 +1,21 @@
 // Version management for IMPACT Business Case Builder
-export const APP_VERSION = '3.2.0';
+export const APP_VERSION = '3.2.1';
 export const VERSION_DATE = '2025-08-05';
 
 // Version history and changelog
 export const VERSION_HISTORY = [
+  {
+    version: '3.2.1',
+    date: '2025-08-05',
+    features: [
+      'Enhanced Additional Specific Risks section with professional 6-column layout',
+      'Added frequency dropdown with month/quarter/year options for better precision',
+      'Added dedicated impact estimate field with $ placeholder for financial clarity',
+      'Added comprehensive Risk Type dropdown: Operational, Missed Revenue, Compliance, Security, Reputation, Financial Loss, Client Satisfaction, Other',
+      'Improved visual design with labeled fields and orange accent background',
+      'Better organized risk data collection for comprehensive business case analysis'
+    ]
+  },
   {
     version: '3.2.0',
     date: '2025-08-05',
