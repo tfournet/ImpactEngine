@@ -125,11 +125,13 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
               {narrative?.title || 'Executive Summary'}
             </CardTitle>
             {(narrative?.executiveSummary || narrative?.EXECUTIVE_SUMMARY) && (
-              <p className="text-muted-foreground text-sm mt-2">{
+              <div className="text-muted-foreground text-sm mt-2 whitespace-pre-line">{
                 typeof (narrative.executiveSummary || narrative.EXECUTIVE_SUMMARY) === 'string' 
                   ? (narrative.executiveSummary || narrative.EXECUTIVE_SUMMARY)
+                  : typeof (narrative.executiveSummary || narrative.EXECUTIVE_SUMMARY) === 'object'
+                  ? Object.values(narrative.executiveSummary || narrative.EXECUTIVE_SUMMARY).join('\n\n')
                   : JSON.stringify(narrative.executiveSummary || narrative.EXECUTIVE_SUMMARY)
-              }</p>
+              }</div>
             )}
           </CardHeader>
           

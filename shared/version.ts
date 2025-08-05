@@ -1,9 +1,20 @@
 // Version management for IMPACT Business Case Builder
-export const APP_VERSION = '3.7.4';
+export const APP_VERSION = '3.7.5';
 export const VERSION_DATE = '2025-08-05';
 
 // Version history and changelog
 export const VERSION_HISTORY = [
+  {
+    version: '3.7.5',
+    date: '2025-08-05',
+    features: [
+      'Fixed Executive Summary JSON rendering to display as formatted text with proper line breaks',
+      'Enhanced data field fallbacks to handle both camelCase and snake_case field names',
+      'Improved narrative display formatting with whitespace-pre-line for better readability',
+      'Fixed object-to-text conversion for complex narrative structures',
+      'Enhanced robustness of data field mapping in "Your Data" section'
+    ]
+  },
   {
     version: '3.7.4',
     date: '2025-08-05',
