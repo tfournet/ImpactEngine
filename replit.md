@@ -79,14 +79,14 @@ Natural language processing: Accept all common ways users express percentages an
 
 ## Testing & Quality Assurance
 
-### Comprehensive Testing Status (Last Updated: 2025-08-04)
+### Comprehensive Testing Status (Last Updated: 2025-08-05)
 - ✅ **Backend API Tests**: All endpoints functional (interview CRUD, calculations, AI chat, sharing)
 - ✅ **Live Calculations**: Real-time updates working correctly in progress sidebar
 - ✅ **Frontend Stability**: No runtime errors, null reference issues resolved
 - ✅ **End-to-End Workflows**: Complete IMPACT framework journey tested
 - ✅ **Natural Language Processing**: Percentage and time parsing working accurately
 - ✅ **Build Process**: TypeScript compilation and bundling successful
-- ✅ **Version Management**: Interactive changelog system operational (v2.3.0)
+- ✅ **Version Management**: Interactive changelog system operational (v3.2.1)
 - ✅ **Shareable URLs System**: Database persistence and sharing fully operational
 - ✅ **Enhanced PDF Export**: Professional standalone PDF reports (not website export)
 - ✅ **API Parameter Fixes**: Corrected fetch method parameter order in queryClient
@@ -100,7 +100,7 @@ When requesting testing, please ask for:
 5. **Performance Testing**: Check response times and calculation accuracy
 6. **Data Persistence Testing**: Verify database operations and shareable URLs
 
-### Key Features Validated (Last Updated: 2025-08-05 13:50 - v3.0.0)
+### Key Features Validated (Last Updated: 2025-08-05 14:15 - v3.2.1)
 - ✅ **Fixed Natural Language Error Rate Processing**: "1 in every 15 tickets" correctly converts to 6.67%
 - ✅ **Fixed Automation Cost Calculation**: Proper display of monthly automation costs ($725/month)
 - ✅ **Enhanced AI Narrative ROI Emphasis**: Business cases now prominently feature ROI metrics multiple times
@@ -131,3 +131,8 @@ When requesting testing, please ask for:
 - ✅ **End-to-End Validation**: Complete workflow from interview to shareable business case tested
 - ✅ **Professional Landing Interface**: Beautiful welcome page with intent selection and process overview
 - ✅ **Complete Workflow Validation**: Landing → Form → AI Review → Report generation fully tested and working
+- ✅ **Enhanced I Section**: Added task naming field for additional people with 5-column layout (v3.2.0)
+- ✅ **Complete M Section Rework**: Full IMPACT framework risk assessment with 5 detailed questions (v3.2.0)
+- ✅ **Enhanced P Section**: Added Additional One-Time Costs with + buttons for training/setup expenses (v3.2.0)
+- ✅ **Restructured A Section**: Ongoing Costs with timeframe dropdowns and maintenance time tracking (v3.2.0)
+- ✅ **Professional Risk Assessment**: 6-column Additional Specific Risks with frequency, impact, and type categorization (v3.2.1)
