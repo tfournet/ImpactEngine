@@ -196,7 +196,7 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
       name: "Client new employee onboarding",
       data: {
         processDescription: "Set up new employee accounts, access permissions, equipment, and system access",
-        processSteps: "1. Create AD account, 2. Add to security groups, 3. Set up email, 4. Configure software access, 5. Prepare equipment, 6. Create documentation",
+        processSteps: "1. Customer calls to request a new account, 2. Create AD account, 3. Assign to groups, 4. Have someone in accounting purchase a license, 5. Apply that license, 6. Set up email, 7. Add contact to PSA, 8. Configure software access, 9. Send welcome email",
         currentTimePerTask: "3",
         currentTimeUnit: "hours",
         taskFrequency: "12",
