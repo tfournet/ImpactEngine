@@ -149,3 +149,6 @@ When requesting testing, please ask for:
 - ✅ **Updated New Employee Use Case**: Corrected to 1hr/20 times, Help Desk Tech @ $50/hr, Account Manager for licenses @ $80/hr (v3.6.0)
 - ✅ **Comprehensive React Error Fixes**: Added object type checking for all narrative fields to prevent rendering errors (v3.6.0)
 - ✅ **Updated C Section Message**: Changed from "Live ROI" to advisor consultation message for better user expectations (v3.6.0)
+- ✅ **Comprehensive React Error Prevention**: Added type checking to ALL narrative fields to prevent "Objects are not valid as React child" errors (v3.6.1)
+- ✅ **Optional Ongoing Costs**: Made ongoing cost fields clearly optional with "(optional)" labels and updated placeholders (v3.6.1)
+- ✅ **Fixed Live Calculation Display**: Corrected "Investment Cost: $Calculating..." formatting in live calculation cards (v3.6.1)

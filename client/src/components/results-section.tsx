@@ -141,19 +141,19 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
                 <div className="grid gap-4 text-sm">
                   <div>
                     <h5 className="font-medium text-foreground mb-2">Process Analysis:</h5>
-                    <p className="text-muted-foreground">{narrative.currentState.process}</p>
+                    <p className="text-muted-foreground">{typeof narrative.currentState.process === 'string' ? narrative.currentState.process : JSON.stringify(narrative.currentState.process)}</p>
                   </div>
                   <div>
                     <h5 className="font-medium text-foreground mb-2">Labor Costs:</h5>
-                    <p className="text-muted-foreground">{narrative.currentState.costs}</p>
+                    <p className="text-muted-foreground">{typeof narrative.currentState.costs === 'string' ? narrative.currentState.costs : JSON.stringify(narrative.currentState.costs)}</p>
                   </div>
                   <div>
                     <h5 className="font-medium text-foreground mb-2">Risk Assessment:</h5>
-                    <p className="text-muted-foreground">{narrative.currentState.risks}</p>
+                    <p className="text-muted-foreground">{typeof narrative.currentState.risks === 'string' ? narrative.currentState.risks : JSON.stringify(narrative.currentState.risks)}</p>
                   </div>
                   <div className="p-3 bg-red-500/10 border border-red-500/20 rounded">
                     <h5 className="font-medium text-red-400 mb-2">Total Current Cost:</h5>
-                    <p className="text-red-300 text-sm">{narrative.currentState.totalCost}</p>
+                    <p className="text-red-300 text-sm">{typeof narrative.currentState.totalCost === 'string' ? narrative.currentState.totalCost : JSON.stringify(narrative.currentState.totalCost)}</p>
                   </div>
                 </div>
               </div>
@@ -165,15 +165,15 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
                 <div className="grid gap-4 text-sm">
                   <div>
                     <h5 className="font-medium text-foreground mb-2">Approach:</h5>
-                    <p className="text-muted-foreground">{narrative.proposedSolution.approach}</p>
+                    <p className="text-muted-foreground">{typeof narrative.proposedSolution.approach === 'string' ? narrative.proposedSolution.approach : JSON.stringify(narrative.proposedSolution.approach)}</p>
                   </div>
                   <div>
                     <h5 className="font-medium text-foreground mb-2">Investment Required:</h5>
-                    <p className="text-muted-foreground">{narrative.proposedSolution.investment}</p>
+                    <p className="text-muted-foreground">{typeof narrative.proposedSolution.investment === 'string' ? narrative.proposedSolution.investment : JSON.stringify(narrative.proposedSolution.investment)}</p>
                   </div>
                   <div>
                     <h5 className="font-medium text-foreground mb-2">Ongoing Operations:</h5>
-                    <p className="text-muted-foreground">{narrative.proposedSolution.ongoing}</p>
+                    <p className="text-muted-foreground">{typeof narrative.proposedSolution.ongoing === 'string' ? narrative.proposedSolution.ongoing : JSON.stringify(narrative.proposedSolution.ongoing)}</p>
                   </div>
                 </div>
               </div>
@@ -185,15 +185,15 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
                 <div className="grid gap-4 text-sm">
                   <div className="p-3 bg-green-500/10 border border-green-500/20 rounded">
                     <h5 className="font-medium text-green-400 mb-2">Financial Savings:</h5>
-                    <p className="text-green-300 text-sm">{narrative.impactAnalysis.savings}</p>
+                    <p className="text-green-300 text-sm">{typeof narrative.impactAnalysis.savings === 'string' ? narrative.impactAnalysis.savings : JSON.stringify(narrative.impactAnalysis.savings)}</p>
                   </div>
                   <div className="p-3 bg-blue-500/10 border border-blue-500/20 rounded">
                     <h5 className="font-medium text-blue-400 mb-2">ROI Analysis:</h5>
-                    <p className="text-blue-300 text-sm">{narrative.impactAnalysis.roi}</p>
+                    <p className="text-blue-300 text-sm">{typeof narrative.impactAnalysis.roi === 'string' ? narrative.impactAnalysis.roi : JSON.stringify(narrative.impactAnalysis.roi)}</p>
                   </div>
                   <div>
                     <h5 className="font-medium text-foreground mb-2">Additional Benefits:</h5>
-                    <p className="text-muted-foreground">{narrative.impactAnalysis.benefits}</p>
+                    <p className="text-muted-foreground">{typeof narrative.impactAnalysis.benefits === 'string' ? narrative.impactAnalysis.benefits : JSON.stringify(narrative.impactAnalysis.benefits)}</p>
                   </div>
                 </div>
               </div>
@@ -202,7 +202,7 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
             {narrative?.recommendation && (
               <div className="p-4 bg-primary/10 border border-primary/20 rounded">
                 <h4 className="font-semibold text-primary mb-2">Recommendation:</h4>
-                <p className="text-primary/90 text-sm">{narrative.recommendation}</p>
+                <p className="text-primary/90 text-sm">{typeof narrative.recommendation === 'string' ? narrative.recommendation : JSON.stringify(narrative.recommendation)}</p>
               </div>
             )}
 
@@ -213,15 +213,15 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
                 <div className="grid gap-4 text-sm">
                   <div>
                     <h5 className="font-medium text-foreground mb-2">Business Situation:</h5>
-                    <p className="text-muted-foreground">{narrative.challenge.situation}</p>
+                    <p className="text-muted-foreground">{typeof narrative.challenge.situation === 'string' ? narrative.challenge.situation : JSON.stringify(narrative.challenge.situation)}</p>
                   </div>
                   <div>
                     <h5 className="font-medium text-foreground mb-2">Problems Identified:</h5>
-                    <p className="text-muted-foreground">{narrative.challenge.problems}</p>
+                    <p className="text-muted-foreground">{typeof narrative.challenge.problems === 'string' ? narrative.challenge.problems : JSON.stringify(narrative.challenge.problems)}</p>
                   </div>
                   <div className="p-3 bg-red-500/10 border border-red-500/20 rounded">
                     <h5 className="font-medium text-red-400 mb-2">Business Impact:</h5>
-                    <p className="text-red-300 text-sm">{narrative.challenge.impact}</p>
+                    <p className="text-red-300 text-sm">{typeof narrative.challenge.impact === 'string' ? narrative.challenge.impact : JSON.stringify(narrative.challenge.impact)}</p>
                   </div>
                 </div>
               </div>
@@ -233,11 +233,11 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
                 <div className="grid gap-4 text-sm">
                   <div>
                     <h5 className="font-medium text-foreground mb-2">Implementation:</h5>
-                    <p className="text-muted-foreground">{narrative.solution.deployment}</p>
+                    <p className="text-muted-foreground">{typeof narrative.solution.deployment === 'string' ? narrative.solution.deployment : JSON.stringify(narrative.solution.deployment)}</p>
                   </div>
                   <div>
                     <h5 className="font-medium text-foreground mb-2">Operations:</h5>
-                    <p className="text-muted-foreground">{narrative.solution.operation}</p>
+                    <p className="text-muted-foreground">{typeof narrative.solution.operation === 'string' ? narrative.solution.operation : JSON.stringify(narrative.solution.operation)}</p>
                   </div>
                 </div>
               </div>
@@ -249,15 +249,15 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
                 <div className="grid gap-4 text-sm">
                   <div className="p-3 bg-green-500/10 border border-green-500/20 rounded">
                     <h5 className="font-medium text-green-400 mb-2">Delivered Savings:</h5>
-                    <p className="text-green-300 text-sm">{narrative.results.savings}</p>
+                    <p className="text-green-300 text-sm">{typeof narrative.results.savings === 'string' ? narrative.results.savings : JSON.stringify(narrative.results.savings)}</p>
                   </div>
                   <div className="p-3 bg-blue-500/10 border border-blue-500/20 rounded">
                     <h5 className="font-medium text-blue-400 mb-2">Measured ROI:</h5>
-                    <p className="text-blue-300 text-sm">{narrative.results.roi}</p>
+                    <p className="text-blue-300 text-sm">{typeof narrative.results.roi === 'string' ? narrative.results.roi : JSON.stringify(narrative.results.roi)}</p>
                   </div>
                   <div>
                     <h5 className="font-medium text-foreground mb-2">Additional Benefits:</h5>
-                    <p className="text-muted-foreground">{narrative.results.benefits}</p>
+                    <p className="text-muted-foreground">{typeof narrative.results.benefits === 'string' ? narrative.results.benefits : JSON.stringify(narrative.results.benefits)}</p>
                   </div>
                 </div>
               </div>
@@ -266,7 +266,7 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
             {narrative?.lessons && (
               <div className="p-4 bg-primary/10 border border-primary/20 rounded">
                 <h4 className="font-semibold text-primary mb-2">Key Learnings:</h4>
-                <p className="text-primary/90 text-sm">{narrative.lessons}</p>
+                <p className="text-primary/90 text-sm">{typeof narrative.lessons === 'string' ? narrative.lessons : JSON.stringify(narrative.lessons)}</p>
               </div>
             )}
 

@@ -936,7 +936,7 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
           <div className="mt-4 p-3 bg-muted/50 rounded-lg">
             <div className="text-sm font-medium text-muted-foreground mb-2">Live Calculation:</div>
             <div className="text-lg font-semibold text-foreground">
-              Investment Cost: ${calculations.one_time_investment_cost ? Math.round(calculations.one_time_investment_cost).toLocaleString() : 'Calculating...'}
+              Investment Cost: {calculations.one_time_investment_cost ? `$${Math.round(calculations.one_time_investment_cost).toLocaleString()}` : '$Calculating...'}
             </div>
             {formData.implementationTime && formData.implementationRate && (
               <div className="text-xs text-muted-foreground mt-1">
@@ -967,10 +967,10 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
       <CardContent className="space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <Label htmlFor="ongoingCostDescription">Ongoing cost description</Label>
+            <Label htmlFor="ongoingCostDescription">Ongoing cost description <span className="text-muted-foreground">(optional)</span></Label>
             <Input
               id="ongoingCostDescription"
-              placeholder="e.g., Platform licensing"
+              placeholder="e.g., Platform licensing (leave blank if none)"
               value={formData.ongoingCostDescription}
               onChange={(e) => handleInputChange('ongoingCostDescription', e.target.value)}
               className="mt-1"
@@ -978,10 +978,10 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
           </div>
           
           <div>
-            <Label htmlFor="ongoingCost">Cost amount</Label>
+            <Label htmlFor="ongoingCost">Cost amount <span className="text-muted-foreground">(optional)</span></Label>
             <Input
               id="ongoingCost"
-              placeholder="e.g., $750, $50"
+              placeholder="e.g., $750, $50 (leave blank if none)"
               value={formData.ongoingCost}
               onChange={(e) => handleInputChange('ongoingCost', e.target.value)}
               className="mt-1"
