@@ -1221,10 +1221,10 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
           Complete the sections below to build your automation business case with live ROI calculations
         </p>
         
-        {/* Auto-fill dropdown - centered and highlighted */}
-        <div className="flex flex-col items-center gap-2">
-          <Label className="text-sm font-medium text-teal-600 dark:text-teal-400">
-            Start with Common Automation Cases
+        {/* Auto-fill dropdown - single line with text and dropdown */}
+        <div className="flex items-center gap-3">
+          <Label className="text-sm font-medium text-teal-600 dark:text-teal-400 whitespace-nowrap">
+            Want to start with a common automation use case?
           </Label>
           <select
             onChange={(e) => {
@@ -1234,9 +1234,9 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
                 e.target.value = '';
               }
             }}
-            className="px-4 py-2 border-2 border-teal-300 dark:border-teal-600 rounded-lg bg-teal-600 dark:bg-teal-700 text-white text-sm min-w-72 hover:bg-teal-500 dark:hover:bg-teal-600 transition-colors"
+            className="px-4 py-2 border-2 border-teal-300 dark:border-teal-600 rounded-lg bg-teal-600 dark:bg-teal-700 text-white text-sm min-w-48 hover:bg-teal-500 dark:hover:bg-teal-600 transition-colors"
           >
-            <option value="">Select a common automation scenario...</option>
+            <option value="">Choose...</option>
             {commonUseCases.map(useCase => (
               <option key={useCase.name} value={useCase.name}>
                 {useCase.name}
