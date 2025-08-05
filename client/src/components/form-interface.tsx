@@ -881,23 +881,23 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
   );
 
   const renderCalculationsSection = () => (
-    <Card className="border-2 border-teal-200 dark:border-teal-800 bg-teal-50 dark:bg-teal-950/20">
+    <Card className="border-2 border-indigo-200 dark:border-indigo-800">
       <CardHeader>
         <div className="flex items-center gap-3">
-          <div className={`w-8 h-8 rounded-full bg-teal-500 flex items-center justify-center text-white font-bold`}>
+          <div className={`w-8 h-8 rounded-full bg-indigo-500 flex items-center justify-center text-white font-bold`}>
             C
           </div>
           <div>
             <CardTitle>Live ROI Calculations</CardTitle>
             <CardDescription>Real-time financial impact analysis</CardDescription>
           </div>
-          <Calculator className="w-5 h-5 text-teal-500 ml-auto" />
+          <Calculator className="w-5 h-5 text-indigo-500 ml-auto" />
         </div>
       </CardHeader>
       <CardContent>
         {isCalculating ? (
           <div className="flex items-center gap-2 text-muted-foreground">
-            <div className="w-4 h-4 border-2 border-teal-500 border-t-transparent rounded-full animate-spin" />
+            <div className="w-4 h-4 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
             Calculating...
           </div>
         ) : calculations.net_monthly_savings ? (

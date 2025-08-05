@@ -1,9 +1,20 @@
 // Version management for IMPACT Business Case Builder
-export const APP_VERSION = '3.2.6';
+export const APP_VERSION = '3.2.7';
 export const VERSION_DATE = '2025-08-05';
 
 // Version history and changelog
 export const VERSION_HISTORY = [
+  {
+    version: '3.2.7',
+    date: '2025-08-05',
+    features: [
+      'Fixed C section styling to match T section with consistent indigo color scheme',
+      'Updated Calculate Net Savings section to use indigo border, background, and icon colors',
+      'Removed teal background from C section for clean, consistent styling with T section',
+      'Maintained visual hierarchy while ensuring both C and T sections have matching appearance',
+      'Clarified that T is for "Tell" (not Transform) with consistent indigo styling'
+    ]
+  },
   {
     version: '3.2.6',
     date: '2025-08-05',
