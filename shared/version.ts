@@ -1,9 +1,22 @@
 // Version management for IMPACT Business Case Builder
-export const APP_VERSION = '3.5.0';
+export const APP_VERSION = '3.6.0';
 export const VERSION_DATE = '2025-08-05';
 
 // Version history and changelog
 export const VERSION_HISTORY = [
+  {
+    version: '3.6.0',
+    date: '2025-08-05',
+    features: [
+      'Enhanced Quick Fill dropdown styling with dark teal background and white text for better readability',
+      'Updated New Employee use case: 1hr/20 times, Help Desk Tech @ $50/hr, Account Manager @ $80/hr for licenses (10 min)',
+      'Removed equipment references from new employee onboarding process',
+      'Updated project costs: 20 hours @ $80/hr, 2 hours maintenance, no ongoing costs',
+      'Fixed React rendering error by adding comprehensive object type checking for all narrative fields',
+      'Changed C section message from "Live ROI" to advisor consultation message',
+      'Auto-populates additional people for new employee scenario (Account Manager for license purchases)'
+    ]
+  },
   {
     version: '3.5.0',
     date: '2025-08-05',

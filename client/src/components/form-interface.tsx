@@ -195,25 +195,25 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
     {
       name: "Client new employee onboarding",
       data: {
-        processDescription: "Set up new employee accounts, access permissions, equipment, and system access",
+        processDescription: "Set up new employee accounts, access permissions, and system access",
         processSteps: "1. Customer calls to request a new account, 2. Create AD account, 3. Assign to groups, 4. Have someone in accounting purchase a license, 5. Apply that license, 6. Set up email, 7. Add contact to PSA, 8. Configure software access, 9. Send welcome email",
-        currentTimePerTask: "3",
+        currentTimePerTask: "1",
         currentTimeUnit: "hours",
-        taskFrequency: "12",
-        primaryPersonRole: "IT Administrator",
-        primaryPersonRate: "65",
-        commonErrors: "Incorrect permissions, missing software licenses, delayed equipment setup",
+        taskFrequency: "20",
+        primaryPersonRole: "Help Desk Technician",
+        primaryPersonRate: "50",
+        commonErrors: "Incorrect permissions, missing software licenses, delayed system access",
         errorDiscovery: "New employee cannot access required systems or applications",
-        errorFrequency: "3 out of 10 times",
-        fixingErrors: "Correct permissions, procure licenses, expedite equipment setup",
+        errorFrequency: "1 out of 10 times",
+        fixingErrors: "Correct permissions, procure licenses, expedite system access",
         errorRecoveryTime: "1.5 hours",
         errorImpact: "Employee productivity delays, client billing delays, frustrated new hires",
-        implementationTime: "30",
-        implementationRate: "150",
-        ongoingCostDescription: "Identity management platform subscription",
-        ongoingCost: "75",
+        implementationTime: "20",
+        implementationRate: "80",
+        ongoingCostDescription: "",
+        ongoingCost: "",
         ongoingCostFrequency: "monthly",
-        maintenanceTimeHours: "3"
+        maintenanceTimeHours: "2"
       }
     },
     {
@@ -424,6 +424,25 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
 
   const fillCommonUseCase = (useCase: typeof commonUseCases[0]) => {
     setFormData(prev => ({ ...prev, ...useCase.data }));
+    
+    // Add additional people for new employee onboarding
+    if (useCase.name === "Client new employee onboarding") {
+      const accountManager: AdditionalPerson = {
+        id: Math.random().toString(36).substr(2, 9),
+        role: "Account Manager",
+        taskName: "Purchase licenses",
+        timePerTask: "10 minutes",
+        hourlyRate: "80"
+      };
+      setAdditionalPeople([accountManager]);
+    } else {
+      setAdditionalPeople([]);
+    }
+    
+    // Clear other dynamic lists for clean start
+    setOngoingCosts([]);
+    setOneTimeCosts([]);
+    setManualRisks([]);
   };
 
   const isFormComplete = () => {
@@ -1114,7 +1133,7 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
           </div>
         ) : (
           <div className="text-center text-muted-foreground py-8">
-            Enter process details above to see live ROI calculations
+            We'll calculate the complete ROI analysis with your advisor during the next phase
           </div>
         )}
         
@@ -1215,7 +1234,7 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
                 e.target.value = '';
               }
             }}
-            className="px-4 py-2 border-2 border-teal-300 dark:border-teal-600 rounded-lg bg-gradient-to-r from-teal-50 to-cyan-50 dark:from-teal-900/30 dark:to-cyan-900/30 text-sm min-w-72 hover:border-teal-400 dark:hover:border-teal-500 transition-colors"
+            className="px-4 py-2 border-2 border-teal-300 dark:border-teal-600 rounded-lg bg-teal-600 dark:bg-teal-700 text-white text-sm min-w-72 hover:bg-teal-500 dark:hover:bg-teal-600 transition-colors"
           >
             <option value="">Select a common automation scenario...</option>
             {commonUseCases.map(useCase => (

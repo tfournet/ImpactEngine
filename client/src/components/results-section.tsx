@@ -125,7 +125,11 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
               {narrative?.title || 'Executive Summary'}
             </CardTitle>
             {(narrative?.executiveSummary || narrative?.EXECUTIVE_SUMMARY) && (
-              <p className="text-muted-foreground text-sm mt-2">{narrative.executiveSummary || narrative.EXECUTIVE_SUMMARY}</p>
+              <p className="text-muted-foreground text-sm mt-2">{
+                typeof (narrative.executiveSummary || narrative.EXECUTIVE_SUMMARY) === 'string' 
+                  ? (narrative.executiveSummary || narrative.EXECUTIVE_SUMMARY)
+                  : JSON.stringify(narrative.executiveSummary || narrative.EXECUTIVE_SUMMARY)
+              }</p>
             )}
           </CardHeader>
           
@@ -272,35 +276,35 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
                 {narrative?.EXECUTIVE_SUMMARY && (
                   <div>
                     <h4 className="font-semibold text-foreground mb-2">Executive Summary</h4>
-                    <p className="text-muted-foreground">{narrative.EXECUTIVE_SUMMARY}</p>
+                    <p className="text-muted-foreground">{typeof narrative.EXECUTIVE_SUMMARY === 'string' ? narrative.EXECUTIVE_SUMMARY : JSON.stringify(narrative.EXECUTIVE_SUMMARY)}</p>
                   </div>
                 )}
                 
                 {narrative?.CURRENT_STATE_ANALYSIS && (
                   <div>
                     <h4 className="font-semibold text-foreground mb-2">Current State Analysis</h4>
-                    <p className="text-muted-foreground">{narrative.CURRENT_STATE_ANALYSIS}</p>
+                    <p className="text-muted-foreground">{typeof narrative.CURRENT_STATE_ANALYSIS === 'string' ? narrative.CURRENT_STATE_ANALYSIS : JSON.stringify(narrative.CURRENT_STATE_ANALYSIS)}</p>
                   </div>
                 )}
                 
                 {narrative?.PROPOSED_SOLUTION && (
                   <div>
                     <h4 className="font-semibold text-foreground mb-2">Proposed Solution</h4>
-                    <p className="text-muted-foreground">{narrative.PROPOSED_SOLUTION}</p>
+                    <p className="text-muted-foreground">{typeof narrative.PROPOSED_SOLUTION === 'string' ? narrative.PROPOSED_SOLUTION : JSON.stringify(narrative.PROPOSED_SOLUTION)}</p>
                   </div>
                 )}
                 
                 {narrative?.FINANCIAL_IMPACT && (
                   <div>
                     <h4 className="font-semibold text-foreground mb-2">Financial Impact</h4>
-                    <p className="text-muted-foreground">{narrative.FINANCIAL_IMPACT}</p>
+                    <p className="text-muted-foreground">{typeof narrative.FINANCIAL_IMPACT === 'string' ? narrative.FINANCIAL_IMPACT : JSON.stringify(narrative.FINANCIAL_IMPACT)}</p>
                   </div>
                 )}
                 
                 {narrative?.RECOMMENDATIONS && (
                   <div className="p-4 bg-primary/10 border border-primary/20 rounded">
                     <h4 className="font-semibold text-primary mb-2">Recommendations</h4>
-                    <p className="text-primary/90 text-sm">{narrative.RECOMMENDATIONS}</p>
+                    <p className="text-primary/90 text-sm">{typeof narrative.RECOMMENDATIONS === 'string' ? narrative.RECOMMENDATIONS : JSON.stringify(narrative.RECOMMENDATIONS)}</p>
                   </div>
                 )}
               </div>

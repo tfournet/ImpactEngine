@@ -145,3 +145,7 @@ When requesting testing, please ask for:
 - ✅ **Simplified P Section**: Removed time unit dropdown, always uses hours for consistency (v3.5.0)
 - ✅ **Fixed React Rendering Error**: Added object type checking to prevent "Objects are not valid as React child" errors (v3.5.0)
 - ✅ **Auto-Fill Feature**: Added Quick Fill dropdown with 4 common MSP use cases (alphabetically sorted) for rapid testing (v3.5.0)
+- ✅ **Enhanced Quick Fill Styling**: Dark teal background with white text for better readability and professional appearance (v3.6.0)
+- ✅ **Updated New Employee Use Case**: Corrected to 1hr/20 times, Help Desk Tech @ $50/hr, Account Manager for licenses @ $80/hr (v3.6.0)
+- ✅ **Comprehensive React Error Fixes**: Added object type checking for all narrative fields to prevent rendering errors (v3.6.0)
+- ✅ **Updated C Section Message**: Changed from "Live ROI" to advisor consultation message for better user expectations (v3.6.0)
