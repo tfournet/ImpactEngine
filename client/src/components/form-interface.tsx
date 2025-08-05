@@ -19,6 +19,7 @@ interface FormInterfaceProps {
 interface AdditionalPerson {
   id: string;
   role: string;
+  taskName: string;
   timePerTask: string;
   hourlyRate: string;
 }
@@ -53,9 +54,11 @@ interface FormData {
   primaryPersonRate: string;
   
   // M - Measure Manual Risk  
-  errorRate: string;
-  riskDescription: string;
-  riskImpactCost: string;
+  commonErrors: string;
+  errorDiscovery: string;
+  errorFrequency: string;
+  fixingErrors: string;
+  errorImpact: string;
   
   // P - Project Investment
   implementationTime: string;
@@ -130,9 +133,11 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
     taskFrequency: '',
     primaryPersonRole: '',
     primaryPersonRate: '',
-    errorRate: '',
-    riskDescription: '',
-    riskImpactCost: '',
+    commonErrors: '',
+    errorDiscovery: '',
+    errorFrequency: '',
+    fixingErrors: '',
+    errorImpact: '',
     implementationTime: '',
     implementationCost: '',
     ongoingCostDescription: '',
@@ -155,6 +160,7 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
     const newPerson: AdditionalPerson = {
       id: Math.random().toString(36).substr(2, 9),
       role: '',
+      taskName: '',
       timePerTask: '',
       hourlyRate: ''
     };
@@ -236,7 +242,7 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
       case 'identify':
         return !!(formData.processDescription && formData.currentTimePerTask && formData.taskFrequency && formData.primaryPersonRole && formData.primaryPersonRate);
       case 'measure':
-        return !!(formData.errorRate || manualRisks.length > 0);
+        return !!(formData.commonErrors && formData.errorFrequency);
       case 'project':
         return !!(formData.implementationTime && formData.implementationCost);
       case 'account':
@@ -276,7 +282,11 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
             process_steps: formData.processSteps,
             current_time_per_task: formData.currentTimePerTask,
             task_frequency: formData.taskFrequency,
-            error_rate: formData.errorRate,
+            common_errors: formData.commonErrors,
+            error_discovery: formData.errorDiscovery,
+            error_frequency: formData.errorFrequency,
+            fixing_errors: formData.fixingErrors,
+            error_impact: formData.errorImpact,
             primary_person_role: formData.primaryPersonRole,
             primary_person_rate: formData.primaryPersonRate,
             ongoing_cost: formData.ongoingCost,
@@ -284,8 +294,6 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
             maintenance_time_hours: formData.maintenanceTimeHours,
             implementation_time: formData.implementationTime,
             implementation_cost: formData.implementationCost,
-            risk_description: formData.riskDescription,
-            risk_impact_cost: formData.riskImpactCost,
             additional_people: additionalPeople,
             ongoing_costs: ongoingCosts,
             one_time_costs: oneTimeCosts,
@@ -420,34 +428,41 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
             </Button>
           </div>
           
-          {additionalPeople.map((person) => (
-            <div key={person.id} className="grid grid-cols-1 md:grid-cols-4 gap-2 p-3 border rounded-lg">
-              <Input
-                placeholder="Role (e.g., Manager)"
-                value={person.role}
-                onChange={(e) => updatePerson(person.id, 'role', e.target.value)}
-              />
-              <Input
-                placeholder="Time per task"
-                value={person.timePerTask}
-                onChange={(e) => updatePerson(person.id, 'timePerTask', e.target.value)}
-              />
-              <Input
-                placeholder="Hourly rate"
-                value={person.hourlyRate}
-                onChange={(e) => updatePerson(person.id, 'hourlyRate', e.target.value)}
-              />
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => removePerson(person.id)}
-                className="flex items-center gap-2"
-              >
-                <X className="w-4 h-4" />
-              </Button>
-            </div>
-          ))}
+          <div className="space-y-2">
+            {additionalPeople.map((person) => (
+              <div key={person.id} className="grid grid-cols-1 md:grid-cols-5 gap-2 p-3 border rounded-lg">
+                <Input
+                  placeholder="Role (e.g., Manager)"
+                  value={person.role}
+                  onChange={(e) => updatePerson(person.id, 'role', e.target.value)}
+                />
+                <Input
+                  placeholder="Task they do"
+                  value={person.taskName}
+                  onChange={(e) => updatePerson(person.id, 'taskName', e.target.value)}
+                />
+                <Input
+                  placeholder="Time per task"
+                  value={person.timePerTask}
+                  onChange={(e) => updatePerson(person.id, 'timePerTask', e.target.value)}
+                />
+                <Input
+                  placeholder="Hourly rate"
+                  value={person.hourlyRate}
+                  onChange={(e) => updatePerson(person.id, 'hourlyRate', e.target.value)}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => removePerson(person.id)}
+                  className="flex items-center gap-2"
+                >
+                  <X className="w-4 h-4" />
+                </Button>
+              </div>
+            ))}
+          </div>
         </div>
       </CardContent>
     </Card>
@@ -462,26 +477,70 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
           </div>
           <div>
             <CardTitle>Measure Manual Risk</CardTitle>
-            <CardDescription>Assess errors, rework, and risk costs</CardDescription>
+            <CardDescription>Explore the types of errors that occur and their impact</CardDescription>
           </div>
           {completedSections.has('measure') && <CheckCircle2 className="w-5 h-5 text-green-500 ml-auto" />}
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
         <div>
-          <Label htmlFor="errorRate">Overall error rate</Label>
+          <Label htmlFor="commonErrors">What kinds of mistakes or errors typically happen when this process is done manually?</Label>
+          <Textarea
+            id="commonErrors"
+            placeholder="e.g., Wrong permissions assigned, Typos in email addresses, Forgetting to add to security groups, Missing steps in checklist"
+            value={formData.commonErrors}
+            onChange={(e) => handleInputChange('commonErrors', e.target.value)}
+            className="mt-1"
+          />
+        </div>
+
+        <div>
+          <Label htmlFor="errorDiscovery">How do you usually find out when these errors have occurred?</Label>
+          <Textarea
+            id="errorDiscovery"
+            placeholder="e.g., User calls saying they can't access something, Monthly audit reveals discrepancies, Client complains about billing issues"
+            value={formData.errorDiscovery}
+            onChange={(e) => handleInputChange('errorDiscovery', e.target.value)}
+            className="mt-1"
+          />
+        </div>
+
+        <div>
+          <Label htmlFor="errorFrequency">Thinking about the last few months, how often do these types of errors happen?</Label>
           <Input
-            id="errorRate"
-            placeholder="e.g., 8%, 1 in 10, rarely, about half the time"
-            value={formData.errorRate}
-            onChange={(e) => handleInputChange('errorRate', e.target.value)}
+            id="errorFrequency"
+            placeholder="e.g., About 1 in every 10 times, Maybe 20% of the time, Rarely, but when they do it's a big problem"
+            value={formData.errorFrequency}
+            onChange={(e) => handleInputChange('errorFrequency', e.target.value)}
+            className="mt-1"
+          />
+        </div>
+
+        <div>
+          <Label htmlFor="fixingErrors">When an error is discovered, what does it typically take to fix it?</Label>
+          <Textarea
+            id="fixingErrors"
+            placeholder="e.g., Quick 5-minute fix, Usually takes an hour to research and correct, Sometimes requires calling the client and explaining"
+            value={formData.fixingErrors}
+            onChange={(e) => handleInputChange('fixingErrors', e.target.value)}
+            className="mt-1"
+          />
+        </div>
+
+        <div>
+          <Label htmlFor="errorImpact">Beyond the time to fix errors, what other impacts do these mistakes have?</Label>
+          <Textarea
+            id="errorImpact"
+            placeholder="e.g., Upset clients, Lost billable time, Security concerns, Team has to work overtime, Lost revenue opportunities"
+            value={formData.errorImpact}
+            onChange={(e) => handleInputChange('errorImpact', e.target.value)}
             className="mt-1"
           />
         </div>
 
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <Label className="text-base font-medium">Specific Manual Risks</Label>
+            <Label className="text-base font-medium">Additional Specific Risks (Optional)</Label>
             <Button
               type="button"
               variant="outline"
@@ -525,29 +584,6 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
             ))}
           </div>
         </div>
-
-        {manualRisks.length === 0 && (
-          <div>
-            <Label htmlFor="riskDescription">General risk description</Label>
-            <Textarea
-              id="riskDescription"
-              placeholder="e.g., Invoice errors delay payments and damage client relationships"
-              value={formData.riskDescription}
-              onChange={(e) => handleInputChange('riskDescription', e.target.value)}
-              className="mt-1"
-            />
-            <div className="mt-2">
-              <Label htmlFor="riskImpactCost">Risk impact cost</Label>
-              <Input
-                id="riskImpactCost"
-                placeholder="e.g., $3000 per month from delayed payments"
-                value={formData.riskImpactCost}
-                onChange={(e) => handleInputChange('riskImpactCost', e.target.value)}
-                className="mt-1"
-              />
-            </div>
-          </div>
-        )}
       </CardContent>
     </Card>
   );
@@ -845,7 +881,7 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
       </div>
 
       <div className="text-center text-sm text-muted-foreground">
-        Required: Process identification and automation costs • Optional: Additional people, risks, and maintenance costs
+        Required: Process identification and ongoing costs • Optional: Additional people, risks, and one-time costs
       </div>
     </div>
   );
