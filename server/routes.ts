@@ -769,18 +769,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Calculate business case metrics (for form interface)
+  // Calculate business case metrics (for direct calculation requests)
   app.post('/api/interviews/:id/calculate', async (req, res) => {
     try {
       const interviewId = req.params.id;
-      const { responses } = req.body;
+      const data = req.body;
 
-      // Get updated calculations
-      const calculations = IMPACTCalculator.calculate(responses);
+      console.log('🧮 Calculate route called for interview:', interviewId);
+      console.log('🧮 Request body keys:', Object.keys(data || {}));
+      
+      if (!data || Object.keys(data).length === 0) {
+        console.log('❌ No data provided for calculation');
+        return res.status(400).json({ error: 'No calculation data provided' });
+      }
+
+      // Get updated calculations - handle both direct data and responses wrapper
+      const calculationData = data.responses || data;
+      const calculations = IMPACTCalculator.calculate(calculationData);
+      console.log('✅ Calculations completed:', Object.keys(calculations));
       
       // Store updated responses and calculations
       const updatedInterview = await storage.updateInterview(interviewId, {
-        responses: { ...responses },
+        responses: calculationData,
         calculations
       });
 
@@ -791,7 +801,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       console.error('Calculation error:', error);
-      res.status(500).json({ error: 'Failed to calculate business metrics' });
+      console.error('Error stack:', error.stack);
+      res.status(500).json({ error: 'Failed to calculate business metrics', details: error.message });
     }
   });
 

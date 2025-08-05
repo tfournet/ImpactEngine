@@ -139,7 +139,11 @@ export default function AIReviewInterface({ interviewState, onStateUpdate, onCom
   };
 
   const handleGenerateReport = async () => {
-    if (!interviewState.id) return;
+    if (!interviewState.id) {
+      console.error('No interview ID available');
+      addMessage("Error: No interview session found. Please try starting over.", 'bot');
+      return;
+    }
     
     setIsGeneratingReport(true);
     
@@ -148,24 +152,30 @@ export default function AIReviewInterface({ interviewState, onStateUpdate, onCom
       addMessage("Perfect! I'm now generating your comprehensive business case report. This includes the executive summary, detailed analysis, and financial projections. Please wait while I create your professional narrative...", 'bot');
       
       // Generate the comprehensive narrative
-      await apiRequest('POST', `/api/interviews/${interviewState.id}/narrative`);
+      console.log('Generating narrative for interview:', interviewState.id);
+      const narrativeResponse = await apiRequest('POST', `/api/interviews/${interviewState.id}/narrative`);
+      console.log('Narrative generation response:', narrativeResponse);
       
       // Mark the interview as complete
       const updatedState = { 
         ...interviewState, 
         isComplete: true,
-        currentPhase: 'complete' as const
+        currentPhase: 4, // Complete phase
+        currentStep: 'complete' as const
       };
       onStateUpdate(updatedState);
       
       // Show completion message
       addMessage("Your business case report has been generated successfully! You'll now see the complete analysis with all sections populated.", 'bot');
       
-      // Navigate to results
-      onComplete();
+      // Navigate to results with a small delay to ensure state update
+      setTimeout(() => {
+        onComplete();
+      }, 500);
+      
     } catch (error) {
       console.error('Failed to generate report:', error);
-      addMessage("I encountered an error generating your report. Please try again.", 'bot');
+      addMessage(`I encountered an error generating your report: ${error.message || 'Unknown error'}. Please try again.`, 'bot');
     } finally {
       setIsGeneratingReport(false);
     }
@@ -322,11 +332,20 @@ export default function AIReviewInterface({ interviewState, onStateUpdate, onCom
                     </div>
                   </div>
                   
-                  {interviewState.calculations.roi_percentage && (
+                  {interviewState.calculations.first_year_roi_percent && (
                     <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-                      <div className="text-sm font-medium text-blue-700 dark:text-blue-300">ROI</div>
+                      <div className="text-sm font-medium text-blue-700 dark:text-blue-300">First Year ROI</div>
                       <div className="text-lg font-bold text-blue-800 dark:text-blue-200">
-                        {Math.round(interviewState.calculations.roi_percentage)}%
+                        {Math.round(interviewState.calculations.first_year_roi_percent)}%
+                      </div>
+                    </div>
+                  )}
+                  
+                  {interviewState.calculations.payback_period_months && (
+                    <div className="p-3 bg-orange-50 dark:bg-orange-900/20 rounded-lg">
+                      <div className="text-sm font-medium text-orange-700 dark:text-orange-300">Payback Period</div>
+                      <div className="text-lg font-bold text-orange-800 dark:text-orange-200">
+                        {interviewState.calculations.payback_period_months.toFixed(1)} months
                       </div>
                     </div>
                   )}
@@ -341,14 +360,35 @@ export default function AIReviewInterface({ interviewState, onStateUpdate, onCom
               </div>
               
               <div className="space-y-2 text-sm">
-                <div className="font-medium">Primary Person:</div>
+                <div className="font-medium">Time Per Task:</div>
                 <div className="text-muted-foreground text-xs">
-                  {(interviewState.responses?.primaryPersonRole || interviewState.responses?.primary_person_role || 'Not provided')} - ${(interviewState.responses?.primaryPersonRate || interviewState.responses?.primary_person_rate || 'Rate not provided')}/hr
+                  {interviewState.calculations?.manual_time_per_task ? `${interviewState.calculations.manual_time_per_task} minutes` : 'Not calculated'}
                 </div>
               </div>
               
               <div className="space-y-2 text-sm">
-                <div className="font-medium">Automation Cost:</div>
+                <div className="font-medium">Task Frequency:</div>
+                <div className="text-muted-foreground text-xs">
+                  {interviewState.calculations?.task_frequency_per_month ? `${interviewState.calculations.task_frequency_per_month} times/month` : 'Not calculated'}
+                </div>
+              </div>
+              
+              <div className="space-y-2 text-sm">
+                <div className="font-medium">Primary Person:</div>
+                <div className="text-muted-foreground text-xs">
+                  {(interviewState.responses?.primaryPersonRole || 'Not provided')} - ${(interviewState.responses?.primaryPersonRate || 'Rate not provided')}/hr
+                </div>
+              </div>
+              
+              <div className="space-y-2 text-sm">
+                <div className="font-medium">Implementation Cost:</div>
+                <div className="text-muted-foreground text-xs">
+                  {interviewState.calculations?.one_time_investment_cost ? `$${Math.round(interviewState.calculations.one_time_investment_cost)}` : 'Not calculated'}
+                </div>
+              </div>
+              
+              <div className="space-y-2 text-sm">
+                <div className="font-medium">Monthly Automation Cost:</div>
                 <div className="text-muted-foreground text-xs">
                   {interviewState.calculations?.monthly_automation_cost ? `$${Math.round(interviewState.calculations.monthly_automation_cost)}/month` : 'Not calculated'}
                 </div>

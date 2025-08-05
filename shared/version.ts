@@ -1,9 +1,22 @@
 // Version management for IMPACT Business Case Builder
-export const APP_VERSION = '3.8.1';
+export const APP_VERSION = '3.8.2';
 export const VERSION_DATE = '2025-08-05';
 
 // Version history and changelog
 export const VERSION_HISTORY = [
+  {
+    version: '3.8.2',
+    date: '2025-08-05',
+    features: [
+      'Fixed data references in AI Review "Your Data" screen to show correct calculation values',
+      'Enhanced Generate Report button with proper error handling and state management',
+      'Added comprehensive unit testing suite for IMPACT Calculator and AI Service',
+      'Created integration tests for complete business case generation workflows',
+      'Added E2E testing framework with pre-built automation examples',
+      'Fixed TypeScript errors and improved data validation',
+      'Enhanced loading states and progress indicators throughout the application'
+    ]
+  },
   {
     version: '3.8.1',
     date: '2025-08-05',
