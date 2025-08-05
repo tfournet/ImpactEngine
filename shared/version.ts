@@ -1,9 +1,19 @@
 // Version management for IMPACT Business Case Builder
-export const APP_VERSION = '3.2.7';
+export const APP_VERSION = '3.2.8';
 export const VERSION_DATE = '2025-08-05';
 
 // Version history and changelog
 export const VERSION_HISTORY = [
+  {
+    version: '3.2.8',
+    date: '2025-08-05',
+    features: [
+      'Removed "New: Form-Based Interface with Live Calculations" badge from landing page',
+      'Cleaned up hero section by removing promotional badge',
+      'Streamlined landing interface for cleaner, more professional appearance',
+      'Simplified header layout focusing on core value proposition'
+    ]
+  },
   {
     version: '3.2.7',
     date: '2025-08-05',

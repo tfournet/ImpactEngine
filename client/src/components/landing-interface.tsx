@@ -14,9 +14,6 @@ export default function LandingInterface({ onStartProposal, onStartCaseStudy }: 
       {/* Hero Section */}
       <div className="text-center space-y-6">
         <div className="space-y-4">
-          <Badge variant="outline" className="px-4 py-2 text-sm font-medium">
-            ✨ New: Form-Based Interface with Live Calculations
-          </Badge>
           <h1 className="text-4xl md:text-5xl font-bold text-foreground">
             Build Compelling 
             <span className="gradient-text"> Automation Business Cases</span>
