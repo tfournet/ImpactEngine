@@ -1,9 +1,22 @@
 // Version management for IMPACT Business Case Builder
-export const APP_VERSION = '3.2.9';
+export const APP_VERSION = '3.3.0';
 export const VERSION_DATE = '2025-08-05';
 
 // Version history and changelog
 export const VERSION_HISTORY = [
+  {
+    version: '3.3.0',
+    date: '2025-08-05',
+    features: [
+      'Added live calculations to all IMPACT framework cards (I, M, P, A, C, T sections)',
+      'Enhanced P section with strict validation: separate hours/rate fields with time unit dropdown',
+      'Added error recovery time field to M section for comprehensive risk assessment',
+      'Fixed AI Review infinite loop by simplifying response validation (accept most answers)',
+      'Resolved all TypeScript/LSP errors in backend (parseTimeToMinutes function, error handling)',
+      'Enhanced form interface with real-time ROI updates on each card for immediate feedback',
+      'Improved user experience with dynamic calculation displays during form completion'
+    ]
+  },
   {
     version: '3.2.9',
     date: '2025-08-05',

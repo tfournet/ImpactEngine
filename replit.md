@@ -100,7 +100,7 @@ When requesting testing, please ask for:
 5. **Performance Testing**: Check response times and calculation accuracy
 6. **Data Persistence Testing**: Verify database operations and shareable URLs
 
-### Key Features Validated (Last Updated: 2025-08-05 14:15 - v3.2.1)
+### Key Features Validated (Last Updated: 2025-08-05 15:00 - v3.3.0)
 - ✅ **Fixed Natural Language Error Rate Processing**: "1 in every 15 tickets" correctly converts to 6.67%
 - ✅ **Fixed Automation Cost Calculation**: Proper display of monthly automation costs ($725/month)
 - ✅ **Enhanced AI Narrative ROI Emphasis**: Business cases now prominently feature ROI metrics multiple times
@@ -137,3 +137,7 @@ When requesting testing, please ask for:
 - ✅ **Restructured A Section**: Ongoing Costs with timeframe dropdowns and maintenance time tracking (v3.2.0)
 - ✅ **Professional Risk Assessment**: 6-column Additional Specific Risks with frequency, impact, and type categorization (v3.2.1)
 - ✅ **Backend Calculation Engine Fixes**: Fixed field name compatibility and static method references for form integration (v3.2.6)
+- ✅ **Live Calculations on Every Card**: Real-time ROI updates added to all IMPACT framework sections (v3.3.0)
+- ✅ **Enhanced P Section Validation**: Strict hourly rate fields with time unit dropdowns for accurate cost calculation (v3.3.0)
+- ✅ **AI Review Optimization**: Fixed infinite loops by accepting reasonable user responses without over-validation (v3.3.0)
+- ✅ **Complete TypeScript Compliance**: All LSP errors resolved with proper error handling and utility functions (v3.3.0)

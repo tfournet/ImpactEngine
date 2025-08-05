@@ -61,10 +61,13 @@ interface FormData {
   errorDiscovery: string;
   errorFrequency: string;
   fixingErrors: string;
+  errorRecoveryTime: string;
   errorImpact: string;
   
   // P - Project Investment
   implementationTime: string;
+  implementationTimeUnit: string;
+  implementationRate: string;
   implementationCost: string;
   
   // A - Account for Ongoing Costs
@@ -140,8 +143,11 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
     errorDiscovery: '',
     errorFrequency: '',
     fixingErrors: '',
+    errorRecoveryTime: '',
     errorImpact: '',
     implementationTime: '',
+    implementationTimeUnit: 'hours',
+    implementationRate: '',
     implementationCost: '',
     ongoingCostDescription: '',
     ongoingCost: '',
@@ -489,6 +495,21 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
             ))}
           </div>
         </div>
+        
+        {/* Live Calculations for I section */}
+        {(formData.currentTimePerTask && formData.taskFrequency && formData.primaryPersonRate) && (
+          <div className="mt-4 p-3 bg-muted/50 rounded-lg">
+            <div className="text-sm font-medium text-muted-foreground mb-2">Live Calculation:</div>
+            <div className="text-lg font-semibold text-foreground">
+              Monthly Manual Cost: ${calculations.monthly_time_cost ? Math.round(calculations.monthly_time_cost).toLocaleString() : 'Calculating...'}
+            </div>
+            {calculations.monthly_time_cost && (
+              <div className="text-xs text-muted-foreground mt-1">
+                {formData.taskFrequency} tasks/month × {formData.currentTimePerTask} × ${formData.primaryPersonRate}/hour
+              </div>
+            )}
+          </div>
+        )}
       </CardContent>
     </Card>
   );
@@ -548,6 +569,17 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
             placeholder="e.g., Quick 5-minute fix, Usually takes an hour to research and correct, Sometimes requires calling the client and explaining"
             value={formData.fixingErrors}
             onChange={(e) => handleInputChange('fixingErrors', e.target.value)}
+            className="mt-1"
+          />
+        </div>
+
+        <div>
+          <Label htmlFor="errorRecoveryTime">How long does it take to recover from these errors (from discovery to fully resolved)?</Label>
+          <Input
+            id="errorRecoveryTime"
+            placeholder="e.g., 2 hours total, Half a day to investigate and fix, 30 minutes including client communication"
+            value={formData.errorRecoveryTime}
+            onChange={(e) => handleInputChange('errorRecoveryTime', e.target.value)}
             className="mt-1"
           />
         </div>
@@ -676,6 +708,21 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
             })}
           </div>
         </div>
+        
+        {/* Live Calculations for M section */}
+        {(formData.errorFrequency && formData.fixingErrors && formData.primaryPersonRate) && (
+          <div className="mt-4 p-3 bg-muted/50 rounded-lg">
+            <div className="text-sm font-medium text-muted-foreground mb-2">Live Calculation:</div>
+            <div className="text-lg font-semibold text-foreground">
+              Monthly Risk Cost: ${calculations.total_monthly_risk_cost ? Math.round(calculations.total_monthly_risk_cost).toLocaleString() : 'Calculating...'}
+            </div>
+            {calculations.total_monthly_risk_cost && (
+              <div className="text-xs text-muted-foreground mt-1">
+                Error rate: {formData.errorFrequency} | Recovery time: {formData.errorRecoveryTime || formData.fixingErrors}
+              </div>
+            )}
+          </div>
+        )}
       </CardContent>
     </Card>
   );
@@ -695,12 +742,12 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div>
-            <Label htmlFor="implementationTime">Implementation time</Label>
+            <Label htmlFor="implementationTime">Hours required</Label>
             <Input
               id="implementationTime"
-              placeholder="e.g., 60 hours, 3 weeks"
+              placeholder="e.g., 60, 120"
               value={formData.implementationTime}
               onChange={(e) => handleInputChange('implementationTime', e.target.value)}
               className="mt-1"
@@ -708,10 +755,35 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
           </div>
           
           <div>
-            <Label htmlFor="implementationCost">Implementation cost</Label>
+            <Label htmlFor="implementationTimeUnit">Time unit</Label>
+            <select
+              id="implementationTimeUnit"
+              value={formData.implementationTimeUnit || 'hours'}
+              onChange={(e) => handleInputChange('implementationTimeUnit', e.target.value)}
+              className="mt-1 w-full px-3 py-2 border rounded-md bg-background"
+            >
+              <option value="hours">Hours</option>
+              <option value="days">Days</option>
+              <option value="weeks">Weeks</option>
+            </select>
+          </div>
+          
+          <div>
+            <Label htmlFor="implementationRate">Hourly cost</Label>
+            <Input
+              id="implementationRate"
+              placeholder="e.g., 150, 200"
+              value={formData.implementationRate}
+              onChange={(e) => handleInputChange('implementationRate', e.target.value)}
+              className="mt-1"
+            />
+          </div>
+          
+          <div>
+            <Label htmlFor="implementationCost">Total cost</Label>
             <Input
               id="implementationCost"
-              placeholder="e.g., $7500, $150/hour"
+              placeholder="e.g., 7500 (auto-calculated)"
               value={formData.implementationCost}
               onChange={(e) => handleInputChange('implementationCost', e.target.value)}
               className="mt-1"
@@ -760,6 +832,21 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
             ))}
           </div>
         </div>
+        
+        {/* Live Calculations for P section */}
+        {(formData.implementationTime && formData.implementationRate) && (
+          <div className="mt-4 p-3 bg-muted/50 rounded-lg">
+            <div className="text-sm font-medium text-muted-foreground mb-2">Live Calculation:</div>
+            <div className="text-lg font-semibold text-foreground">
+              Investment Cost: ${calculations.one_time_investment_cost ? Math.round(calculations.one_time_investment_cost).toLocaleString() : 'Calculating...'}
+            </div>
+            {formData.implementationTime && formData.implementationRate && (
+              <div className="text-xs text-muted-foreground mt-1">
+                {formData.implementationTime} hours × ${formData.implementationRate}/hour = ${(parseFloat(formData.implementationTime) * parseFloat(formData.implementationRate)).toLocaleString()}
+              </div>
+            )}
+          </div>
+        )}
       </CardContent>
     </Card>
   );
@@ -876,6 +963,21 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
             ))}
           </div>
         </div>
+        
+        {/* Live Calculations for A section */}
+        {(formData.ongoingCost && formData.maintenanceTimeHours && formData.primaryPersonRate) && (
+          <div className="mt-4 p-3 bg-muted/50 rounded-lg">
+            <div className="text-sm font-medium text-muted-foreground mb-2">Live Calculation:</div>
+            <div className="text-lg font-semibold text-foreground">
+              Monthly Automation Cost: ${calculations.monthly_automation_cost ? Math.round(calculations.monthly_automation_cost).toLocaleString() : 'Calculating...'}
+            </div>
+            {calculations.monthly_automation_cost && (
+              <div className="text-xs text-muted-foreground mt-1">
+                Platform: ${formData.ongoingCost} + Maintenance: {formData.maintenanceTimeHours}h × ${formData.primaryPersonRate}/h
+              </div>
+            )}
+          </div>
+        )}
       </CardContent>
     </Card>
   );
@@ -932,6 +1034,22 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
             Enter process details above to see live ROI calculations
           </div>
         )}
+        
+        {/* Live Calculations for C section */}
+        {(calculations.monthly_time_cost && calculations.monthly_automation_cost) && (
+          <div className="mt-4 p-3 bg-muted/50 rounded-lg">
+            <div className="text-sm font-medium text-muted-foreground mb-2">Live Calculation Summary:</div>
+            <div className="text-lg font-semibold text-foreground">
+              Total Monthly Manual Cost: ${(calculations.monthly_time_cost + (calculations.total_monthly_risk_cost || 0))} 
+            </div>
+            <div className="text-lg font-semibold text-foreground">
+              Total Monthly Automation Cost: ${calculations.monthly_automation_cost}
+            </div>
+            <div className="text-lg font-semibold text-green-600">
+              Net Savings: ${calculations.net_monthly_savings ? Math.round(calculations.net_monthly_savings).toLocaleString() : 'Calculating...'}
+            </div>
+          </div>
+        )}
       </CardContent>
     </Card>
   );
@@ -953,6 +1071,27 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
         <div className="text-center text-muted-foreground py-8">
           Complete the sections above to unlock your transformation action plan and detailed business case report
         </div>
+        
+        {/* Live Calculations for T section */}
+        {(calculations.net_monthly_savings && calculations.first_year_roi_percent) && (
+          <div className="mt-4 p-3 bg-muted/50 rounded-lg">
+            <div className="text-sm font-medium text-muted-foreground mb-2">Final Business Case Metrics:</div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <div className="text-lg font-semibold text-foreground">
+                  ${Math.round(calculations.annual_savings || 0).toLocaleString()}/year
+                </div>
+                <div className="text-xs text-muted-foreground">Annual Savings</div>
+              </div>
+              <div>
+                <div className="text-lg font-semibold text-foreground">
+                  {Math.round(calculations.first_year_roi_percent)}% ROI
+                </div>
+                <div className="text-xs text-muted-foreground">Return on Investment</div>
+              </div>
+            </div>
+          </div>
+        )}
       </CardContent>
     </Card>
   );

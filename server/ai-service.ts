@@ -69,20 +69,17 @@ export class AIService {
   } {
     const cleanResponse = response.toLowerCase().trim();
     
-    // Check for extremely vague or non-responsive answers
-    const vagueResponses = [
-      'i don\'t know', 'not sure', 'maybe', 'possibly', 'idk', 'unsure',
-      'hard to say', 'unclear', 'not really', 'sort of', 'kind of',
-      'whatever', 'anything', 'something', 'nothing', 'no idea'
-    ];
-    
-    if (vagueResponses.some(vague => cleanResponse.includes(vague)) && cleanResponse.length < 25) {
+    // Accept any response that contains basic information - avoid being too strict
+    if (cleanResponse.length < 3) {
       return {
         isValid: false,
-        reason: 'Response is too vague or indicates uncertainty',
-        reaskQuestion: this.generateClarificationQuestion(question, 'vague')
+        reason: 'Response too short',
+        reaskQuestion: this.generateClarificationQuestion(question, 'short')
       };
     }
+    
+    // Don't be overly strict about vague responses - accept contextual answers
+    return { isValid: true };
     
     // Check for time-related questions
     if (question.toLowerCase().includes('time') || question.toLowerCase().includes('hour') || question.toLowerCase().includes('minute')) {

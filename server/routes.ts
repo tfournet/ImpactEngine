@@ -5,6 +5,36 @@ import { insertInterviewSchema, CalculationSchema, type Calculations } from "@sh
 import { z } from "zod";
 import { AIService } from "./ai-service";
 
+// Utility function to parse time strings to minutes
+function parseTimeToMinutes(timeStr: string): number {
+  if (!timeStr) return 0;
+  
+  const str = timeStr.toLowerCase();
+  let totalMinutes = 0;
+  
+  // Handle hours and minutes combined (e.g., "1.5 hours", "90 minutes")
+  const hourMatch = str.match(/(\d+(?:\.\d+)?)\s*(?:hours?|hrs?|h)/);
+  const minuteMatch = str.match(/(\d+(?:\.\d+)?)\s*(?:minutes?|mins?|m)/);
+  
+  if (hourMatch) {
+    totalMinutes += parseFloat(hourMatch[1]) * 60;
+  }
+  
+  if (minuteMatch) {
+    totalMinutes += parseFloat(minuteMatch[1]);
+  }
+  
+  // If no time unit specified, assume it's a number representing minutes
+  if (!hourMatch && !minuteMatch) {
+    const numberMatch = str.match(/(\d+(?:\.\d+)?)/);
+    if (numberMatch) {
+      totalMinutes = parseFloat(numberMatch[1]);
+    }
+  }
+  
+  return totalMinutes;
+}
+
 // IMPACT Framework calculation engine
 class IMPACTCalculator {
   static generateFormulaExplanations(data: any, calc: Calculations): string[] {
@@ -157,7 +187,7 @@ class IMPACTCalculator {
           const personRate = person.hourlyRate;
           
           if (personTime && personRate) {
-            const personMinutes = IMPACTCalculator.parseTimeToMinutes(personTime.toString());
+            const personMinutes = parseTimeToMinutes(personTime.toString());
             const personHourlyRate = parseFloat(personRate.toString().replace(/[$\/hour]/g, ''));
             const personMonthlyTime = (personMinutes / 60) * calc.task_frequency_per_month!;
             const personMonthlyCost = personMonthlyTime * personHourlyRate;
@@ -342,7 +372,7 @@ class IMPACTCalculator {
     
     // Calculate maintenance costs
     if (maintenanceTimeField && maintenanceRateField) {
-      const maintenanceMinutes = IMPACTCalculator.parseTimeToMinutes(maintenanceTimeField.toString());
+      const maintenanceMinutes = parseTimeToMinutes(maintenanceTimeField.toString());
       const maintenanceHours = maintenanceMinutes / 60;
       const maintenanceRate = parseFloat(maintenanceRateField.toString().replace(/[$\/hour]/g, ''));
       totalMonthlyCost += maintenanceHours * maintenanceRate;
