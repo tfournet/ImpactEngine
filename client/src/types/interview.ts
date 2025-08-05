@@ -8,6 +8,7 @@ export interface InterviewState {
   responses: Record<string, string>;
   calculations: Calculations;
   isComplete: boolean;
+  narrative?: string;
 }
 
 export interface Calculations {
@@ -40,6 +41,7 @@ export interface Calculations {
   annual_savings?: number;
   payback_period_months?: number;
   first_year_roi_percent?: number;
+  roi_percentage?: number;
 }
 
 export interface ChatMessage {

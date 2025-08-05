@@ -524,6 +524,96 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Calculate business case metrics (for form interface)
+  app.post('/api/interviews/:id/calculate', async (req, res) => {
+    try {
+      const interviewId = req.params.id;
+      const { responses } = req.body;
+
+      // Get updated calculations
+      const calculations = IMPACTCalculator.calculate(responses);
+      
+      // Store updated responses and calculations
+      const updatedInterview = await storage.updateInterview(interviewId, {
+        responses: { ...responses },
+        calculations
+      });
+
+      res.json({ 
+        success: true, 
+        calculations,
+        interview: updatedInterview
+      });
+    } catch (error) {
+      console.error('Calculation error:', error);
+      res.status(500).json({ error: 'Failed to calculate business metrics' });
+    }
+  });
+
+  // AI Review endpoint for form-based interface
+  app.post('/api/interviews/:id/ai-review', async (req, res) => {
+    try {
+      const interviewId = req.params.id;
+      const { userResponse } = req.body;
+      
+      const interview = await storage.getInterview(interviewId);
+      if (!interview) {
+        return res.status(404).json({ error: 'Interview not found' });
+      }
+
+      // Sample clarification questions
+      const clarificationQuestions = [
+        "Could you provide more detail about the error rate? For example, what percentage of tasks need to be redone or corrected?",
+        "Regarding the implementation time - is this the time to build the automation, or does it include testing and deployment?",
+        "For the maintenance cost, does this include monitoring, updates, and ongoing support?",
+        "When you mention additional people involved, could you specify their roles and typical time contribution?",
+        "Are there any compliance or security requirements that might affect the automation approach?",
+        "What's the typical cost impact when errors occur in this process?"
+      ];
+
+      if (userResponse) {
+        // Use AI service to analyze response clarity
+        const needsClarification = AIService.analyzeResponseClarity(userResponse, 'process');
+        
+        if (needsClarification) {
+          const clarificationQuestion = AIService.generateClarificationQuestion('process', userResponse);
+          return res.json({
+            needsClarification: true,
+            clarificationQuestion
+          });
+        } else {
+          return res.json({
+            needsClarification: false,
+            complete: true
+          });
+        }
+      } else {
+        // Initial review
+        const responses = interview.responses || {};
+        const missingInfo = [];
+        
+        if (!responses.error_rate) missingInfo.push('error rate');
+        if (!responses.risk_description && !responses.risk_impact_cost) missingInfo.push('risk assessment');
+        if (!responses.maintenance_cost) missingInfo.push('ongoing maintenance costs');
+        
+        if (missingInfo.length > 0) {
+          const question = `I notice we could use more detail on ${missingInfo[0]}. ${clarificationQuestions[0]}`;
+          return res.json({
+            questions: [question]
+          });
+        } else {
+          return res.json({
+            questions: [],
+            complete: true
+          });
+        }
+      }
+    } catch (error) {
+      console.error('AI Review error:', error);
+      res.status(500).json({ error: 'Failed to process AI review' });
+    }
+  });
+
   // Complete interview
   app.patch("/api/interviews/:id/complete", async (req, res) => {
     try {

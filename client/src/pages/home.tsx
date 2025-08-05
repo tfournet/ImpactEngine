@@ -3,6 +3,8 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import ChatInterface from "@/components/chat-interface";
+import FormInterface from "@/components/form-interface";
+import AIReviewInterface from "@/components/ai-review-interface";
 import ProgressSidebar from "@/components/progress-sidebar";
 import ResultsSection from "@/components/results-section";
 import VersionInfo from "@/components/version-info";
@@ -175,32 +177,55 @@ export default function Home() {
       </header>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 h-[calc(100vh-12rem)]">
-          {/* Main Chat Interface */}
-          <div className="lg:col-span-3 h-full">
-            <ChatInterface
-              interviewState={interviewState}
-              onStateUpdate={handleStateUpdate}
-              onComplete={handleComplete}
-              onReset={handleReset}
-            />
-          </div>
+        {/* Render different interfaces based on current step */}
+        {(!interviewState.currentStep || interviewState.currentStep === 'form_input') && (
+          <FormInterface
+            interviewState={interviewState}
+            onStateUpdate={handleStateUpdate}
+            onFormComplete={() => handleStateUpdate({ currentStep: 'ai_review', currentPhase: 3 })}
+          />
+        )}
+        
+        {interviewState.currentStep === 'ai_review' && (
+          <AIReviewInterface
+            interviewState={interviewState}
+            onStateUpdate={handleStateUpdate}
+            onComplete={handleComplete}
+          />
+        )}
+        
+        {interviewState.currentStep === 'chat_mode' && (
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 h-[calc(100vh-12rem)]">
+            {/* Original Chat Interface for legacy support */}
+            <div className="lg:col-span-3 h-full">
+              <ChatInterface
+                interviewState={interviewState}
+                onStateUpdate={handleStateUpdate}
+                onComplete={handleComplete}
+                onReset={handleReset}
+              />
+            </div>
 
-          {/* Sidebar with Progress and Summary */}
-          <div className="lg:col-span-1 h-full overflow-y-auto">
-            <ProgressSidebar
+            {/* Sidebar with Progress and Summary */}
+            <div className="lg:col-span-1 h-full overflow-y-auto">
+              <ProgressSidebar
+                interviewState={interviewState}
+                onReset={handleReset}
+                narrative={narrative}
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Results Section - only show if completed */}
+        {interviewState.currentStep === 'complete' && (
+          <div className="mt-8">
+            <ResultsSection 
               interviewState={interviewState}
-              onReset={handleReset}
               narrative={narrative}
             />
           </div>
-        </div>
-
-        {/* Results Section */}
-        <ResultsSection 
-          interviewState={interviewState}
-          narrative={narrative}
-        />
+        )}
       </div>
 
       {/* Footer */}
