@@ -1,22 +1,40 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { FileText, FileSpreadsheet, Share, DollarSign, Calendar, TrendingUp, Copy } from "lucide-react";
+import { FileText, FileSpreadsheet, Share, DollarSign, Calendar, TrendingUp, Copy, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import type { InterviewState } from "@/types/interview";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 interface ResultsSectionProps {
   interviewState: InterviewState;
   narrative: any;
+  isLoadingNarrative?: boolean;
 }
 
-export default function ResultsSection({ interviewState, narrative }: ResultsSectionProps) {
+export default function ResultsSection({ interviewState, narrative, isLoadingNarrative = false }: ResultsSectionProps) {
   const calc = interviewState.calculations;
   const { toast } = useToast();
   const [caseStudy, setCaseStudy] = useState<any>(null);
   const [isGeneratingCaseStudy, setIsGeneratingCaseStudy] = useState(false);
+  const [isNarrativeComplete, setIsNarrativeComplete] = useState(false);
+
+  // Monitor narrative completion
+  useEffect(() => {
+    if (narrative && !isLoadingNarrative) {
+      // Check if we have the main narrative sections
+      const hasExecutiveSummary = narrative.executiveSummary || narrative.EXECUTIVE_SUMMARY;
+      const hasBusinessCase = narrative.BUSINESS_CASE_ANALYSIS || narrative.currentStateAnalysis;
+      const hasSolution = narrative.PROPOSED_SOLUTION || narrative.proposedSolution;
+      const hasRecommendations = narrative.RECOMMENDATIONS || narrative.recommendations;
+      const hasFinancialImpact = narrative.FINANCIAL_IMPACT || narrative.financialImpact;
+      
+      if (hasExecutiveSummary && (hasBusinessCase || hasSolution || hasRecommendations || hasFinancialImpact)) {
+        setIsNarrativeComplete(true);
+      }
+    }
+  }, [narrative, isLoadingNarrative]);
 
   const handleConvertToCaseStudy = async () => {
     if (!interviewState.id) return;
@@ -210,9 +228,22 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
         {/* Business Case Narrative */}
         <Card className="bg-card border-border mb-6">
           <CardHeader>
-            <CardTitle className="text-foreground">
+            <CardTitle className="text-foreground flex items-center gap-2">
               {narrative?.title || 'Executive Summary'}
+              {(isLoadingNarrative || !isNarrativeComplete) && (
+                <Loader2 className="h-4 w-4 animate-spin text-primary" />
+              )}
             </CardTitle>
+            
+            {/* Loading state */}
+            {isLoadingNarrative && !narrative && (
+              <div className="flex items-center gap-3 mt-4 p-4 bg-primary/10 rounded-lg">
+                <Loader2 className="h-5 w-5 animate-spin text-primary" />
+                <span className="text-primary">Generating comprehensive business case narrative...</span>
+              </div>
+            )}
+            
+            {/* Executive Summary */}
             {(narrative?.executiveSummary || narrative?.EXECUTIVE_SUMMARY) && (
               <div className="text-slate-100 dark:text-slate-100 text-base mt-4 whitespace-pre-line leading-relaxed"
                    dangerouslySetInnerHTML={{
@@ -229,6 +260,16 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
                        .replace(/\n/g, '<br>')
                    }}
               />
+            )}
+            
+            {/* Partial loading indicators */}
+            {!isNarrativeComplete && narrative && (
+              <div className="mt-4 p-3 bg-yellow-500/10 border border-yellow-500/20 rounded-lg">
+                <div className="flex items-center gap-2 text-yellow-400 text-sm">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span>Completing narrative sections...</span>
+                </div>
+              </div>
             )}
           </CardHeader>
           
@@ -384,6 +425,19 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
               <div className="p-4 bg-primary/10 border border-primary/20 rounded">
                 <h4 className="font-semibold text-primary mb-2">Key Learnings:</h4>
                 <p className="text-primary/90 text-sm">{typeof narrative.lessons === 'string' ? narrative.lessons : JSON.stringify(narrative.lessons)}</p>
+              </div>
+            )}
+
+            {/* Show loading state or narrative sections */}
+            {(isLoadingNarrative || !isNarrativeComplete) && !narrative && (
+              <div className="space-y-4">
+                <div className="flex items-center gap-3 p-6 bg-primary/10 rounded-lg">
+                  <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                  <div>
+                    <h4 className="font-semibold text-primary">Generating Business Case Narrative</h4>
+                    <p className="text-primary/80 text-sm">Creating comprehensive analysis with executive summary, business case, solution overview, and financial projections...</p>
+                  </div>
+                </div>
               </div>
             )}
 

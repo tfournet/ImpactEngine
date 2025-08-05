@@ -139,29 +139,33 @@ export default function AIReviewInterface({ interviewState, onStateUpdate, onCom
   };
 
   const handleGenerateReport = async () => {
+    if (!interviewState.id) return;
+    
     setIsGeneratingReport(true);
     
     try {
-      // Generate the business case narrative
-      const response = await apiRequest('POST', `/api/interviews/${interviewState.id}/narrative`);
-
-      onStateUpdate({ 
-        currentStep: 'complete',
-        currentPhase: 3
-      });
+      // Show generating message
+      addMessage("Perfect! I'm now generating your comprehensive business case report. This includes the executive summary, detailed analysis, and financial projections. Please wait while I create your professional narrative...", 'bot');
       
-      addMessage(
-        "🎉 Your professional business case report has been generated! You can view it in the results section below.",
-        'bot'
-      );
+      // Generate the comprehensive narrative
+      await apiRequest('POST', `/api/interviews/${interviewState.id}/narrative`);
       
+      // Mark the interview as complete
+      const updatedState = { 
+        ...interviewState, 
+        isComplete: true,
+        currentPhase: 'complete' as const
+      };
+      onStateUpdate(updatedState);
+      
+      // Show completion message
+      addMessage("Your business case report has been generated successfully! You'll now see the complete analysis with all sections populated.", 'bot');
+      
+      // Navigate to results
       onComplete();
     } catch (error) {
-      console.error('Error generating report:', error);
-      addMessage(
-        "I encountered an issue generating your report. Please try again or contact support if the problem persists.",
-        'bot'
-      );
+      console.error('Failed to generate report:', error);
+      addMessage("I encountered an error generating your report. Please try again.", 'bot');
     } finally {
       setIsGeneratingReport(false);
     }

@@ -1,9 +1,21 @@
 // Version management for IMPACT Business Case Builder
-export const APP_VERSION = '3.8.0';
+export const APP_VERSION = '3.8.1';
 export const VERSION_DATE = '2025-08-05';
 
 // Version history and changelog
 export const VERSION_HISTORY = [
+  {
+    version: '3.8.1',
+    date: '2025-08-05',
+    features: [
+      'Added comprehensive loading spinners and indicators throughout business case generation',
+      'Fixed business case loading issue - now shows immediate loading state with proper spinners',
+      'Enhanced narrative completion monitoring with better progress indicators',
+      'Improved AI Review interface with better feedback messages',
+      'Added loading states while narrative sections are being generated',
+      'Enhanced user experience with clear progress communication during report generation'
+    ]
+  },
   {
     version: '3.8.0',
     date: '2025-08-05',

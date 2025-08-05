@@ -233,6 +233,7 @@ export default function Home() {
             <ResultsSection 
               interviewState={interviewState}
               narrative={narrative}
+              isLoadingNarrative={generateNarrativeMutation.isPending}
             />
           </div>
         )}
