@@ -85,9 +85,13 @@ class IMPACTCalculator {
     const calc: Calculations = {};
     
     // Phase 1: Quantify the Problem - Identify Manual Costs
-    if (data.manual_time_per_task && data.task_frequency_per_month && data.primary_employee_hourly_rate) {
+    const timeField = data.manual_time_per_task || data.current_time_per_task;
+    const frequencyField = data.task_frequency_per_month || data.task_frequency;
+    const rateField = data.primary_employee_hourly_rate || data.primary_person_rate;
+    
+    if (timeField && frequencyField && rateField) {
       // Parse conversational time input
-      const timeInput = data.manual_time_per_task.toLowerCase();
+      const timeInput = timeField.toLowerCase();
       let minutes = 0;
       
       // Extract hours and minutes from conversational input
@@ -112,11 +116,13 @@ class IMPACTCalculator {
       calc.manual_time_per_task = minutes;
       
       // Use AI service to convert frequency to monthly values (handles daily/weekly inputs)
-      const frequencyConversion = AIService.convertFrequencyToMonthly(data.task_frequency_per_month.toString());
+      const frequencyConversion = AIService.convertFrequencyToMonthly(frequencyField.toString());
       calc.task_frequency_per_month = frequencyConversion.value;
-      console.log(`Frequency conversion: "${data.task_frequency_per_month}" -> ${frequencyConversion.value} (${frequencyConversion.explanation})`);
+      console.log(`Frequency conversion: "${frequencyField}" -> ${frequencyConversion.value} (${frequencyConversion.explanation})`);
       
-      calc.primary_employee_hourly_rate = parseFloat(data.primary_employee_hourly_rate);
+      // Parse hourly rate from various formats ($25/hour, $25, 25)
+      const rateString = rateField.toString().replace(/[$\/hour]/g, '');
+      calc.primary_employee_hourly_rate = parseFloat(rateString);
       
       // Calculate primary person time costs (convert minutes to hours)
       calc.monthly_time_cost = (calc.manual_time_per_task / 60) * calc.task_frequency_per_month * calc.primary_employee_hourly_rate;
@@ -307,7 +313,7 @@ class IMPACTCalculator {
     }
     
     // Phase 2: Define the Solution - Account for Automation Costs (new format)
-    if (data.platform_costs || data.maintenance_hours || data.additional_monthly_costs) {
+    if (data.platform_costs || data.maintenance_hours || data.additional_monthly_costs || data.automation_cost) {
       let automationTotal = 0;
       
       // Platform costs
@@ -333,6 +339,13 @@ class IMPACTCalculator {
         const additionalCost = parseFloat(data.additional_monthly_costs);
         automationTotal += additionalCost;
         console.log(`Additional costs: $${additionalCost}`);
+      }
+      
+      // Direct automation cost (from form interface)
+      if (data.automation_cost && !isNaN(parseFloat(data.automation_cost.toString().replace(/[$\/month]/g, '')))) {
+        const autoCost = parseFloat(data.automation_cost.toString().replace(/[$\/month]/g, ''));
+        automationTotal += autoCost;
+        console.log(`Automation cost: $${autoCost}`);
       }
       
       calc.monthly_automation_cost = automationTotal;
