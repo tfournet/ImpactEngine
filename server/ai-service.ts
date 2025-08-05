@@ -322,16 +322,12 @@ T - Timeline: ${data.calculations?.payback_period_months || 0} months payback, $
 Create these sections:
 
 1. EXECUTIVE SUMMARY 
-   Generate a compelling, personalized executive summary using the actual data provided. Create a dynamic narrative that:
+   Generate a concise, compelling executive summary using the actual data provided. Keep this short and focused - approximately 2 paragraphs maximum. Create a dynamic narrative that:
    
-   - Opens with the specific process being automated (${data.responses?.processDescription})
-   - References the actual time spent (${data.calculations?.manual_time_per_task} minutes per task, ${data.calculations?.task_frequency_per_month} times monthly)
-   - Mentions the specific role involved (${data.responses?.primaryPersonRole})
-   - Uses the exact financial figures for impact (**$${data.calculations?.net_monthly_savings}** monthly savings, **${data.calculations?.first_year_roi_percent}%** ROI, **${(data.calculations?.payback_period_months || 0).toFixed(1)} months** payback)
-   - References actual error rates and risks mentioned (${data.responses?.errorFrequency}, ${data.responses?.commonErrors})
-   - Mentions the implementation approach (${data.responses?.implementationTime} hours at **$${data.responses?.implementationRate}**/hour)
-   
-   Write this as a flowing, compelling business narrative without section headers. Make it specific to this exact automation project using the real data provided. Avoid generic language and em-dashes. Focus on the transformation from current manual inefficiencies to automated efficiency using the specific numbers and process details provided.
+   - Opens with the specific process being automated (${data.responses?.processDescription}) and its current inefficiencies
+   - Briefly mentions the transformation opportunity without detailed financial figures (save numbers for Business Case Analysis and Financial Analysis sections)
+   - References the automation approach and strategic value
+   - Emphasizes the business opportunity and automation culture benefits
    
    Apply Rewst voice guidelines:
    - Emphasize building a "culture of automation" and automation maturity
@@ -339,17 +335,17 @@ Create these sections:
    - Use community-focused approach emphasizing differentiation through automation
    - Bridge technical capability with business outcomes
    - Show how this automation solves real business problems
-   - Reference automation best practices and strategic value
    
-   The tone should be ${data.responses?.automationType === 'internal' ? 'internal proposal focused on strategic partnership, team efficiency, and automation culture' : 'client-facing business case emphasizing operational improvement, ROI, and automation differentiation'}.
+   The tone should be ${data.responses?.automationType === 'internal' ? 'internal proposal focused on strategic partnership, team efficiency, and automation culture' : 'client-facing business case emphasizing operational improvement and automation differentiation'}.
    
-   Generate approximately 3-4 paragraphs that tell the complete story of this specific automation opportunity using Rewst's automation-focused perspective.
+   Keep this section brief and high-level - the detailed numbers will be covered in later sections.
 
-2. **CURRENT STATE ANALYSIS**
+2. **BUSINESS CASE ANALYSIS**
    Detail the I-Identify and M-Measure components:
-   - **Manual process analysis** showing **$${data.calculations?.monthly_time_cost || 0}/month in labor costs**
-   - **Risk assessment** identifying **$${data.calculations?.total_monthly_risk_cost || 0}/month in error-related expenses**
-   - **Total current burden** of **$${data.calculations?.total_monthly_manual_cost || 0}/month** affecting operational efficiency
+   - **Current process analysis** showing specific time spent (${data.calculations?.manual_time_per_task} minutes per task, ${data.calculations?.task_frequency_per_month} times monthly)
+   - **Role involvement** and current inefficiencies (${data.responses?.primaryPersonRole})
+   - **Error patterns** and frequency (${data.responses?.errorFrequency}, ${data.responses?.commonErrors})
+   - **Implementation approach** (${data.responses?.implementationTime} hours at **$${data.responses?.implementationRate}**/hour)
 
 3. **PROPOSED SOLUTION OVERVIEW**
    Explain P-Plan and A-Assess components:
@@ -357,17 +353,21 @@ Create these sections:
    - **Investment requirement** of **$${data.calculations?.one_time_investment_cost || 0}** for complete solution development
    - **Ongoing operations** requiring only **$${data.calculations?.monthly_automation_cost || 0}/month** for maintenance and monitoring
 
-4. **FINANCIAL IMPACT & ROI ANALYSIS**
+4. **EXECUTIVE RECOMMENDATIONS**
+   - Lead with business justification and automation culture benefits
+   - Reference how the **IMPACT methodology validates** this as a **strategic investment with measurable returns**
+   - Recommend **immediate implementation** to begin building automation maturity
+   - Emphasize strategic value beyond just cost savings
+
+5. **FINANCIAL IMPACT & ROI ANALYSIS** (Move to bottom)
    - Emphasize ROI prominently: "This project delivers an **exceptional ${data.calculations?.first_year_roi_percent || 0}% return on investment**"
+   - **Manual process costs:** **$${data.calculations?.monthly_time_cost || 0}/month in labor costs**
+   - **Risk assessment:** **$${data.calculations?.total_monthly_risk_cost || 0}/month in error-related expenses**
+   - **Total current burden:** **$${data.calculations?.total_monthly_manual_cost || 0}/month** affecting operational efficiency
    - **Monthly savings:** **$${data.calculations?.net_monthly_savings || 0} net benefit** every month
    - **Annual impact:** **$${data.calculations?.annual_savings || 0} in cost reduction** annually
    - **Payback timeline:** Investment recovered in **${(data.calculations?.payback_period_months || 0).toFixed(1)} months**
    - Show **IMPACT formula validation** with specific dollar amounts demonstrating **clear business value**
-
-5. **EXECUTIVE RECOMMENDATIONS**
-   - Lead with ROI justification: "With **${data.calculations?.first_year_roi_percent || 0}% ROI**, this project delivers **exceptional value and should be approved immediately**"
-   - Reference how the **IMPACT methodology validates** this as a **strategic investment with measurable returns**
-   - Recommend **immediate implementation** to begin realizing these **substantial cost savings**
 
 Requirements:
 - MUST emphasize ROI prominently in Executive Summary and Financial Impact sections

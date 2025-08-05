@@ -155,13 +155,13 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
     return "text-red-600";
   };
 
-  // Show results if interview has calculations and narrative (even if not marked complete)
-  if (!narrative && !interviewState.calculations?.net_monthly_savings) {
+  // Show results if interview has calculations (even if narrative is still loading)
+  if (!interviewState.calculations?.net_monthly_savings) {
     return null;
   }
 
   return (
-    <Card className="mt-8">
+    <Card className="mt-8 max-w-6xl mx-auto">
       <CardHeader className="gradient-primary text-white">
         <CardTitle className="text-xl">Your IMPACT Business Case</CardTitle>
         <p className="text-white/80">Complete ROI analysis and narrative</p>
@@ -387,41 +387,61 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
               </div>
             )}
 
-            {/* Current AI format fallback */}
-            {!narrative?.currentState && !narrative?.challenge && (narrative?.EXECUTIVE_SUMMARY || narrative?.CURRENT_STATE_ANALYSIS || narrative?.PROPOSED_SOLUTION) && (
+            {/* Current AI format with reordered sections */}
+            {!narrative?.currentState && !narrative?.challenge && (narrative?.EXECUTIVE_SUMMARY || narrative?.BUSINESS_CASE_ANALYSIS || narrative?.PROPOSED_SOLUTION) && (
               <div className="space-y-4">
-                {narrative?.EXECUTIVE_SUMMARY && (
+                {narrative?.BUSINESS_CASE_ANALYSIS && (
                   <div>
-                    <h4 className="font-semibold text-foreground mb-2">Executive Summary</h4>
-                    <p className="text-muted-foreground">{typeof narrative.EXECUTIVE_SUMMARY === 'string' ? narrative.EXECUTIVE_SUMMARY : JSON.stringify(narrative.EXECUTIVE_SUMMARY)}</p>
-                  </div>
-                )}
-                
-                {narrative?.CURRENT_STATE_ANALYSIS && (
-                  <div>
-                    <h4 className="font-semibold text-foreground mb-2">Current State Analysis</h4>
-                    <p className="text-muted-foreground">{typeof narrative.CURRENT_STATE_ANALYSIS === 'string' ? narrative.CURRENT_STATE_ANALYSIS : JSON.stringify(narrative.CURRENT_STATE_ANALYSIS)}</p>
+                    <h4 className="font-semibold text-foreground mb-2">Business Case Analysis</h4>
+                    <div className="text-muted-foreground prose prose-sm max-w-none"
+                         dangerouslySetInnerHTML={{
+                           __html: (typeof narrative.BUSINESS_CASE_ANALYSIS === 'string' ? narrative.BUSINESS_CASE_ANALYSIS : JSON.stringify(narrative.BUSINESS_CASE_ANALYSIS))
+                             .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                             .replace(/\n/g, '<br>')
+                         }}
+                    />
                   </div>
                 )}
                 
                 {narrative?.PROPOSED_SOLUTION && (
                   <div>
                     <h4 className="font-semibold text-foreground mb-2">Proposed Solution</h4>
-                    <p className="text-muted-foreground">{typeof narrative.PROPOSED_SOLUTION === 'string' ? narrative.PROPOSED_SOLUTION : JSON.stringify(narrative.PROPOSED_SOLUTION)}</p>
-                  </div>
-                )}
-                
-                {narrative?.FINANCIAL_IMPACT && (
-                  <div>
-                    <h4 className="font-semibold text-foreground mb-2">Financial Impact</h4>
-                    <p className="text-muted-foreground">{typeof narrative.FINANCIAL_IMPACT === 'string' ? narrative.FINANCIAL_IMPACT : JSON.stringify(narrative.FINANCIAL_IMPACT)}</p>
+                    <div className="text-muted-foreground prose prose-sm max-w-none"
+                         dangerouslySetInnerHTML={{
+                           __html: (typeof narrative.PROPOSED_SOLUTION === 'string' ? narrative.PROPOSED_SOLUTION : JSON.stringify(narrative.PROPOSED_SOLUTION))
+                             .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                             .replace(/\n/g, '<br>')
+                         }}
+                    />
                   </div>
                 )}
                 
                 {narrative?.RECOMMENDATIONS && (
                   <div className="p-4 bg-primary/10 border border-primary/20 rounded">
-                    <h4 className="font-semibold text-primary mb-2">Recommendations</h4>
-                    <p className="text-primary/90 text-sm">{typeof narrative.RECOMMENDATIONS === 'string' ? narrative.RECOMMENDATIONS : JSON.stringify(narrative.RECOMMENDATIONS)}</p>
+                    <h4 className="font-semibold text-primary mb-2">Executive Recommendations</h4>
+                    <div className="text-primary/90 text-sm prose prose-sm max-w-none"
+                         dangerouslySetInnerHTML={{
+                           __html: (typeof narrative.RECOMMENDATIONS === 'string' ? narrative.RECOMMENDATIONS : JSON.stringify(narrative.RECOMMENDATIONS))
+                             .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                             .replace(/\n/g, '<br>')
+                         }}
+                    />
+                  </div>
+                )}
+                
+                {narrative?.FINANCIAL_IMPACT && (
+                  <div>
+                    <h4 className="font-semibold text-foreground mb-2">Financial Impact & ROI Analysis</h4>
+                    <div className="text-muted-foreground prose prose-sm max-w-none"
+                         dangerouslySetInnerHTML={{
+                           __html: (typeof narrative.FINANCIAL_IMPACT === 'string' ? narrative.FINANCIAL_IMPACT : JSON.stringify(narrative.FINANCIAL_IMPACT))
+                             .replace(/\*\*\$([0-9,]+)\*\*/g, '<strong class="text-green-400">$$$1</strong>')
+                             .replace(/\*\*([0-9,]+\.?[0-9]*%?)\*\*/g, '<strong class="text-blue-400">$1</strong>')
+                             .replace(/\*\*([0-9,]+\.?[0-9]*)\s*(months?|mo)\*\*/g, '<strong class="text-orange-400">$1 $2</strong>')
+                             .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                             .replace(/\n/g, '<br>')
+                         }}
+                    />
                   </div>
                 )}
               </div>

@@ -1,9 +1,21 @@
 // Version management for IMPACT Business Case Builder
-export const APP_VERSION = '3.7.9';
+export const APP_VERSION = '3.8.0';
 export const VERSION_DATE = '2025-08-05';
 
 // Version history and changelog
 export const VERSION_HISTORY = [
+  {
+    version: '3.8.0',
+    date: '2025-08-05',
+    features: [
+      'Fixed business case loading issue - now shows results with calculations even if narrative is still loading',
+      'Made Executive Summary shorter and more concise (2 paragraphs max) with high-level overview only',
+      'Moved Financial Impact & ROI Analysis section to the bottom as requested',
+      'Made sections 25% wider with max-w-6xl container for better readability',
+      'Reordered sections: Executive Summary, Business Case Analysis, Proposed Solution, Recommendations, Financial Analysis',
+      'Enhanced section formatting with better HTML rendering and colored financial figures'
+    ]
+  },
   {
     version: '3.7.9',
     date: '2025-08-05',
