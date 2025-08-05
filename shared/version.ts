@@ -1,9 +1,21 @@
 // Version management for IMPACT Business Case Builder
-export const APP_VERSION = '3.2.5';
+export const APP_VERSION = '3.2.6';
 export const VERSION_DATE = '2025-08-05';
 
 // Version history and changelog
 export const VERSION_HISTORY = [
+  {
+    version: '3.2.6',
+    date: '2025-08-05',
+    features: [
+      'Fixed critical backend calculation errors with form field structure compatibility',
+      'Updated calculation engine to handle new form field names (timeToComplete, frequency, primaryPersonRate)',
+      'Fixed static method references in IMPACTCalculator (this.parseTimeToMinutes → IMPACTCalculator.parseTimeToMinutes)',
+      'Added comprehensive error handling in calculation functions to prevent 500 errors',
+      'Enhanced debugging in backend routes for better troubleshooting during development',
+      'Maintained visual consistency while fixing backend calculation engine'
+    ]
+  },
   {
     version: '3.2.5',
     date: '2025-08-05',

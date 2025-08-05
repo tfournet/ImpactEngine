@@ -81,13 +81,19 @@ class IMPACTCalculator {
   }
 
   static calculate(data: any): Calculations {
-    console.log('🧮 IMPACT Calculator called with data:', Object.keys(data));
+    console.log('🧮 IMPACT Calculator called with data:', Object.keys(data || {}));
+    
+    if (!data) {
+      console.log('❌ No data provided to calculator');
+      return {};
+    }
+    
     const calc: Calculations = {};
     
     // Phase 1: Quantify the Problem - Identify Manual Costs
-    const timeField = data.manual_time_per_task || data.current_time_per_task;
-    const frequencyField = data.task_frequency_per_month || data.task_frequency;
-    const rateField = data.primary_employee_hourly_rate || data.primary_person_rate;
+    const timeField = data.timeToComplete || data.manual_time_per_task || data.current_time_per_task;
+    const frequencyField = data.frequency || data.task_frequency_per_month || data.task_frequency;
+    const rateField = data.primaryPersonRate || data.primary_employee_hourly_rate || data.primary_person_rate;
     
     if (timeField && frequencyField && rateField) {
       // Parse conversational time input
@@ -127,7 +133,7 @@ class IMPACTCalculator {
       // Calculate primary person time costs (convert minutes to hours)
       calc.monthly_time_cost = (calc.manual_time_per_task / 60) * calc.task_frequency_per_month * calc.primary_employee_hourly_rate;
       
-      // Initialize total monthly manual cost with primary employee cost
+      // Initialize total monthly manual cost with primary employee cost  
       calc.total_monthly_manual_cost = calc.monthly_time_cost;
       
       // Calculate additional people costs if data provided
@@ -141,11 +147,42 @@ class IMPACTCalculator {
       }
     }
     
+    // Process additional people costs from form structure
+    if (calc.task_frequency_per_month) {
+      let additionalPeopleCost = 0;
+      const additionalPeople = data.additionalPeople || [];
+      if (Array.isArray(additionalPeople)) {
+        additionalPeople.forEach((person: any) => {
+          const personTime = person.timePerTask;
+          const personRate = person.hourlyRate;
+          
+          if (personTime && personRate) {
+            const personMinutes = IMPACTCalculator.parseTimeToMinutes(personTime.toString());
+            const personHourlyRate = parseFloat(personRate.toString().replace(/[$\/hour]/g, ''));
+            const personMonthlyTime = (personMinutes / 60) * calc.task_frequency_per_month!;
+            const personMonthlyCost = personMonthlyTime * personHourlyRate;
+            additionalPeopleCost += personMonthlyCost;
+            
+            console.log(`Additional person: ${personMinutes} min/task * ${calc.task_frequency_per_month} tasks * $${personHourlyRate}/hr = $${personMonthlyCost.toFixed(2)}/month`);
+          }
+        });
+      }
+      
+      if (additionalPeopleCost > 0) {
+        calc.additional_people_cost = additionalPeopleCost;
+        calc.total_monthly_manual_cost = (calc.total_monthly_manual_cost || 0) + additionalPeopleCost;
+        console.log(`Added additional people cost: $${additionalPeopleCost.toFixed(2)}/month`);
+      }
+    }
+    
     // Phase 1: Quantify the Problem - Measure Manual Risk (from conversational responses)
-    if (data.error_frequency && data.fixing_errors && calc.task_frequency_per_month && calc.primary_employee_hourly_rate) {
+    const errorFrequencyField = data.errorFrequency || data.error_frequency;
+    const fixingErrorsField = data.fixingErrors || data.fixing_errors;
+    
+    if (errorFrequencyField && fixingErrorsField && calc.task_frequency_per_month && calc.primary_employee_hourly_rate) {
       // Enhanced percentage conversion for natural language expressions
-      const errorFreq = data.error_frequency.toLowerCase();
-      console.log(`Processing error frequency: "${data.error_frequency}"`);
+      const errorFreq = errorFrequencyField.toLowerCase();
+      console.log(`Processing error frequency: "${errorFrequencyField}"`);
       
       // Initialize to ensure it's always set
       calc.error_rate_percent = undefined;
@@ -230,7 +267,7 @@ class IMPACTCalculator {
       }
       
       // Extract rework time from conversational description (prioritize numbers)
-      const fixingTime = data.fixing_errors.toLowerCase();
+      const fixingTime = fixingErrorsField.toLowerCase();
       const numberMatch = fixingTime.match(/(\d+)/);
       
       if (numberMatch) {
@@ -248,7 +285,8 @@ class IMPACTCalculator {
       }
       
       // Estimate financial impact from error impact description
-      const errorImpact = data.error_impact ? data.error_impact.toLowerCase() : '';
+      const errorImpactField = data.errorImpact || data.error_impact;
+      const errorImpact = errorImpactField ? errorImpactField.toLowerCase() : '';
       let estimatedFinancialLoss = 0;
       if (calc.monthly_time_cost && (errorImpact.includes('revenue') || errorImpact.includes('billing') || errorImpact.includes('lost'))) {
         estimatedFinancialLoss = calc.monthly_time_cost * 0.1; // 10% of time cost as financial impact
@@ -263,12 +301,24 @@ class IMPACTCalculator {
       calc.total_monthly_risk_cost = calc.monthly_rework_cost + calc.direct_financial_loss_per_month;
     }
     
-    // Phase 2: Define the Solution - Project the Investment
-    if (data.dev_time_hours && data.dev_hourly_rate) {
-      calc.dev_time_hours = parseFloat(data.dev_time_hours);
-      calc.dev_hourly_rate = parseFloat(data.dev_hourly_rate);
-      calc.one_time_tooling_costs = data.one_time_tooling_costs ? parseFloat(data.one_time_tooling_costs) : 0;
-      calc.one_time_investment_cost = (calc.dev_time_hours * calc.dev_hourly_rate) + calc.one_time_tooling_costs;
+    // Phase 2: Define the Solution - Project the Investment (form fields)
+    const developmentCostField = data.developmentCost || data.dev_time_hours;
+    if (developmentCostField) {
+      // Parse development cost from various formats
+      const devCostString = developmentCostField.toString().replace(/[$,]/g, '');
+      calc.one_time_investment_cost = parseFloat(devCostString) || 0;
+      
+      // Add one-time costs
+      const oneTimeCosts = data.oneTimeCosts || [];
+      if (Array.isArray(oneTimeCosts)) {
+        let totalOneTimeCosts = 0;
+        oneTimeCosts.forEach((cost: any) => {
+          if (cost.cost) {
+            totalOneTimeCosts += parseFloat(cost.cost.toString().replace(/[$,]/g, ''));
+          }
+        });
+        calc.one_time_investment_cost += totalOneTimeCosts;
+      }
     }
     
     // Handle case where dev time is provided but investment cost is not calculated
@@ -284,7 +334,46 @@ class IMPACTCalculator {
       calc.one_time_investment_cost = parseFloat(data.upfront_investment);
     }
     
-    // Phase 2: Define the Solution - Account for Ongoing Costs
+    // Phase 2: Define the Solution - Account for Ongoing Costs (form fields)
+    const maintenanceTimeField = data.maintenanceTime || data.monthly_maintenance_hours;
+    const maintenanceRateField = data.maintenancePersonRate || data.dev_hourly_rate;
+    
+    let totalMonthlyCost = 0;
+    
+    // Calculate maintenance costs
+    if (maintenanceTimeField && maintenanceRateField) {
+      const maintenanceMinutes = IMPACTCalculator.parseTimeToMinutes(maintenanceTimeField.toString());
+      const maintenanceHours = maintenanceMinutes / 60;
+      const maintenanceRate = parseFloat(maintenanceRateField.toString().replace(/[$\/hour]/g, ''));
+      totalMonthlyCost += maintenanceHours * maintenanceRate;
+    }
+    
+    // Add ongoing costs from form
+    const ongoingCosts = data.ongoingCosts || [];
+    if (Array.isArray(ongoingCosts)) {
+      ongoingCosts.forEach((cost: any) => {
+        if (cost.cost && cost.timeframe) {
+          const costAmount = parseFloat(cost.cost.toString().replace(/[$,]/g, ''));
+          
+          // Convert to monthly
+          switch (cost.timeframe) {
+            case 'annually':
+              totalMonthlyCost += costAmount / 12;
+              break;
+            case 'quarterly':
+              totalMonthlyCost += costAmount / 3;
+              break;
+            case 'monthly':
+            default:
+              totalMonthlyCost += costAmount;
+              break;
+          }
+        }
+      });
+    }
+    
+    calc.monthly_automation_cost = totalMonthlyCost;
+    
     if (data.ongoing_monthly_costs) {
       calc.monthly_automation_cost = parseFloat(data.ongoing_monthly_costs);
     } else if (data.monthly_maintenance_hours && calc.dev_hourly_rate) {
@@ -503,9 +592,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Recalculate using IMPACT framework
         console.log('🔍 Taking recalculation path');
         console.log('🧮 Recalculating with responses:', Object.keys(updatedResponses));
-        const newCalculations = IMPACTCalculator.calculate(updatedResponses);
-        console.log('🧮 Calculated values:', Object.keys(newCalculations));
-        updatedCalculations = { ...updatedCalculations, ...newCalculations };
+        try {
+          const newCalculations = IMPACTCalculator.calculate(updatedResponses);
+          console.log('🧮 Calculated values:', Object.keys(newCalculations));
+          updatedCalculations = { ...updatedCalculations, ...newCalculations };
+        } catch (calcError) {
+          console.error('🔥 Calculation error:', calcError);
+          // Continue without calculations to avoid complete failure
+          console.log('🔄 Continuing without calculations due to error');
+        }
       }
       
       const updates = {
@@ -533,7 +628,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         formulaExplanations
       });
     } catch (error) {
-      res.status(500).json({ message: "Failed to update interview" });
+      console.error('🔥 Update interview error:', error);
+      res.status(500).json({ message: "Failed to update interview", error: error.message });
     }
   });
 

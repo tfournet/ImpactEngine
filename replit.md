@@ -136,3 +136,4 @@ When requesting testing, please ask for:
 - ✅ **Enhanced P Section**: Added Additional One-Time Costs with + buttons for training/setup expenses (v3.2.0)
 - ✅ **Restructured A Section**: Ongoing Costs with timeframe dropdowns and maintenance time tracking (v3.2.0)
 - ✅ **Professional Risk Assessment**: 6-column Additional Specific Risks with frequency, impact, and type categorization (v3.2.1)
+- ✅ **Backend Calculation Engine Fixes**: Fixed field name compatibility and static method references for form integration (v3.2.6)
