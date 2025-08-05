@@ -576,6 +576,38 @@ class IMPACTCalculator {
       }
     }
     
+    // Round all currency values to 2 decimal places
+    const currencyFields = [
+      'manual_time_per_task',
+      'primary_employee_hourly_rate', 
+      'monthly_time_cost',
+      'additional_people_cost', 
+      'total_monthly_manual_cost',
+      'monthly_rework_cost',
+      'direct_financial_loss_per_month',
+      'total_monthly_risk_cost',
+      'one_time_investment_cost',
+      'monthly_automation_cost',
+      'net_monthly_savings',
+      'annual_savings'
+    ];
+    
+    currencyFields.forEach(field => {
+      if (calc[field] !== undefined && calc[field] !== null) {
+        calc[field] = Math.round(calc[field] * 100) / 100;
+      }
+    });
+    
+    // Round percentage fields to 1 decimal place
+    if (calc.first_year_roi_percent !== undefined && calc.first_year_roi_percent !== null && calc.first_year_roi_percent < 999) {
+      calc.first_year_roi_percent = Math.round(calc.first_year_roi_percent * 10) / 10;
+    }
+    
+    // Round payback period to 2 decimal places  
+    if (calc.payback_period_months !== undefined && calc.payback_period_months !== null) {
+      calc.payback_period_months = Math.round(calc.payback_period_months * 100) / 100;
+    }
+    
     return calc;
   }
 }
