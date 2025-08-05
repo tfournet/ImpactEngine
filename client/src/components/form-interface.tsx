@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { Calculator, CheckCircle2, AlertCircle, DollarSign } from "lucide-react";
+import { Calculator, CheckCircle2, AlertCircle, DollarSign, Plus, X } from "lucide-react";
 import type { InterviewState, UserIntent } from "@/types/interview";
 import { apiRequest } from "@/lib/queryClient";
 
@@ -16,53 +16,100 @@ interface FormInterfaceProps {
   onFormComplete: () => void;
 }
 
+interface AdditionalPerson {
+  id: string;
+  role: string;
+  timePerTask: string;
+  hourlyRate: string;
+}
+
+interface MaintenanceCost {
+  id: string;
+  description: string;
+  cost: string;
+  frequency: string;
+}
+
+interface ManualRisk {
+  id: string;
+  description: string;
+  frequency: string;
+  impactCost: string;
+}
+
 interface FormData {
-  // Process identification
+  // I - Identify Process
   processDescription: string;
   currentTimePerTask: string;
   taskFrequency: string;
-  errorRate: string;
-  
-  // People costs
   primaryPersonRole: string;
   primaryPersonRate: string;
-  additionalPeopleCount: string;
-  additionalPeopleRate: string;
   
-  // Solution costs
-  automationCost: string;
-  implementationTime: string;
-  maintenanceCost: string;
-  
-  // Risk assessment
+  // M - Measure Manual Risk  
+  errorRate: string;
   riskDescription: string;
   riskImpactCost: string;
+  
+  // P - Project Investment
+  implementationTime: string;
+  implementationCost: string;
+  
+  // A - Account for Ongoing Costs
+  automationCost: string;
+  maintenanceCost: string;
+  
+  // C - Calculate Net Savings (computed)
+  // T - Track Impact (reporting phase)
 }
 
-const FORM_SECTIONS = [
+const IMPACT_SECTIONS = [
   {
-    id: 'process',
-    title: 'Current Process',
-    description: 'Tell us about the manual process you want to automate',
-    phase: 1
+    id: 'identify',
+    letter: 'I',
+    title: 'Identify the Process',
+    description: 'Quantify the manual work and primary labor costs',
+    phase: 1,
+    color: 'bg-blue-500'
   },
   {
-    id: 'people',
-    title: 'People & Costs',
-    description: 'Who performs this work and what does it cost?',
-    phase: 1
+    id: 'measure',
+    letter: 'M',
+    title: 'Measure Manual Risk',
+    description: 'Assess errors, rework, and risk costs',
+    phase: 1,
+    color: 'bg-orange-500'
   },
   {
-    id: 'solution',
-    title: 'Automation Solution',
-    description: 'What will the automated solution cost?',
-    phase: 2
+    id: 'project',
+    letter: 'P',
+    title: 'Project the Investment',
+    description: 'Calculate upfront development and implementation costs',
+    phase: 2,
+    color: 'bg-purple-500'
   },
   {
-    id: 'risk',
-    title: 'Risk Assessment',
-    description: 'What risks does this manual process create?',
-    phase: 1
+    id: 'account',
+    letter: 'A',
+    title: 'Account for Ongoing Costs',
+    description: 'Factor in automation platform and maintenance expenses',
+    phase: 2,
+    color: 'bg-green-500'
+  },
+  {
+    id: 'calculate',
+    letter: 'C',
+    title: 'Calculate Net Savings',
+    description: 'Live ROI calculations and payback analysis',
+    phase: 3,
+    color: 'bg-teal-500'
+  },
+  {
+    id: 'track',
+    letter: 'T',
+    title: 'Track the Impact',
+    description: 'Generate professional business case documentation',
+    phase: 3,
+    color: 'bg-indigo-500'
   }
 ];
 
@@ -71,33 +118,97 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
     processDescription: '',
     currentTimePerTask: '',
     taskFrequency: '',
-    errorRate: '',
     primaryPersonRole: '',
     primaryPersonRate: '',
-    additionalPeopleCount: '',
-    additionalPeopleRate: '',
-    automationCost: '',
-    implementationTime: '',
-    maintenanceCost: '',
+    errorRate: '',
     riskDescription: '',
-    riskImpactCost: ''
+    riskImpactCost: '',
+    implementationTime: '',
+    implementationCost: '',
+    automationCost: '',
+    maintenanceCost: ''
   });
 
+  const [additionalPeople, setAdditionalPeople] = useState<AdditionalPerson[]>([]);
+  const [maintenanceCosts, setMaintenanceCosts] = useState<MaintenanceCost[]>([]);
+  const [manualRisks, setManualRisks] = useState<ManualRisk[]>([]);
+  
   const [calculations, setCalculations] = useState<any>({});
   const [isCalculating, setIsCalculating] = useState(false);
   const [completedSections, setCompletedSections] = useState<Set<string>>(new Set());
 
+  // Dynamic list management functions
+  const addPerson = () => {
+    const newPerson: AdditionalPerson = {
+      id: Math.random().toString(36).substr(2, 9),
+      role: '',
+      timePerTask: '',
+      hourlyRate: ''
+    };
+    setAdditionalPeople(prev => [...prev, newPerson]);
+  };
+
+  const removePerson = (id: string) => {
+    setAdditionalPeople(prev => prev.filter(p => p.id !== id));
+  };
+
+  const updatePerson = (id: string, field: keyof Omit<AdditionalPerson, 'id'>, value: string) => {
+    setAdditionalPeople(prev => prev.map(p => 
+      p.id === id ? { ...p, [field]: value } : p
+    ));
+  };
+
+  const addMaintenanceCost = () => {
+    const newCost: MaintenanceCost = {
+      id: Math.random().toString(36).substr(2, 9),
+      description: '',
+      cost: '',
+      frequency: 'monthly'
+    };
+    setMaintenanceCosts(prev => [...prev, newCost]);
+  };
+
+  const removeMaintenanceCost = (id: string) => {
+    setMaintenanceCosts(prev => prev.filter(c => c.id !== id));
+  };
+
+  const updateMaintenanceCost = (id: string, field: keyof Omit<MaintenanceCost, 'id'>, value: string) => {
+    setMaintenanceCosts(prev => prev.map(c => 
+      c.id === id ? { ...c, [field]: value } : c
+    ));
+  };
+
+  const addManualRisk = () => {
+    const newRisk: ManualRisk = {
+      id: Math.random().toString(36).substr(2, 9),
+      description: '',
+      frequency: '',
+      impactCost: ''
+    };
+    setManualRisks(prev => [...prev, newRisk]);
+  };
+
+  const removeManualRisk = (id: string) => {
+    setManualRisks(prev => prev.filter(r => r.id !== id));
+  };
+
+  const updateManualRisk = (id: string, field: keyof Omit<ManualRisk, 'id'>, value: string) => {
+    setManualRisks(prev => prev.map(r => 
+      r.id === id ? { ...r, [field]: value } : r
+    ));
+  };
+
   // Check if a section is complete
   const isSectionComplete = (sectionId: string): boolean => {
     switch (sectionId) {
-      case 'process':
-        return !!(formData.processDescription && formData.currentTimePerTask && formData.taskFrequency);
-      case 'people':
-        return !!(formData.primaryPersonRole && formData.primaryPersonRate);
-      case 'solution':
+      case 'identify':
+        return !!(formData.processDescription && formData.currentTimePerTask && formData.taskFrequency && formData.primaryPersonRole && formData.primaryPersonRate);
+      case 'measure':
+        return !!(formData.errorRate || manualRisks.length > 0);
+      case 'project':
+        return !!(formData.implementationTime && formData.implementationCost);
+      case 'account':
         return !!(formData.automationCost);
-      case 'risk':
-        return !!(formData.riskDescription || formData.riskImpactCost);
       default:
         return false;
     }
@@ -106,13 +217,13 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
   // Update completed sections
   useEffect(() => {
     const newCompleted = new Set<string>();
-    FORM_SECTIONS.forEach(section => {
+    IMPACT_SECTIONS.forEach(section => {
       if (isSectionComplete(section.id)) {
         newCompleted.add(section.id);
       }
     });
     setCompletedSections(newCompleted);
-  }, [formData]);
+  }, [formData, additionalPeople, maintenanceCosts, manualRisks]);
 
   // Live calculations
   useEffect(() => {
@@ -135,13 +246,15 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
             error_rate: formData.errorRate,
             primary_person_role: formData.primaryPersonRole,
             primary_person_rate: formData.primaryPersonRate,
-            additional_people_count: formData.additionalPeopleCount,
-            additional_people_rate: formData.additionalPeopleRate,
             automation_cost: formData.automationCost,
             implementation_time: formData.implementationTime,
+            implementation_cost: formData.implementationCost,
             maintenance_cost: formData.maintenanceCost,
             risk_description: formData.riskDescription,
-            risk_impact_cost: formData.riskImpactCost
+            risk_impact_cost: formData.riskImpactCost,
+            additional_people: additionalPeople,
+            maintenance_costs: maintenanceCosts,
+            manual_risks: manualRisks
           }
         });
 
@@ -156,401 +269,468 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
 
     const debounceTimer = setTimeout(performCalculations, 500);
     return () => clearTimeout(debounceTimer);
-  }, [formData, interviewState.id]);
+  }, [formData, additionalPeople, maintenanceCosts, manualRisks, interviewState.id]);
 
   const handleInputChange = (field: keyof FormData, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
   const isFormComplete = () => {
-    return completedSections.size >= 3; // Process, People, and Solution are required
+    return completedSections.has('identify') && completedSections.has('account');
   };
 
-  const handleSubmit = async () => {
-    if (!isFormComplete()) return;
-
-    // Save all form data to interview
-    try {
-      await apiRequest(`/api/interviews/${interviewState.id}`, 'PATCH', {
-        responses: {
-          process_description: formData.processDescription,
-          current_time_per_task: formData.currentTimePerTask,
-          task_frequency: formData.taskFrequency,
-          error_rate: formData.errorRate,
-          primary_person_role: formData.primaryPersonRole,
-          primary_person_rate: formData.primaryPersonRate,
-          additional_people_count: formData.additionalPeopleCount,
-          additional_people_rate: formData.additionalPeopleRate,
-          automation_cost: formData.automationCost,
-          implementation_time: formData.implementationTime,
-          maintenance_cost: formData.maintenanceCost,
-          risk_description: formData.riskDescription,
-          risk_impact_cost: formData.riskImpactCost
-        },
-        currentStep: 'ai_review',
-        currentPhase: 3
-      });
-
-      onStateUpdate({
-        responses: {
-          process_description: formData.processDescription,
-          current_time_per_task: formData.currentTimePerTask,
-          task_frequency: formData.taskFrequency,
-          error_rate: formData.errorRate,
-          primary_person_role: formData.primaryPersonRole,
-          primary_person_rate: formData.primaryPersonRate,
-          additional_people_count: formData.additionalPeopleCount,
-          additional_people_rate: formData.additionalPeopleRate,
-          automation_cost: formData.automationCost,
-          implementation_time: formData.implementationTime,
-          maintenance_cost: formData.maintenanceCost,
-          risk_description: formData.riskDescription,
-          risk_impact_cost: formData.riskImpactCost
-        },
-        currentStep: 'ai_review',
-        currentPhase: 3
-      });
-
+  const handleFormSubmit = () => {
+    if (isFormComplete()) {
       onFormComplete();
-    } catch (error) {
-      console.error('Error saving form data:', error);
     }
   };
 
-  return (
-    <div className="space-y-8">
-      {/* Header */}
-      <div className="text-center space-y-4">
-        <div className="flex items-center justify-center space-x-3">
-          <Calculator className="w-8 h-8 text-primary" />
-          <h1 className="text-3xl font-bold">Business Case Builder</h1>
+  const renderIdentifySection = () => (
+    <Card className="border-2 border-blue-200 dark:border-blue-800">
+      <CardHeader>
+        <div className="flex items-center gap-3">
+          <div className={`w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-white font-bold`}>
+            I
+          </div>
+          <div>
+            <CardTitle>Identify the Process</CardTitle>
+            <CardDescription>Quantify the manual work and primary labor costs</CardDescription>
+          </div>
+          {completedSections.has('identify') && <CheckCircle2 className="w-5 h-5 text-green-500 ml-auto" />}
         </div>
-        <p className="text-muted-foreground max-w-2xl mx-auto">
-          Fill out the form below to build your automation business case. 
-          Calculations will update in real-time as you enter information.
-        </p>
-        <Badge variant={interviewState.userIntent === 'proposal' ? 'default' : 'secondary'} className="text-sm">
-          {interviewState.userIntent === 'proposal' ? 'Future Automation Proposal' : 'Completed Automation Case Study'}
-        </Badge>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Form Sections */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Process Section */}
-          <Card className="relative">
-            <CardHeader className="pb-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <CardTitle className="flex items-center space-x-2">
-                    <span>Current Process</span>
-                    {completedSections.has('process') && (
-                      <CheckCircle2 className="w-5 h-5 text-green-600" />
-                    )}
-                  </CardTitle>
-                  <CardDescription>
-                    Tell us about the manual process you want to automate
-                  </CardDescription>
-                </div>
-                <Badge variant="outline">Phase 1</Badge>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="processDescription">Process Description *</Label>
-                <Textarea
-                  id="processDescription"
-                  placeholder="Describe the current manual process (e.g., 'Processing customer invoices by reviewing PDFs, extracting data, and entering into accounting system')"
-                  value={formData.processDescription}
-                  onChange={(e) => handleInputChange('processDescription', e.target.value)}
-                  className="min-h-[80px]"
-                />
-              </div>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="currentTimePerTask">Time Per Task *</Label>
-                  <Input
-                    id="currentTimePerTask"
-                    placeholder="e.g., 30 minutes, 1.5 hours"
-                    value={formData.currentTimePerTask}
-                    onChange={(e) => handleInputChange('currentTimePerTask', e.target.value)}
-                  />
-                </div>
-                
-                <div className="space-y-2">
-                  <Label htmlFor="taskFrequency">How Often *</Label>
-                  <Input
-                    id="taskFrequency"
-                    placeholder="e.g., 50 times per month, daily"
-                    value={formData.taskFrequency}
-                    onChange={(e) => handleInputChange('taskFrequency', e.target.value)}
-                  />
-                </div>
-              </div>
-              
-              <div className="space-y-2">
-                <Label htmlFor="errorRate">Error Rate (optional)</Label>
-                <Input
-                  id="errorRate"
-                  placeholder="e.g., 5%, 1 in 20, occasionally"
-                  value={formData.errorRate}
-                  onChange={(e) => handleInputChange('errorRate', e.target.value)}
-                />
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* People & Costs Section */}
-          <Card>
-            <CardHeader className="pb-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <CardTitle className="flex items-center space-x-2">
-                    <span>People & Costs</span>
-                    {completedSections.has('people') && (
-                      <CheckCircle2 className="w-5 h-5 text-green-600" />
-                    )}
-                  </CardTitle>
-                  <CardDescription>
-                    Who performs this work and what does it cost?
-                  </CardDescription>
-                </div>
-                <Badge variant="outline">Phase 1</Badge>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="primaryPersonRole">Primary Person Role *</Label>
-                  <Input
-                    id="primaryPersonRole"
-                    placeholder="e.g., Accounts Payable Clerk, Level 2 Tech"
-                    value={formData.primaryPersonRole}
-                    onChange={(e) => handleInputChange('primaryPersonRole', e.target.value)}
-                  />
-                </div>
-                
-                <div className="space-y-2">
-                  <Label htmlFor="primaryPersonRate">Hourly Rate *</Label>
-                  <Input
-                    id="primaryPersonRate"
-                    placeholder="e.g., $25/hour, $50000/year"
-                    value={formData.primaryPersonRate}
-                    onChange={(e) => handleInputChange('primaryPersonRate', e.target.value)}
-                  />
-                </div>
-              </div>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="additionalPeopleCount">Additional People (optional)</Label>
-                  <Input
-                    id="additionalPeopleCount"
-                    placeholder="e.g., 2 people for review"
-                    value={formData.additionalPeopleCount}
-                    onChange={(e) => handleInputChange('additionalPeopleCount', e.target.value)}
-                  />
-                </div>
-                
-                <div className="space-y-2">
-                  <Label htmlFor="additionalPeopleRate">Their Hourly Rate</Label>
-                  <Input
-                    id="additionalPeopleRate"
-                    placeholder="e.g., $35/hour"
-                    value={formData.additionalPeopleRate}
-                    onChange={(e) => handleInputChange('additionalPeopleRate', e.target.value)}
-                  />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Automation Solution Section */}
-          <Card>
-            <CardHeader className="pb-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <CardTitle className="flex items-center space-x-2">
-                    <span>Automation Solution</span>
-                    {completedSections.has('solution') && (
-                      <CheckCircle2 className="w-5 h-5 text-green-600" />
-                    )}
-                  </CardTitle>
-                  <CardDescription>
-                    What will the automated solution cost?
-                  </CardDescription>
-                </div>
-                <Badge variant="outline">Phase 2</Badge>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="automationCost">Monthly Automation Cost *</Label>
-                  <Input
-                    id="automationCost"
-                    placeholder="e.g., $500/month, $6000/year"
-                    value={formData.automationCost}
-                    onChange={(e) => handleInputChange('automationCost', e.target.value)}
-                  />
-                </div>
-                
-                <div className="space-y-2">
-                  <Label htmlFor="implementationTime">Implementation Time</Label>
-                  <Input
-                    id="implementationTime"
-                    placeholder="e.g., 2 weeks, 40 hours"
-                    value={formData.implementationTime}
-                    onChange={(e) => handleInputChange('implementationTime', e.target.value)}
-                  />
-                </div>
-              </div>
-              
-              <div className="space-y-2">
-                <Label htmlFor="maintenanceCost">Ongoing Maintenance Cost</Label>
-                <Input
-                  id="maintenanceCost"
-                  placeholder="e.g., $100/month for updates and support"
-                  value={formData.maintenanceCost}
-                  onChange={(e) => handleInputChange('maintenanceCost', e.target.value)}
-                />
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Risk Assessment Section */}
-          <Card>
-            <CardHeader className="pb-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <CardTitle className="flex items-center space-x-2">
-                    <span>Risk Assessment</span>
-                    {completedSections.has('risk') && (
-                      <CheckCircle2 className="w-5 h-5 text-green-600" />
-                    )}
-                  </CardTitle>
-                  <CardDescription>
-                    What risks does this manual process create?
-                  </CardDescription>
-                </div>
-                <Badge variant="outline">Phase 1</Badge>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="riskDescription">Risk Description</Label>
-                <Textarea
-                  id="riskDescription"
-                  placeholder="Describe potential risks (e.g., 'Manual data entry errors could result in incorrect customer billing')"
-                  value={formData.riskDescription}
-                  onChange={(e) => handleInputChange('riskDescription', e.target.value)}
-                  className="min-h-[60px]"
-                />
-              </div>
-              
-              <div className="space-y-2">
-                <Label htmlFor="riskImpactCost">Potential Cost of Risk</Label>
-                <Input
-                  id="riskImpactCost"
-                  placeholder="e.g., $5000 per incident, $50000 annually"
-                  value={formData.riskImpactCost}
-                  onChange={(e) => handleInputChange('riskImpactCost', e.target.value)}
-                />
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Submit Button */}
-          <div className="flex justify-center pt-4">
-            <Button
-              onClick={handleSubmit}
-              disabled={!isFormComplete()}
-              size="lg"
-              className="w-full md:w-auto"
-            >
-              {isFormComplete() ? (
-                <>Continue to AI Review <CheckCircle2 className="w-4 h-4 ml-2" /></>
-              ) : (
-                <>Complete Required Sections <AlertCircle className="w-4 h-4 ml-2" /></>
-              )}
-            </Button>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div>
+          <Label htmlFor="processDescription">What manual process do you want to automate?</Label>
+          <Textarea
+            id="processDescription"
+            placeholder="e.g., Monthly invoice processing, user onboarding, ticket triage..."
+            value={formData.processDescription}
+            onChange={(e) => handleInputChange('processDescription', e.target.value)}
+            className="mt-1"
+          />
+        </div>
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <Label htmlFor="currentTimePerTask">Time per task (minutes or hours)</Label>
+            <Input
+              id="currentTimePerTask"
+              placeholder="e.g., 2 hours, 45 minutes"
+              value={formData.currentTimePerTask}
+              onChange={(e) => handleInputChange('currentTimePerTask', e.target.value)}
+              className="mt-1"
+            />
+          </div>
+          
+          <div>
+            <Label htmlFor="taskFrequency">How often per month?</Label>
+            <Input
+              id="taskFrequency"
+              placeholder="e.g., 25 times, weekly, daily"
+              value={formData.taskFrequency}
+              onChange={(e) => handleInputChange('taskFrequency', e.target.value)}
+              className="mt-1"
+            />
           </div>
         </div>
 
-        {/* Live Calculations Sidebar */}
-        <div className="lg:col-span-1">
-          <Card className="sticky top-4">
-            <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <DollarSign className="w-5 h-5" />
-                <span>Live Calculations</span>
-              </CardTitle>
-              <CardDescription>
-                Real-time ROI analysis
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {isCalculating && (
-                <div className="text-center py-4">
-                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary mx-auto"></div>
-                  <p className="text-sm text-muted-foreground mt-2">Calculating...</p>
-                </div>
-              )}
-              
-              {calculations.net_monthly_savings && (
-                <div className="space-y-3">
-                  <div className="p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
-                    <div className="text-sm font-medium text-green-700 dark:text-green-300">Monthly Savings</div>
-                    <div className="text-xl font-bold text-green-800 dark:text-green-200">
-                      ${Math.round(calculations.net_monthly_savings).toLocaleString()}
-                    </div>
-                  </div>
-                  
-                  {calculations.roi_percentage && (
-                    <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-                      <div className="text-sm font-medium text-blue-700 dark:text-blue-300">ROI</div>
-                      <div className="text-xl font-bold text-blue-800 dark:text-blue-200">
-                        {Math.round(calculations.roi_percentage)}%
-                      </div>
-                    </div>
-                  )}
-                  
-                  {calculations.payback_period && (
-                    <div className="p-3 bg-purple-50 dark:bg-purple-900/20 rounded-lg">
-                      <div className="text-sm font-medium text-purple-700 dark:text-purple-300">Payback Period</div>
-                      <div className="text-lg font-bold text-purple-800 dark:text-purple-200">
-                        {calculations.payback_period}
-                      </div>
-                    </div>
-                  )}
-                  
-                  <Separator />
-                  
-                  <div className="space-y-2 text-sm">
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Manual Cost:</span>
-                      <span>${Math.round(calculations.total_monthly_manual_cost || 0).toLocaleString()}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Automation Cost:</span>
-                      <span>${Math.round(calculations.total_monthly_automation_cost || 0).toLocaleString()}</span>
-                    </div>
-                  </div>
-                </div>
-              )}
-              
-              {!calculations.net_monthly_savings && !isCalculating && (
-                <div className="text-center py-8 text-muted-foreground">
-                  <Calculator className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                  <p className="text-sm">
-                    Enter process details, frequency, and rates to see calculations
-                  </p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <Label htmlFor="primaryPersonRole">Primary person role</Label>
+            <Input
+              id="primaryPersonRole"
+              placeholder="e.g., Billing Coordinator, Technician"
+              value={formData.primaryPersonRole}
+              onChange={(e) => handleInputChange('primaryPersonRole', e.target.value)}
+              className="mt-1"
+            />
+          </div>
+          
+          <div>
+            <Label htmlFor="primaryPersonRate">Their hourly rate</Label>
+            <Input
+              id="primaryPersonRate"
+              placeholder="e.g., $28/hour, $45"
+              value={formData.primaryPersonRate}
+              onChange={(e) => handleInputChange('primaryPersonRate', e.target.value)}
+              className="mt-1"
+            />
+          </div>
         </div>
+
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <Label className="text-base font-medium">Additional People Involved</Label>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={addPerson}
+              className="flex items-center gap-2"
+            >
+              <Plus className="w-4 h-4" />
+              Add Person
+            </Button>
+          </div>
+          
+          {additionalPeople.map((person) => (
+            <div key={person.id} className="grid grid-cols-1 md:grid-cols-4 gap-2 p-3 border rounded-lg">
+              <Input
+                placeholder="Role (e.g., Manager)"
+                value={person.role}
+                onChange={(e) => updatePerson(person.id, 'role', e.target.value)}
+              />
+              <Input
+                placeholder="Time per task"
+                value={person.timePerTask}
+                onChange={(e) => updatePerson(person.id, 'timePerTask', e.target.value)}
+              />
+              <Input
+                placeholder="Hourly rate"
+                value={person.hourlyRate}
+                onChange={(e) => updatePerson(person.id, 'hourlyRate', e.target.value)}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => removePerson(person.id)}
+                className="flex items-center gap-2"
+              >
+                <X className="w-4 h-4" />
+              </Button>
+            </div>
+          ))}
+        </div>
+      </CardContent>
+    </Card>
+  );
+
+  const renderMeasureSection = () => (
+    <Card className="border-2 border-orange-200 dark:border-orange-800">
+      <CardHeader>
+        <div className="flex items-center gap-3">
+          <div className={`w-8 h-8 rounded-full bg-orange-500 flex items-center justify-center text-white font-bold`}>
+            M
+          </div>
+          <div>
+            <CardTitle>Measure Manual Risk</CardTitle>
+            <CardDescription>Assess errors, rework, and risk costs</CardDescription>
+          </div>
+          {completedSections.has('measure') && <CheckCircle2 className="w-5 h-5 text-green-500 ml-auto" />}
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div>
+          <Label htmlFor="errorRate">Overall error rate</Label>
+          <Input
+            id="errorRate"
+            placeholder="e.g., 8%, 1 in 10, rarely, about half the time"
+            value={formData.errorRate}
+            onChange={(e) => handleInputChange('errorRate', e.target.value)}
+            className="mt-1"
+          />
+        </div>
+
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <Label className="text-base font-medium">Specific Manual Risks</Label>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={addManualRisk}
+              className="flex items-center gap-2"
+            >
+              <Plus className="w-4 h-4" />
+              Add Risk
+            </Button>
+          </div>
+          
+          {manualRisks.map((risk) => (
+            <div key={risk.id} className="grid grid-cols-1 md:grid-cols-4 gap-2 p-3 border rounded-lg">
+              <Input
+                placeholder="Risk description"
+                value={risk.description}
+                onChange={(e) => updateManualRisk(risk.id, 'description', e.target.value)}
+              />
+              <Input
+                placeholder="How often"
+                value={risk.frequency}
+                onChange={(e) => updateManualRisk(risk.id, 'frequency', e.target.value)}
+              />
+              <Input
+                placeholder="Cost impact"
+                value={risk.impactCost}
+                onChange={(e) => updateManualRisk(risk.id, 'impactCost', e.target.value)}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => removeManualRisk(risk.id)}
+                className="flex items-center gap-2"
+              >
+                <X className="w-4 h-4" />
+              </Button>
+            </div>
+          ))}
+        </div>
+
+        {manualRisks.length === 0 && (
+          <div>
+            <Label htmlFor="riskDescription">General risk description</Label>
+            <Textarea
+              id="riskDescription"
+              placeholder="e.g., Invoice errors delay payments and damage client relationships"
+              value={formData.riskDescription}
+              onChange={(e) => handleInputChange('riskDescription', e.target.value)}
+              className="mt-1"
+            />
+            <div className="mt-2">
+              <Label htmlFor="riskImpactCost">Risk impact cost</Label>
+              <Input
+                id="riskImpactCost"
+                placeholder="e.g., $3000 per month from delayed payments"
+                value={formData.riskImpactCost}
+                onChange={(e) => handleInputChange('riskImpactCost', e.target.value)}
+                className="mt-1"
+              />
+            </div>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+
+  const renderProjectSection = () => (
+    <Card className="border-2 border-purple-200 dark:border-purple-800">
+      <CardHeader>
+        <div className="flex items-center gap-3">
+          <div className={`w-8 h-8 rounded-full bg-purple-500 flex items-center justify-center text-white font-bold`}>
+            P
+          </div>
+          <div>
+            <CardTitle>Project the Investment</CardTitle>
+            <CardDescription>Calculate upfront development and implementation costs</CardDescription>
+          </div>
+          {completedSections.has('project') && <CheckCircle2 className="w-5 h-5 text-green-500 ml-auto" />}
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <Label htmlFor="implementationTime">Implementation time</Label>
+            <Input
+              id="implementationTime"
+              placeholder="e.g., 60 hours, 3 weeks"
+              value={formData.implementationTime}
+              onChange={(e) => handleInputChange('implementationTime', e.target.value)}
+              className="mt-1"
+            />
+          </div>
+          
+          <div>
+            <Label htmlFor="implementationCost">Implementation cost</Label>
+            <Input
+              id="implementationCost"
+              placeholder="e.g., $7500, $150/hour"
+              value={formData.implementationCost}
+              onChange={(e) => handleInputChange('implementationCost', e.target.value)}
+              className="mt-1"
+            />
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+
+  const renderAccountSection = () => (
+    <Card className="border-2 border-green-200 dark:border-green-800">
+      <CardHeader>
+        <div className="flex items-center gap-3">
+          <div className={`w-8 h-8 rounded-full bg-green-500 flex items-center justify-center text-white font-bold`}>
+            A
+          </div>
+          <div>
+            <CardTitle>Account for Ongoing Costs</CardTitle>
+            <CardDescription>Factor in automation platform and maintenance expenses</CardDescription>
+          </div>
+          {completedSections.has('account') && <CheckCircle2 className="w-5 h-5 text-green-500 ml-auto" />}
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div>
+          <Label htmlFor="automationCost">Automation platform cost</Label>
+          <Input
+            id="automationCost"
+            placeholder="e.g., $750/month, $50 per user"
+            value={formData.automationCost}
+            onChange={(e) => handleInputChange('automationCost', e.target.value)}
+            className="mt-1"
+          />
+        </div>
+
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <Label className="text-base font-medium">Additional Maintenance Costs</Label>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={addMaintenanceCost}
+              className="flex items-center gap-2"
+            >
+              <Plus className="w-4 h-4" />
+              Add Cost
+            </Button>
+          </div>
+          
+          {maintenanceCosts.map((cost) => (
+            <div key={cost.id} className="grid grid-cols-1 md:grid-cols-4 gap-2 p-3 border rounded-lg">
+              <Input
+                placeholder="Description"
+                value={cost.description}
+                onChange={(e) => updateMaintenanceCost(cost.id, 'description', e.target.value)}
+              />
+              <Input
+                placeholder="Cost amount"
+                value={cost.cost}
+                onChange={(e) => updateMaintenanceCost(cost.id, 'cost', e.target.value)}
+              />
+              <select
+                value={cost.frequency}
+                onChange={(e) => updateMaintenanceCost(cost.id, 'frequency', e.target.value)}
+                className="px-3 py-2 border rounded-md bg-background"
+              >
+                <option value="monthly">Monthly</option>
+                <option value="quarterly">Quarterly</option>
+                <option value="annually">Annually</option>
+              </select>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => removeMaintenanceCost(cost.id)}
+                className="flex items-center gap-2"
+              >
+                <X className="w-4 h-4" />
+              </Button>
+            </div>
+          ))}
+        </div>
+
+        {maintenanceCosts.length === 0 && (
+          <div>
+            <Label htmlFor="maintenanceCost">General maintenance cost</Label>
+            <Input
+              id="maintenanceCost"
+              placeholder="e.g., $150/month for monitoring and updates"
+              value={formData.maintenanceCost}
+              onChange={(e) => handleInputChange('maintenanceCost', e.target.value)}
+              className="mt-1"
+            />
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+
+  const renderCalculationsSection = () => (
+    <Card className="border-2 border-teal-200 dark:border-teal-800 bg-teal-50 dark:bg-teal-950/20">
+      <CardHeader>
+        <div className="flex items-center gap-3">
+          <div className={`w-8 h-8 rounded-full bg-teal-500 flex items-center justify-center text-white font-bold`}>
+            C
+          </div>
+          <div>
+            <CardTitle>Live ROI Calculations</CardTitle>
+            <CardDescription>Real-time financial impact analysis</CardDescription>
+          </div>
+          <Calculator className="w-5 h-5 text-teal-500 ml-auto" />
+        </div>
+      </CardHeader>
+      <CardContent>
+        {isCalculating ? (
+          <div className="flex items-center gap-2 text-muted-foreground">
+            <div className="w-4 h-4 border-2 border-teal-500 border-t-transparent rounded-full animate-spin" />
+            Calculating...
+          </div>
+        ) : calculations.net_monthly_savings ? (
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="text-center">
+              <div className="text-2xl font-bold text-green-600">
+                ${Math.round(calculations.net_monthly_savings || 0).toLocaleString()}
+              </div>
+              <div className="text-sm text-muted-foreground">Monthly Savings</div>
+            </div>
+            <div className="text-center">
+              <div className="text-2xl font-bold text-blue-600">
+                ${Math.round(calculations.annual_savings || 0).toLocaleString()}
+              </div>
+              <div className="text-sm text-muted-foreground">Annual Savings</div>
+            </div>
+            <div className="text-center">
+              <div className="text-2xl font-bold text-purple-600">
+                {Math.round(calculations.first_year_roi_percent || 0)}%
+              </div>
+              <div className="text-sm text-muted-foreground">First Year ROI</div>
+            </div>
+            <div className="text-center">
+              <div className="text-2xl font-bold text-orange-600">
+                {calculations.payback_period_months ? Math.round(calculations.payback_period_months) + ' mo' : 'Immediate'}
+              </div>
+              <div className="text-sm text-muted-foreground">Payback Period</div>
+            </div>
+          </div>
+        ) : (
+          <div className="text-center text-muted-foreground py-8">
+            Enter process details above to see live ROI calculations
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+
+  return (
+    <div className="max-w-4xl mx-auto p-6 space-y-6">
+      <div className="text-center mb-8">
+        <h1 className="text-3xl font-bold mb-2">IMPACT Framework Business Case Builder</h1>
+        <p className="text-muted-foreground">
+          Complete the sections below to build your automation business case with live ROI calculations
+        </p>
+      </div>
+
+      {renderIdentifySection()}
+      {renderMeasureSection()}
+      {renderProjectSection()}
+      {renderAccountSection()}
+      {renderCalculationsSection()}
+
+      <div className="flex justify-center pt-6">
+        <Button
+          onClick={handleFormSubmit}
+          disabled={!isFormComplete()}
+          size="lg"
+          className="bg-teal-600 hover:bg-teal-700"
+        >
+          {isFormComplete() ? (
+            <>
+              <CheckCircle2 className="w-5 h-5 mr-2" />
+              Continue to AI Review
+            </>
+          ) : (
+            <>
+              <AlertCircle className="w-5 h-5 mr-2" />
+              Complete Required Sections
+            </>
+          )}
+        </Button>
+      </div>
+
+      <div className="text-center text-sm text-muted-foreground">
+        Required: Process identification and automation costs • Optional: Additional people, risks, and maintenance costs
       </div>
     </div>
   );
