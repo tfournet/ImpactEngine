@@ -1164,17 +1164,17 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
         </div>
       )}
       
-      <div className="flex justify-between items-center mb-8">
-        <div className="text-center flex-1">
-          <h1 className="text-3xl font-bold mb-2">IMPACT Framework Business Case Builder</h1>
-          <p className="text-muted-foreground">
-            Complete the sections below to build your automation business case with live ROI calculations
-          </p>
-        </div>
+      <div className="text-center mb-8">
+        <h1 className="text-3xl font-bold mb-2">IMPACT Framework Business Case Builder</h1>
+        <p className="text-muted-foreground mb-4">
+          Complete the sections below to build your automation business case with live ROI calculations
+        </p>
         
-        {/* Auto-fill dropdown */}
-        <div className="flex items-center gap-2 ml-6">
-          <Label className="text-sm font-medium whitespace-nowrap">Quick Fill:</Label>
+        {/* Auto-fill dropdown - centered and highlighted */}
+        <div className="flex flex-col items-center gap-2">
+          <Label className="text-sm font-medium text-teal-600 dark:text-teal-400">
+            Start with Common Automation Cases
+          </Label>
           <select
             onChange={(e) => {
               if (e.target.value) {
@@ -1183,9 +1183,9 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
                 e.target.value = '';
               }
             }}
-            className="px-3 py-2 border rounded-md bg-background text-sm w-64"
+            className="px-4 py-2 border-2 border-teal-300 dark:border-teal-600 rounded-lg bg-gradient-to-r from-teal-50 to-cyan-50 dark:from-teal-900/30 dark:to-cyan-900/30 text-sm min-w-72 hover:border-teal-400 dark:hover:border-teal-500 transition-colors"
           >
-            <option value="">Select a common use case...</option>
+            <option value="">Select a common automation scenario...</option>
             {commonUseCases.map(useCase => (
               <option key={useCase.name} value={useCase.name}>
                 {useCase.name}
