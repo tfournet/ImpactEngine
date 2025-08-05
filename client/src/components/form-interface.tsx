@@ -211,7 +211,7 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
         implementationTime: "20",
         implementationRate: "80",
         ongoingCostDescription: "",
-        ongoingCost: "",
+        ongoingCost: "0",
         ongoingCostFrequency: "monthly",
         maintenanceTimeHours: "2"
       }

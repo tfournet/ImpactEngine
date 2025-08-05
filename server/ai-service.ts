@@ -157,7 +157,7 @@ export class AIService {
       ]
     };
 
-    const options = alternatives[type] || alternatives.vague;
+    const options = alternatives[type as keyof typeof alternatives] || alternatives.vague;
     return options[Math.floor(Math.random() * options.length)];
   }
 
