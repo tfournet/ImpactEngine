@@ -121,8 +121,8 @@ class IMPACTCalculator {
     const calc: Calculations = {};
     
     // Phase 1: Quantify the Problem - Identify Manual Costs
-    const timeField = data.timeToComplete || data.manual_time_per_task || data.current_time_per_task;
-    const frequencyField = data.frequency || data.task_frequency_per_month || data.task_frequency;
+    const timeField = data.currentTimePerTask || data.timeToComplete || data.manual_time_per_task || data.current_time_per_task;
+    const frequencyField = data.taskFrequency || data.frequency || data.task_frequency_per_month || data.task_frequency;
     const rateField = data.primaryPersonRate || data.primary_employee_hourly_rate || data.primary_person_rate;
     
     if (timeField && frequencyField && rateField) {
@@ -332,8 +332,20 @@ class IMPACTCalculator {
     }
     
     // Phase 2: Define the Solution - Project the Investment (form fields)
-    const developmentCostField = data.developmentCost || data.dev_time_hours;
-    if (developmentCostField) {
+    const implementationTimeField = data.implementationTime || data.implementation_time || data.dev_time_hours;
+    const implementationRateField = data.implementationRate || data.implementation_rate || data.dev_hourly_rate;
+    const developmentCostField = data.developmentCost || data.implementationCost || data.dev_time_hours;
+    
+    // Calculate investment from time and rate
+    if (implementationTimeField && implementationRateField) {
+      const timeMinutes = parseTimeToMinutes(implementationTimeField.toString());
+      const timeHours = timeMinutes / 60;
+      const rate = parseFloat(implementationRateField.toString().replace(/[$\/hour]/g, ''));
+      calc.one_time_investment_cost = timeHours * rate;
+      console.log(`Implementation cost: ${timeHours}h × $${rate}/h = $${calc.one_time_investment_cost}`);
+    }
+    // Or parse direct development cost
+    else if (developmentCostField) {
       // Parse development cost from various formats
       const devCostString = developmentCostField.toString().replace(/[$,]/g, '');
       calc.one_time_investment_cost = parseFloat(devCostString) || 0;
@@ -365,8 +377,8 @@ class IMPACTCalculator {
     }
     
     // Phase 2: Define the Solution - Account for Ongoing Costs (form fields)
-    const maintenanceTimeField = data.maintenanceTime || data.monthly_maintenance_hours;
-    const maintenanceRateField = data.maintenancePersonRate || data.dev_hourly_rate;
+    const maintenanceTimeField = data.maintenanceTimeHours || data.maintenanceTime || data.monthly_maintenance_hours;
+    const maintenanceRateField = data.primaryPersonRate || data.maintenancePersonRate || data.dev_hourly_rate;
     
     let totalMonthlyCost = 0;
     
@@ -378,15 +390,27 @@ class IMPACTCalculator {
       totalMonthlyCost += maintenanceHours * maintenanceRate;
     }
     
+    // Add direct ongoing cost field from form
+    if (data.ongoingCost) {
+      const ongoingCostValue = parseFloat(data.ongoingCost.toString().replace(/[$,]/g, '')) || 0;
+      const frequency = data.ongoingCostFrequency || 'monthly';
+      
+      if (frequency === 'annually') {
+        totalMonthlyCost += ongoingCostValue / 12;
+      } else {
+        totalMonthlyCost += ongoingCostValue;
+      }
+    }
+    
     // Add ongoing costs from form
     const ongoingCosts = data.ongoingCosts || [];
     if (Array.isArray(ongoingCosts)) {
       ongoingCosts.forEach((cost: any) => {
-        if (cost.cost && cost.timeframe) {
+        if (cost.cost && cost.frequency) {
           const costAmount = parseFloat(cost.cost.toString().replace(/[$,]/g, ''));
           
           // Convert to monthly
-          switch (cost.timeframe) {
+          switch (cost.frequency) {
             case 'annually':
               totalMonthlyCost += costAmount / 12;
               break;
@@ -731,9 +755,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const responses = interview.responses || {};
         const missingInfo = [];
         
-        if (!responses.errorFrequency) missingInfo.push('error rate');
-        if (!responses.commonErrors && !responses.errorImpact) missingInfo.push('risk assessment');
-        if (!responses.ongoingCost) missingInfo.push('ongoing maintenance costs');
+        if (!(responses as any).errorFrequency) missingInfo.push('error rate');
+        if (!(responses as any).commonErrors && !(responses as any).errorImpact) missingInfo.push('risk assessment');
+        if (!(responses as any).ongoingCost) missingInfo.push('ongoing maintenance costs');
         
         if (missingInfo.length > 0) {
           const question = `I notice we could use more detail on ${missingInfo[0]}. ${clarificationQuestions[0]}`;
