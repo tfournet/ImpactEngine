@@ -296,7 +296,16 @@ Respond with ONLY a brief acknowledgment. Nothing else.`;
     financialImpact: string;
     recommendations: string;
   }> {
-    const prompt = `Create a comprehensive IMPACT framework business narrative using this automation project data:
+    const prompt = `Create a comprehensive IMPACT framework business narrative using this automation project data.
+
+VOICE & TONE GUIDELINES:
+- Follow Rewst's mission to enable MSPs to differentiate through automation driven by vibrant community
+- Emphasize "culture of automation" - approaching processes with an eye toward reducing manual steps
+- Use community-first approach, transparent process improvement, and reliability focus
+- Provide ROC-star support that bridges tooling and knowledge gaps
+- Focus on automation maturity, solving real business problems with practical solutions
+- Avoid generic corporate speak - use specific, actionable automation benefits
+- MSP-appropriate language that bridges technical capability with business outcomes
 
 User Intent: ${data.userIntent}
 Process Details: ${JSON.stringify(data.responses, null, 2)}
@@ -324,9 +333,17 @@ Create these sections:
    
    Write this as a flowing, compelling business narrative without section headers. Make it specific to this exact automation project using the real data provided. Avoid generic language and em-dashes. Focus on the transformation from current manual inefficiencies to automated efficiency using the specific numbers and process details provided.
    
-   The tone should be ${data.responses?.automationType === 'internal' ? 'internal proposal focused on strategic partnership and team efficiency' : 'client-facing business case emphasizing operational improvement and ROI'}.
+   Apply Rewst voice guidelines:
+   - Emphasize building a "culture of automation" and automation maturity
+   - Focus on practical problem-solving that drives real business value
+   - Use community-focused approach emphasizing differentiation through automation
+   - Bridge technical capability with business outcomes
+   - Show how this automation solves real business problems
+   - Reference automation best practices and strategic value
    
-   Generate approximately 3-4 paragraphs that tell the complete story of this specific automation opportunity.
+   The tone should be ${data.responses?.automationType === 'internal' ? 'internal proposal focused on strategic partnership, team efficiency, and automation culture' : 'client-facing business case emphasizing operational improvement, ROI, and automation differentiation'}.
+   
+   Generate approximately 3-4 paragraphs that tell the complete story of this specific automation opportunity using Rewst's automation-focused perspective.
 
 2. **CURRENT STATE ANALYSIS**
    Detail the I-Identify and M-Measure components:
@@ -359,6 +376,10 @@ Requirements:
 - Write in ${data.userIntent === 'case_study' ? 'past tense (completed project)' : 'future tense (proposal)'}
 - Reference how the IMPACT analysis validated the business case with strong ROI
 - Use "ROI" explicitly at least 3 times throughout the narrative
+- Apply Rewst voice guidelines: focus on automation culture, community-driven differentiation, and practical problem-solving
+- Emphasize how this automation builds automation maturity and solves real business problems
+- Use MSP-appropriate language that bridges technical automation with clear business outcomes
+- Show how this supports Rewst's mission to enable MSP differentiation through automation
 
 Return as JSON with the five sections as properties: executiveSummary, currentStateAnalysis, proposedSolution, financialImpact, recommendations.`;
 

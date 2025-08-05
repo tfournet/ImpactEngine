@@ -1,9 +1,21 @@
 // Version management for IMPACT Business Case Builder
-export const APP_VERSION = '3.7.8';
+export const APP_VERSION = '3.7.9';
 export const VERSION_DATE = '2025-08-05';
 
 // Version history and changelog
 export const VERSION_HISTORY = [
+  {
+    version: '3.7.9',
+    date: '2025-08-05',
+    features: [
+      'Integrated Rewst voice guidelines from styleguide.rewst.io for authentic tone and messaging',
+      'Enhanced AI prompts with community-first approach and automation culture emphasis',
+      'Added automation maturity focus and practical problem-solving language',
+      'Improved narrative generation to bridge technical capability with business outcomes',
+      'Emphasized Rewst mission of enabling MSP differentiation through automation',
+      'Added ROC-star support language and real business problem focus'
+    ]
+  },
   {
     version: '3.7.8',
     date: '2025-08-05',
