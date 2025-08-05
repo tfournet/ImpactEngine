@@ -657,9 +657,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ...updatedInterview,
         formulaExplanations
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('🔥 Update interview error:', error);
-      res.status(500).json({ message: "Failed to update interview", error: error.message });
+      res.status(500).json({ message: "Failed to update interview", error: error?.message || 'Unknown error' });
     }
   });
 
@@ -731,9 +731,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const responses = interview.responses || {};
         const missingInfo = [];
         
-        if (!responses.error_rate) missingInfo.push('error rate');
-        if (!responses.risk_description && !responses.risk_impact_cost) missingInfo.push('risk assessment');
-        if (!responses.maintenance_cost) missingInfo.push('ongoing maintenance costs');
+        if (!responses.errorFrequency) missingInfo.push('error rate');
+        if (!responses.commonErrors && !responses.errorImpact) missingInfo.push('risk assessment');
+        if (!responses.ongoingCost) missingInfo.push('ongoing maintenance costs');
         
         if (missingInfo.length > 0) {
           const question = `I notice we could use more detail on ${missingInfo[0]}. ${clarificationQuestions[0]}`;

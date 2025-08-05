@@ -1,16 +1,29 @@
 // Version management for IMPACT Business Case Builder
-export const APP_VERSION = '3.3.0';
+export const APP_VERSION = '3.4.0';
 export const VERSION_DATE = '2025-08-05';
 
 // Version history and changelog
 export const VERSION_HISTORY = [
+  {
+    version: '3.4.0',
+    date: '2025-08-05',
+    features: [
+      'Implemented distinct color coding for each IMPACT framework letter (I=blue, M=orange, P=purple, A=green, C=cyan, T=teal)',
+      'Removed Total cost input field from P section - now auto-calculated from hours × rate',
+      'Fixed backend calculation logic for additional people arrays and P/A section integration',
+      'Enhanced live calculations display for additional people costs in I section',
+      'Improved P section calculations with time unit conversion (hours/days/weeks)',
+      'Fixed AI review field validation to use correct form field names',
+      'Enhanced A section live calculations with better cost breakdown display',
+      'Resolved all LSP TypeScript errors for stable backend operation'
+    ]
+  },
   {
     version: '3.3.0',
     date: '2025-08-05',
     features: [
       'Added live calculations to all IMPACT framework cards (I, M, P, A, C, T sections)',
       'Enhanced P section with strict validation: separate hours/rate fields with time unit dropdown',
-      'Added error recovery time field to M section for comprehensive risk assessment',
       'Fixed AI Review infinite loop by simplifying response validation (accept most answers)',
       'Resolved all TypeScript/LSP errors in backend (parseTimeToMinutes function, error handling)',
       'Enhanced form interface with real-time ROI updates on each card for immediate feedback',

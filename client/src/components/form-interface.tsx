@@ -255,7 +255,7 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
       case 'measure':
         return !!(formData.commonErrors && formData.errorFrequency);
       case 'project':
-        return !!(formData.implementationTime && formData.implementationCost);
+        return !!(formData.implementationTime && formData.implementationRate);
       case 'account':
         return !!(formData.ongoingCost && formData.ongoingCostFrequency);
       default:
@@ -289,26 +289,17 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
       try {
         const response = await apiRequest('POST', `/api/interviews/${interviewState.id}/calculate`, {
           responses: {
-            process_description: formData.processDescription,
-            process_steps: formData.processSteps,
-            current_time_per_task: formData.currentTimePerTask,
-            task_frequency: formData.taskFrequency,
-            common_errors: formData.commonErrors,
-            error_discovery: formData.errorDiscovery,
-            error_frequency: formData.errorFrequency,
-            fixing_errors: formData.fixingErrors,
-            error_impact: formData.errorImpact,
-            primary_person_role: formData.primaryPersonRole,
-            primary_person_rate: formData.primaryPersonRate,
-            ongoing_cost: formData.ongoingCost,
-            ongoing_cost_frequency: formData.ongoingCostFrequency,
-            maintenance_time_hours: formData.maintenanceTimeHours,
-            implementation_time: formData.implementationTime,
-            implementation_cost: formData.implementationCost,
-            additional_people: additionalPeople,
-            ongoing_costs: ongoingCosts,
-            one_time_costs: oneTimeCosts,
-            manual_risks: manualRisks
+            ...formData,
+            implementationTime: formData.implementationTime,
+            implementationTimeUnit: formData.implementationTimeUnit,
+            implementationRate: formData.implementationRate,
+            ongoingCost: formData.ongoingCost,
+            ongoingCostFrequency: formData.ongoingCostFrequency,
+            maintenanceTimeHours: formData.maintenanceTimeHours,
+            additionalPeople: additionalPeople,
+            ongoingCosts: ongoingCosts,
+            oneTimeCosts: oneTimeCosts,
+            manualRisks: manualRisks
           }
         });
 
@@ -503,9 +494,15 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
             <div className="text-lg font-semibold text-foreground">
               Monthly Manual Cost: ${calculations.monthly_time_cost ? Math.round(calculations.monthly_time_cost).toLocaleString() : 'Calculating...'}
             </div>
+            {calculations.additional_people_cost && (
+              <div className="text-lg font-semibold text-foreground">
+                Additional People Cost: ${Math.round(calculations.additional_people_cost).toLocaleString()}
+              </div>
+            )}
             {calculations.monthly_time_cost && (
               <div className="text-xs text-muted-foreground mt-1">
                 {formData.taskFrequency} tasks/month × {formData.currentTimePerTask} × ${formData.primaryPersonRate}/hour
+                {additionalPeople.length > 0 && ' + additional people costs'}
               </div>
             )}
           </div>
@@ -573,16 +570,7 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
           />
         </div>
 
-        <div>
-          <Label htmlFor="errorRecoveryTime">How long does it take to recover from these errors (from discovery to fully resolved)?</Label>
-          <Input
-            id="errorRecoveryTime"
-            placeholder="e.g., 2 hours total, Half a day to investigate and fix, 30 minutes including client communication"
-            value={formData.errorRecoveryTime}
-            onChange={(e) => handleInputChange('errorRecoveryTime', e.target.value)}
-            className="mt-1"
-          />
-        </div>
+
 
         <div>
           <Label htmlFor="errorImpact">Beyond the time to fix errors, what other impacts do these mistakes have?</Label>
@@ -742,7 +730,7 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
             <Label htmlFor="implementationTime">Hours required</Label>
             <Input
@@ -779,16 +767,7 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
             />
           </div>
           
-          <div>
-            <Label htmlFor="implementationCost">Total cost</Label>
-            <Input
-              id="implementationCost"
-              placeholder="e.g., 7500 (auto-calculated)"
-              value={formData.implementationCost}
-              onChange={(e) => handleInputChange('implementationCost', e.target.value)}
-              className="mt-1"
-            />
-          </div>
+
         </div>
 
         <div className="space-y-3">
@@ -842,7 +821,8 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
             </div>
             {formData.implementationTime && formData.implementationRate && (
               <div className="text-xs text-muted-foreground mt-1">
-                {formData.implementationTime} hours × ${formData.implementationRate}/hour = ${(parseFloat(formData.implementationTime) * parseFloat(formData.implementationRate)).toLocaleString()}
+                {formData.implementationTime} {formData.implementationTimeUnit || 'hours'} × ${formData.implementationRate}/hour 
+                {oneTimeCosts.length > 0 && ' + additional one-time costs'}
               </div>
             )}
           </div>
@@ -965,15 +945,18 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
         </div>
         
         {/* Live Calculations for A section */}
-        {(formData.ongoingCost && formData.maintenanceTimeHours && formData.primaryPersonRate) && (
+        {(formData.ongoingCost || formData.maintenanceTimeHours) && (
           <div className="mt-4 p-3 bg-muted/50 rounded-lg">
             <div className="text-sm font-medium text-muted-foreground mb-2">Live Calculation:</div>
             <div className="text-lg font-semibold text-foreground">
               Monthly Automation Cost: ${calculations.monthly_automation_cost ? Math.round(calculations.monthly_automation_cost).toLocaleString() : 'Calculating...'}
             </div>
-            {calculations.monthly_automation_cost && (
+            {(formData.ongoingCost || formData.maintenanceTimeHours) && (
               <div className="text-xs text-muted-foreground mt-1">
-                Platform: ${formData.ongoingCost} + Maintenance: {formData.maintenanceTimeHours}h × ${formData.primaryPersonRate}/h
+                {formData.ongoingCost && `Platform: $${formData.ongoingCost} ${formData.ongoingCostFrequency || 'monthly'}`}
+                {formData.ongoingCost && formData.maintenanceTimeHours && ' + '}
+                {formData.maintenanceTimeHours && formData.primaryPersonRate && `Maintenance: ${formData.maintenanceTimeHours}h × $${formData.primaryPersonRate}/h`}
+                {ongoingCosts.length > 0 && ' + additional costs'}
               </div>
             )}
           </div>
@@ -983,23 +966,23 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
   );
 
   const renderCalculationsSection = () => (
-    <Card className="border-2 border-indigo-200 dark:border-indigo-800">
+    <Card className="border-2 border-cyan-200 dark:border-cyan-800">
       <CardHeader>
         <div className="flex items-center gap-3">
-          <div className={`w-8 h-8 rounded-full bg-indigo-500 flex items-center justify-center text-white font-bold`}>
+          <div className={`w-8 h-8 rounded-full bg-cyan-500 flex items-center justify-center text-white font-bold`}>
             C
           </div>
           <div>
             <CardTitle>Live ROI Calculations</CardTitle>
             <CardDescription>Real-time financial impact analysis</CardDescription>
           </div>
-          <Calculator className="w-5 h-5 text-indigo-500 ml-auto" />
+          <Calculator className="w-5 h-5 text-cyan-500 ml-auto" />
         </div>
       </CardHeader>
       <CardContent>
         {isCalculating ? (
           <div className="flex items-center gap-2 text-muted-foreground">
-            <div className="w-4 h-4 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+            <div className="w-4 h-4 border-2 border-cyan-500 border-t-transparent rounded-full animate-spin" />
             Calculating...
           </div>
         ) : calculations.net_monthly_savings ? (
@@ -1055,10 +1038,10 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
   );
 
   const renderTSection = () => (
-    <Card className="border-2 border-indigo-200 dark:border-indigo-800">
+    <Card className="border-2 border-teal-200 dark:border-teal-800">
       <CardHeader>
         <div className="flex items-center gap-3">
-          <div className={`w-8 h-8 rounded-full bg-indigo-500 flex items-center justify-center text-white font-bold`}>
+          <div className={`w-8 h-8 rounded-full bg-teal-500 flex items-center justify-center text-white font-bold`}>
             T
           </div>
           <div>
