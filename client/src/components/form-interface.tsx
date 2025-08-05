@@ -52,6 +52,7 @@ interface FormData {
   processDescription: string;
   processSteps: string;
   currentTimePerTask: string;
+  currentTimeUnit: string;
   taskFrequency: string;
   primaryPersonRole: string;
   primaryPersonRate: string;
@@ -136,6 +137,7 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
     processDescription: '',
     processSteps: '',
     currentTimePerTask: '',
+    currentTimeUnit: 'hours',
     taskFrequency: '',
     primaryPersonRole: '',
     primaryPersonRate: '',
@@ -163,6 +165,74 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
   const [calculations, setCalculations] = useState<any>({});
   const [isCalculating, setIsCalculating] = useState(false);
   const [completedSections, setCompletedSections] = useState<Set<string>>(new Set());
+
+  // Common use case templates
+  const commonUseCases = [
+    {
+      name: "Client employee offboarding",
+      data: {
+        processDescription: "Remove departing employee access, transfer files, update security groups, and notify stakeholders",
+        processSteps: "1. Disable AD account, 2. Remove from security groups, 3. Transfer/backup files, 4. Update distribution lists, 5. Collect equipment, 6. Document handover",
+        currentTimePerTask: "2.5",
+        currentTimeUnit: "hours",
+        taskFrequency: "8",
+        primaryPersonRole: "IT Administrator",
+        primaryPersonRate: "65",
+        commonErrors: "Missing security group removals, forgotten file transfers, incomplete equipment collection",
+        errorFrequency: "2 out of 10 times",
+        implementationTime: "25",
+        implementationRate: "150"
+      }
+    },
+    {
+      name: "Client new employee onboarding",
+      data: {
+        processDescription: "Set up new employee accounts, access permissions, equipment, and system access",
+        processSteps: "1. Create AD account, 2. Add to security groups, 3. Set up email, 4. Configure software access, 5. Prepare equipment, 6. Create documentation",
+        currentTimePerTask: "3",
+        currentTimeUnit: "hours",
+        taskFrequency: "12",
+        primaryPersonRole: "IT Administrator",
+        primaryPersonRate: "65",
+        commonErrors: "Incorrect permissions, missing software licenses, delayed equipment setup",
+        errorFrequency: "3 out of 10 times",
+        implementationTime: "30",
+        implementationRate: "150"
+      }
+    },
+    {
+      name: "Password Reset",
+      data: {
+        processDescription: "Reset user passwords, verify identity, and provide secure delivery of new credentials",
+        processSteps: "1. Verify user identity, 2. Reset password in AD, 3. Generate secure temporary password, 4. Securely communicate to user, 5. Document request",
+        currentTimePerTask: "15",
+        currentTimeUnit: "minutes",
+        taskFrequency: "45",
+        primaryPersonRole: "Help Desk Technician",
+        primaryPersonRate: "35",
+        commonErrors: "Insufficient identity verification, insecure password delivery, documentation gaps",
+        errorFrequency: "1 in every 20 times",
+        implementationTime: "15",
+        implementationRate: "125"
+      }
+    },
+    {
+      name: "Ticket Categorization & Prioritization",
+      data: {
+        processDescription: "Review incoming tickets, categorize by type and urgency, assign priority levels and route to appropriate teams",
+        processSteps: "1. Read ticket content, 2. Categorize issue type, 3. Assess business impact, 4. Set priority level, 5. Route to correct team, 6. Update client",
+        currentTimePerTask: "8",
+        currentTimeUnit: "minutes",
+        taskFrequency: "280",
+        primaryPersonRole: "Help Desk Coordinator",
+        primaryPersonRate: "45",
+        commonErrors: "Miscategorization, incorrect priority assignment, routing to wrong team",
+        errorFrequency: "1 in every 15 times",
+        implementationTime: "20",
+        implementationRate: "135"
+      }
+    }
+  ];
 
   // Dynamic list management functions
   const addPerson = () => {
@@ -320,6 +390,10 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
+  const fillCommonUseCase = (useCase: typeof commonUseCases[0]) => {
+    setFormData(prev => ({ ...prev, ...useCase.data }));
+  };
+
   const isFormComplete = () => {
     return completedSections.has('identify') && completedSections.has('account');
   };
@@ -369,14 +443,24 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <Label htmlFor="currentTimePerTask">Time per task (minutes or hours)</Label>
-            <Input
-              id="currentTimePerTask"
-              placeholder="e.g., 2 hours, 45 minutes"
-              value={formData.currentTimePerTask}
-              onChange={(e) => handleInputChange('currentTimePerTask', e.target.value)}
-              className="mt-1"
-            />
+            <Label htmlFor="currentTimePerTask">Time per task</Label>
+            <div className="flex gap-2 mt-1">
+              <Input
+                id="currentTimePerTask"
+                placeholder="e.g., 45, 2.5"
+                value={formData.currentTimePerTask}
+                onChange={(e) => handleInputChange('currentTimePerTask', e.target.value)}
+                className="flex-1"
+              />
+              <select
+                value={formData.currentTimeUnit || 'hours'}
+                onChange={(e) => handleInputChange('currentTimeUnit', e.target.value)}
+                className="px-3 py-2 border rounded-md bg-background"
+              >
+                <option value="minutes">Minutes</option>
+                <option value="hours">Hours</option>
+              </select>
+            </div>
           </div>
           
           <div>
@@ -730,12 +814,12 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <Label htmlFor="implementationTime">Hours required</Label>
+            <Label htmlFor="implementationTime">Development time (hours)</Label>
             <Input
               id="implementationTime"
-              placeholder="e.g., 60, 120"
+              placeholder="e.g., 40, 120"
               value={formData.implementationTime}
               onChange={(e) => handleInputChange('implementationTime', e.target.value)}
               className="mt-1"
@@ -743,31 +827,15 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
           </div>
           
           <div>
-            <Label htmlFor="implementationTimeUnit">Time unit</Label>
-            <select
-              id="implementationTimeUnit"
-              value={formData.implementationTimeUnit || 'hours'}
-              onChange={(e) => handleInputChange('implementationTimeUnit', e.target.value)}
-              className="mt-1 w-full px-3 py-2 border rounded-md bg-background"
-            >
-              <option value="hours">Hours</option>
-              <option value="days">Days</option>
-              <option value="weeks">Weeks</option>
-            </select>
-          </div>
-          
-          <div>
-            <Label htmlFor="implementationRate">Hourly cost</Label>
+            <Label htmlFor="implementationRate">Developer hourly rate</Label>
             <Input
               id="implementationRate"
-              placeholder="e.g., 150, 200"
+              placeholder="e.g., $150, $200"
               value={formData.implementationRate}
               onChange={(e) => handleInputChange('implementationRate', e.target.value)}
               className="mt-1"
             />
           </div>
-          
-
         </div>
 
         <div className="space-y-3">
@@ -821,7 +889,7 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
             </div>
             {formData.implementationTime && formData.implementationRate && (
               <div className="text-xs text-muted-foreground mt-1">
-                {formData.implementationTime} {formData.implementationTimeUnit || 'hours'} × ${formData.implementationRate}/hour 
+                {formData.implementationTime} hours × ${formData.implementationRate}/hour 
                 {oneTimeCosts.length > 0 && ' + additional one-time costs'}
               </div>
             )}
@@ -1096,11 +1164,35 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
         </div>
       )}
       
-      <div className="text-center mb-8">
-        <h1 className="text-3xl font-bold mb-2">IMPACT Framework Business Case Builder</h1>
-        <p className="text-muted-foreground">
-          Complete the sections below to build your automation business case with live ROI calculations
-        </p>
+      <div className="flex justify-between items-center mb-8">
+        <div className="text-center flex-1">
+          <h1 className="text-3xl font-bold mb-2">IMPACT Framework Business Case Builder</h1>
+          <p className="text-muted-foreground">
+            Complete the sections below to build your automation business case with live ROI calculations
+          </p>
+        </div>
+        
+        {/* Auto-fill dropdown */}
+        <div className="flex items-center gap-2 ml-6">
+          <Label className="text-sm font-medium whitespace-nowrap">Quick Fill:</Label>
+          <select
+            onChange={(e) => {
+              if (e.target.value) {
+                const useCase = commonUseCases.find(uc => uc.name === e.target.value);
+                if (useCase) fillCommonUseCase(useCase);
+                e.target.value = '';
+              }
+            }}
+            className="px-3 py-2 border rounded-md bg-background text-sm w-64"
+          >
+            <option value="">Select a common use case...</option>
+            {commonUseCases.map(useCase => (
+              <option key={useCase.name} value={useCase.name}>
+                {useCase.name}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       {renderIdentifySection()}

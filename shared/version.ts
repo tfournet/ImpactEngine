@@ -1,9 +1,22 @@
 // Version management for IMPACT Business Case Builder
-export const APP_VERSION = '3.4.0';
+export const APP_VERSION = '3.5.0';
 export const VERSION_DATE = '2025-08-05';
 
 // Version history and changelog
 export const VERSION_HISTORY = [
+  {
+    version: '3.5.0',
+    date: '2025-08-05',
+    features: [
+      'Added time unit dropdown for "Time per task" field (minutes vs hours) in I section',
+      'Fixed P section to always use hours as unit - removed confusing time unit dropdown',
+      'Fixed React error in business report rendering by adding object type checking',
+      'Added auto-fill feature with 4 common use cases: Client employee offboarding, Client new employee onboarding, Password Reset, Ticket Categorization & Prioritization (alphabetically sorted)',
+      'Enhanced form interface with Quick Fill dropdown for rapid scenario testing',
+      'Improved user experience with pre-populated realistic MSP automation scenarios',
+      'Fixed all TypeScript errors and stabilized form data structure'
+    ]
+  },
   {
     version: '3.4.0',
     date: '2025-08-05',

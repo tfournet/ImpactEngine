@@ -312,21 +312,21 @@ export default function ResultsSection({ interviewState, narrative }: ResultsSec
                 {narrative?.problem && (
                   <div>
                     <h4 className="font-semibold text-foreground mb-2">The Problem:</h4>
-                    <p className="text-muted-foreground">{narrative.problem}</p>
+                    <p className="text-muted-foreground">{typeof narrative.problem === 'string' ? narrative.problem : JSON.stringify(narrative.problem)}</p>
                   </div>
                 )}
                 
                 {narrative?.solution_simple && (
                   <div>
                     <h4 className="font-semibold text-foreground mb-2">The Solution:</h4>
-                    <p className="text-muted-foreground">{narrative.solution_simple}</p>
+                    <p className="text-muted-foreground">{typeof narrative.solution_simple === 'string' ? narrative.solution_simple : JSON.stringify(narrative.solution_simple)}</p>
                   </div>
                 )}
                 
                 {narrative?.impact_simple && (
                   <div>
                     <h4 className="font-semibold text-foreground mb-2">The IMPACT:</h4>
-                    <p className="text-muted-foreground">{narrative.impact_simple}</p>
+                    <p className="text-muted-foreground">{typeof narrative.impact_simple === 'string' ? narrative.impact_simple : JSON.stringify(narrative.impact_simple)}</p>
                   </div>
                 )}
               </div>

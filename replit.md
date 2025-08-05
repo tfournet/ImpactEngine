@@ -141,3 +141,7 @@ When requesting testing, please ask for:
 - ✅ **Enhanced P Section Validation**: Strict hourly rate fields with time unit dropdowns for accurate cost calculation (v3.3.0)
 - ✅ **AI Review Optimization**: Fixed infinite loops by accepting reasonable user responses without over-validation (v3.3.0)
 - ✅ **Complete TypeScript Compliance**: All LSP errors resolved with proper error handling and utility functions (v3.3.0)
+- ✅ **Enhanced Time Input System**: Added time unit dropdown (minutes/hours) for task duration in I section (v3.5.0)
+- ✅ **Simplified P Section**: Removed time unit dropdown, always uses hours for consistency (v3.5.0)
+- ✅ **Fixed React Rendering Error**: Added object type checking to prevent "Objects are not valid as React child" errors (v3.5.0)
+- ✅ **Auto-Fill Feature**: Added Quick Fill dropdown with 4 common MSP use cases (alphabetically sorted) for rapid testing (v3.5.0)
