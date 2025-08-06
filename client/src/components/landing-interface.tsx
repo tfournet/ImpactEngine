@@ -19,7 +19,7 @@ export default function LandingInterface({ onStartProposal, onStartCaseStudy }: 
             <span className="gradient-text"> Automation Business Cases</span>
           </h1>
           <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-            Use the IMPACT framework to calculate ROI, demonstrate value, and create professional 
+            Use the IMPACT Framework to calculate ROI, demonstrate value, and create professional 
             business cases for your automation projects. Get real-time financial analysis as you enter your data.
           </p>
         </div>
