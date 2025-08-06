@@ -65,7 +65,7 @@ export default function ResultsSection({ interviewState, narrative, isLoadingNar
 <head>
   <title>IMPACT Automation Case Study</title>
   <style>
-    body { font-family: 'Segoe UI', system-ui, sans-serif; line-height: 1.7; margin: 0; padding: 40px; background: linear-gradient(135deg, #1e293b 0%, #334155 100%); color: #e2e8f0; min-height: 100vh; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; line-height: 1.7; margin: 0; padding: 40px; background: linear-gradient(135deg, #1e293b 0%, #334155 100%); color: #f8fafc; min-height: 100vh; }
     .container { max-width: 900px; margin: 0 auto; background: rgba(30, 41, 59, 0.8); backdrop-filter: blur(10px); padding: 40px; border-radius: 16px; box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
     .header { text-align: center; margin-bottom: 40px; border-bottom: 3px solid #06b6d4; padding-bottom: 30px; }
     .header h1 { font-size: 2.5rem; font-weight: 700; color: #06b6d4; margin: 0; text-shadow: 0 2px 4px rgba(0,0,0,0.3); }
@@ -252,7 +252,7 @@ export default function ResultsSection({ interviewState, narrative, isLoadingNar
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-muted-foreground text-base leading-relaxed prose prose-slate max-w-none"
+                <div className="text-slate-100 text-base leading-relaxed prose prose-slate max-w-none"
                      dangerouslySetInnerHTML={{
                        __html: (typeof (narrative.executiveSummary || narrative.EXECUTIVE_SUMMARY) === 'string' 
                          ? (narrative.executiveSummary || narrative.EXECUTIVE_SUMMARY)
@@ -280,7 +280,7 @@ export default function ResultsSection({ interviewState, narrative, isLoadingNar
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-muted-foreground text-base leading-relaxed prose prose-slate max-w-none"
+                <div className="text-slate-100 text-base leading-relaxed prose prose-slate max-w-none"
                      dangerouslySetInnerHTML={{
                        __html: (typeof narrative.currentStateAnalysis === 'string' 
                          ? narrative.currentStateAnalysis
@@ -305,7 +305,7 @@ export default function ResultsSection({ interviewState, narrative, isLoadingNar
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-muted-foreground text-base leading-relaxed prose prose-slate max-w-none"
+                <div className="text-slate-100 text-base leading-relaxed prose prose-slate max-w-none"
                      dangerouslySetInnerHTML={{
                        __html: (typeof narrative.proposedSolution === 'string' 
                          ? narrative.proposedSolution
@@ -330,7 +330,7 @@ export default function ResultsSection({ interviewState, narrative, isLoadingNar
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-muted-foreground text-base leading-relaxed prose prose-slate max-w-none"
+                <div className="text-slate-100 text-base leading-relaxed prose prose-slate max-w-none"
                      dangerouslySetInnerHTML={{
                        __html: (typeof narrative.financialImpact === 'string' 
                          ? narrative.financialImpact
@@ -346,28 +346,7 @@ export default function ResultsSection({ interviewState, narrative, isLoadingNar
             </Card>
           )}
 
-          {/* Recommendations Section */}
-          {(narrative?.recommendations) && (
-            <Card className="bg-card border-border">
-              <CardHeader>
-                <CardTitle className="text-foreground flex items-center gap-2 text-xl">
-                  <FileSpreadsheet className="h-5 w-5 text-purple-500" />
-                  Implementation Recommendations
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-muted-foreground text-base leading-relaxed prose prose-slate max-w-none"
-                     dangerouslySetInnerHTML={{
-                       __html: (typeof narrative.recommendations === 'string' 
-                         ? narrative.recommendations
-                         : JSON.stringify(narrative.recommendations))
-                         .replace(/\*\*(.*?)\*\*/g, '<strong class="text-foreground">$1</strong>')
-                         .replace(/\n/g, '<br>')
-                     }}
-                />
-              </CardContent>
-            </Card>
-          )}
+
 
           {/* Loading indicator for incomplete narrative */}
           {!isNarrativeComplete && narrative && (
@@ -461,14 +440,32 @@ export default function ResultsSection({ interviewState, narrative, isLoadingNar
           <Button 
             variant="outline" 
             size="sm" 
-            onClick={async () => {
-              const summaryText = `Business Case Summary\n\nProcess: ${interviewState.responses.process_description || 'Automation Project'}\nMonthly Savings: $${calc.net_monthly_savings?.toFixed(0) || 0}\nAnnual ROI: ${calc.first_year_roi_percent?.toFixed(1) || 0}%\nPayback Period: ${calc.payback_period_months?.toFixed(1) || 0} months`;
-              await navigator.clipboard.writeText(summaryText);
-              toast({ title: "Copied to clipboard" });
+            onClick={() => {
+              // Generate PDF export functionality
+              window.print();
             }}
           >
-            <Copy size={16} className="mr-2" />
-            Copy Summary
+            <FileText size={16} className="mr-2" />
+            Export to PDF
+          </Button>
+
+          <Button 
+            variant="outline" 
+            size="sm" 
+            onClick={() => {
+              // Generate Excel export
+              const csvData = `Process,Value\nMonthly Labor Cost,${calc.monthly_time_cost || 0}\nMonthly Risk Cost,${calc.total_monthly_risk_cost || 0}\nTotal Monthly Burden,${calc.total_monthly_manual_cost || 0}\nOne-time Investment,${calc.one_time_investment_cost || 0}\nMonthly Automation Cost,${calc.monthly_automation_cost || 0}\nNet Monthly Savings,${calc.net_monthly_savings || 0}\nAnnual Savings,${calc.annual_savings || 0}\nPayback Period (months),${calc.payback_period_months || 0}\nFirst-year ROI,${calc.first_year_roi_percent || 0}%`;
+              const blob = new Blob([csvData], { type: 'text/csv' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = `business-case-analysis-${new Date().toISOString().split('T')[0]}.csv`;
+              a.click();
+              URL.revokeObjectURL(url);
+            }}
+          >
+            <FileSpreadsheet size={16} className="mr-2" />
+            Export to Excel
           </Button>
 
           <Button 
