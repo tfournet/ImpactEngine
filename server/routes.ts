@@ -801,10 +801,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const calculations = IMPACTCalculator.calculate(calculationData);
       console.log('✅ Calculations completed:', Object.keys(calculations));
       
+      // Generate AI process name if processDescription is provided
+      const interview = await storage.getInterview(interviewId);
+      let processName = interview?.processName;
+      
+      if (calculationData.processDescription && !processName) {
+        try {
+          processName = await AIService.generateProcessName(calculationData.processDescription);
+          console.log('✨ Generated process name in calculate route:', processName);
+        } catch (error) {
+          console.error('Process name generation failed in calculate route:', error);
+          processName = AIService.extractProcessName(calculationData.processDescription);
+        }
+      }
+      
       // Store updated responses and calculations
       const updatedInterview = await storage.updateInterview(interviewId, {
         responses: calculationData,
-        calculations
+        calculations,
+        processName: processName || interview?.processName
       });
 
       res.json({ 
