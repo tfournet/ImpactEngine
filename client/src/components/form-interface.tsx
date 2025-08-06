@@ -413,7 +413,7 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
         onStateUpdate({ 
           calculations: response.calculations,
           processName: response.processName,
-          responses: { ...formData, additionalPeople, ongoingCosts, oneTimeCosts, manualRisks }
+          responses: formData
         });
       } catch (error) {
         console.error('Calculation error:', error);
