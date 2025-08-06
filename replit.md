@@ -58,7 +58,7 @@ Voice and tone: Follow Rewst voice guidelines - community-focused, automation-dr
 - **Live Calculation Updates**: Calculations and formula explanations appear immediately.
 - **Enhanced Frequency Conversion**: Automatically converts daily/weekly frequencies to monthly values.
 - **Conversational Time Parsing**: Intelligently parses complex time inputs.
-- **Enhanced Export System**: Professional business case export with multiple format options (JSON, clipboard, narrative sharing, professional PDF).
+- **Enhanced Export System**: Professional business case export with multiple format options (JSON, clipboard, narrative sharing, professional PDF with clean single-page format optimized for printing).
 - **Shareable URLs System**: Database persistence and sharing of interview data.
 - **Auto-Fill Feature**: Quick Fill dropdown with common use cases for rapid testing.
 

@@ -36,6 +36,247 @@ export default function ResultsSection({ interviewState, narrative, isLoadingNar
     }
   }, [narrative, isLoadingNarrative]);
 
+  const handleExportToPDF = () => {
+    if (!narrative || !calc) {
+      toast({
+        title: "Export Not Ready",
+        description: "Please generate the business case first.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Create a new window for the PDF export
+    const exportWindow = window.open('', '_blank');
+    if (!exportWindow) {
+      toast({
+        title: "Popup Blocked",
+        description: "Please allow popups to export to PDF.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const processName = interviewState.processName || 'Business Process Automation';
+    const isInternal = interviewState.responses?.automationType === 'internal';
+    
+    // Create a clean, printable HTML document
+    const printableHtml = `
+<!DOCTYPE html>
+<html>
+<head>
+  <title>IMPACT Business Case - ${processName}</title>
+  <meta charset="utf-8">
+  <style>
+    @page {
+      size: A4;
+      margin: 0.75in;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', 'Arial', sans-serif;
+      font-size: 11pt;
+      line-height: 1.4;
+      color: #1a1a1a;
+      background: white;
+      max-width: 100%;
+    }
+    
+    .container {
+      max-width: 100%;
+      margin: 0;
+      padding: 0;
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: 24pt;
+      padding-bottom: 16pt;
+      border-bottom: 2pt solid #06b6d4;
+    }
+    
+    .header h1 {
+      font-size: 20pt;
+      font-weight: bold;
+      color: #1a1a1a;
+      margin-bottom: 8pt;
+    }
+    
+    .header .subtitle {
+      font-size: 12pt;
+      color: #666;
+      margin-bottom: 4pt;
+    }
+    
+    .metrics-summary {
+      background: #f8f9fa;
+      border: 1pt solid #e9ecef;
+      border-radius: 4pt;
+      padding: 12pt;
+      margin: 16pt 0;
+      text-align: center;
+    }
+    
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12pt;
+      margin: 12pt 0;
+    }
+    
+    .metric-item {
+      text-align: center;
+    }
+    
+    .metric-value {
+      font-size: 14pt;
+      font-weight: bold;
+      color: #06b6d4;
+      display: block;
+    }
+    
+    .metric-label {
+      font-size: 9pt;
+      color: #666;
+      margin-top: 2pt;
+    }
+    
+    .section {
+      margin: 20pt 0;
+      page-break-inside: avoid;
+    }
+    
+    .section-title {
+      font-size: 14pt;
+      font-weight: bold;
+      color: #1a1a1a;
+      margin-bottom: 8pt;
+      padding-bottom: 4pt;
+      border-bottom: 1pt solid #dee2e6;
+    }
+    
+    .section-content {
+      font-size: 11pt;
+      line-height: 1.5;
+    }
+    
+    .section-content p {
+      margin-bottom: 8pt;
+    }
+    
+    .section-content ul {
+      margin: 8pt 0 8pt 16pt;
+    }
+    
+    .section-content li {
+      margin-bottom: 4pt;
+    }
+    
+    .section-content strong {
+      font-weight: bold;
+      color: #1a1a1a;
+    }
+    
+    .footer {
+      margin-top: 24pt;
+      padding-top: 12pt;
+      border-top: 1pt solid #dee2e6;
+      text-align: center;
+      font-size: 9pt;
+      color: #666;
+    }
+    
+    @media print {
+      body {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+      
+      .metrics-summary {
+        background: #f8f9fa !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>IMPACT Business Case Analysis</h1>
+      <div class="subtitle">${processName}</div>
+      <div class="subtitle">${isInternal ? 'Internal Process Automation' : 'Client Process Automation'}</div>
+    </div>
+
+    <div class="metrics-summary">
+      <div class="metrics-grid">
+        <div class="metric-item">
+          <span class="metric-value">$${(calc.annual_savings || 0).toLocaleString()}</span>
+          <div class="metric-label">Annual Savings</div>
+        </div>
+        <div class="metric-item">
+          <span class="metric-value">${(calc.payback_period_months || 0).toFixed(1)} mo</span>
+          <div class="metric-label">Payback Period</div>
+        </div>
+        <div class="metric-item">
+          <span class="metric-value">${(calc.first_year_roi_percent || 0)}%</span>
+          <div class="metric-label">First Year ROI</div>
+        </div>
+        <div class="metric-item">
+          <span class="metric-value">$${(calc.one_time_investment_cost || 0).toLocaleString()}</span>
+          <div class="metric-label">Total Investment</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Executive Summary</div>
+      <div class="section-content">
+        ${narrative.executiveSummary || narrative.EXECUTIVE_SUMMARY || 'Executive summary not available.'}
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Current State Analysis</div>
+      <div class="section-content">
+        ${narrative.currentStateAnalysis || narrative.BUSINESS_CASE_ANALYSIS || 'Current state analysis not available.'}
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Proposed Solution</div>
+      <div class="section-content">
+        ${narrative.proposedSolution || narrative.PROPOSED_SOLUTION || 'Proposed solution not available.'}
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Financial Impact & ROI Analysis</div>
+      <div class="section-content">
+        ${narrative.financialImpact || narrative.futureState || narrative.FINANCIAL_IMPACT || 'Financial impact analysis not available.'}
+      </div>
+    </div>
+
+    <div class="footer">
+      Generated by IMPACT Business Case Builder • ${new Date().toLocaleDateString()}
+    </div>
+  </div>
+</body>
+</html>`;
+
+    exportWindow.document.write(printableHtml);
+    exportWindow.document.close();
+    
+    // Wait a moment for content to load, then trigger print
+    setTimeout(() => {
+      exportWindow.print();
+    }, 500);
+  };
+
   const handleConvertToCaseStudy = async () => {
     if (!interviewState.id || isGeneratingCaseStudy) return;
     
@@ -457,10 +698,7 @@ export default function ResultsSection({ interviewState, narrative, isLoadingNar
           <Button 
             variant="outline" 
             size="sm" 
-            onClick={() => {
-              // Generate PDF export functionality
-              window.print();
-            }}
+            onClick={handleExportToPDF}
           >
             <FileText size={16} className="mr-2" />
             Export to PDF
