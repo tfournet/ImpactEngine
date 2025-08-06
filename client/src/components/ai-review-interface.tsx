@@ -26,6 +26,7 @@ export default function AIReviewInterface({ interviewState, onStateUpdate, onCom
   const [isTyping, setIsTyping] = useState(false);
   const [reviewComplete, setReviewComplete] = useState(false);
   const [isGeneratingReport, setIsGeneratingReport] = useState(false);
+  const [isInitialized, setIsInitialized] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
@@ -36,12 +37,13 @@ export default function AIReviewInterface({ interviewState, onStateUpdate, onCom
     scrollToBottom();
   }, [messages]);
 
-  // Initialize AI review
+  // Initialize AI review only once
   useEffect(() => {
-    if (messages.length === 0) {
+    if (!isInitialized && messages.length === 0 && interviewState.id) {
+      setIsInitialized(true);
       initiateAIReview();
     }
-  }, []);
+  }, [isInitialized, interviewState.id]);
 
   const addMessage = (content: string, type: 'bot' | 'user') => {
     const newMessage: ChatMessage = {
@@ -99,7 +101,7 @@ export default function AIReviewInterface({ interviewState, onStateUpdate, onCom
   };
 
   const handleSendMessage = async () => {
-    if (!currentInput.trim() || isTyping) return;
+    if (!currentInput.trim() || isTyping || isGeneratingReport) return;
 
     const userMessage = currentInput.trim();
     addMessage(userMessage, 'user');
@@ -139,9 +141,11 @@ export default function AIReviewInterface({ interviewState, onStateUpdate, onCom
   };
 
   const handleGenerateReport = async () => {
-    if (!interviewState.id) {
-      console.error('No interview ID available');
-      addMessage("Error: No interview session found. Please try starting over.", 'bot');
+    if (!interviewState.id || isGeneratingReport) {
+      console.error('No interview ID available or already generating');
+      if (!isGeneratingReport) {
+        addMessage("Error: No interview session found. Please try starting over.", 'bot');
+      }
       return;
     }
     
@@ -151,31 +155,49 @@ export default function AIReviewInterface({ interviewState, onStateUpdate, onCom
       // Show generating message
       addMessage("Perfect! I'm now generating your comprehensive business case report. This includes the executive summary, detailed analysis, and financial projections. Please wait while I create your professional narrative...", 'bot');
       
-      // Generate the comprehensive narrative
+      // Generate the comprehensive narrative with request cancellation
       console.log('Generating narrative for interview:', interviewState.id);
-      const narrativeResponse = await apiRequest('POST', `/api/interviews/${interviewState.id}/narrative`);
-      console.log('Narrative generation response:', narrativeResponse);
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 30000); // 30s timeout
       
-      // Mark the interview as complete
-      const updatedState = { 
-        ...interviewState, 
+      const narrativeResponse = await fetch(`/api/interviews/${interviewState.id}/narrative`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal
+      });
+      
+      clearTimeout(timeoutId);
+      
+      if (!narrativeResponse.ok) {
+        throw new Error(`Narrative generation failed: ${narrativeResponse.status}`);
+      }
+      
+      const responseData = await narrativeResponse.json();
+      console.log('Narrative generation response:', responseData);
+      
+      // Atomic state update to prevent race conditions
+      const completedState = { 
         isComplete: true,
-        currentPhase: 4, // Complete phase
+        currentPhase: 4 as const,
         currentStep: 'complete' as const
       };
-      onStateUpdate(updatedState);
+      onStateUpdate(completedState);
       
       // Show completion message
       addMessage("Your business case report has been generated successfully! You'll now see the complete analysis with all sections populated.", 'bot');
       
-      // Navigate to results with a small delay to ensure state update
+      // Navigate to results with controlled timing
       setTimeout(() => {
         onComplete();
-      }, 500);
+      }, 1000);
       
     } catch (error: any) {
       console.error('Failed to generate report:', error);
-      addMessage(`I encountered an error generating your report: ${error.message || 'Unknown error'}. Please try again.`, 'bot');
+      if (error.name === 'AbortError') {
+        addMessage("The report generation timed out. Please try again.", 'bot');
+      } else {
+        addMessage(`I encountered an error generating your report: ${error.message || 'Unknown error'}. Please try again.`, 'bot');
+      }
     } finally {
       setIsGeneratingReport(false);
     }

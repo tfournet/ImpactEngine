@@ -37,7 +37,7 @@ export default function ResultsSection({ interviewState, narrative, isLoadingNar
   }, [narrative, isLoadingNarrative]);
 
   const handleConvertToCaseStudy = async () => {
-    if (!interviewState.id) return;
+    if (!interviewState.id || isGeneratingCaseStudy) return;
     
     setIsGeneratingCaseStudy(true);
     
@@ -435,17 +435,55 @@ export default function ResultsSection({ interviewState, narrative, isLoadingNar
 
         {/* Action Buttons */}
         <div className="flex flex-wrap gap-3 justify-center">
-          <Button variant="outline" size="sm" onClick={handleExportJSON}>
+          <Button 
+            variant="outline" 
+            size="sm" 
+            onClick={() => {
+              const exportData = {
+                interview: interviewState,
+                narrative,
+                calculations: calc,
+                exportDate: new Date().toISOString()
+              };
+              const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = `business-case-${new Date().toISOString().split('T')[0]}.json`;
+              a.click();
+              URL.revokeObjectURL(url);
+            }}
+          >
             <FileText size={16} className="mr-2" />
             Export Data
           </Button>
 
-          <Button variant="outline" size="sm" onClick={handleCopyNarrative}>
+          <Button 
+            variant="outline" 
+            size="sm" 
+            onClick={async () => {
+              const summaryText = `Business Case Summary\n\nProcess: ${interviewState.responses.process_description || 'Automation Project'}\nMonthly Savings: $${calc.net_monthly_savings?.toFixed(0) || 0}\nAnnual ROI: ${calc.first_year_roi_percent?.toFixed(1) || 0}%\nPayback Period: ${calc.payback_period_months?.toFixed(1) || 0} months`;
+              await navigator.clipboard.writeText(summaryText);
+              toast({ title: "Copied to clipboard" });
+            }}
+          >
             <Copy size={16} className="mr-2" />
             Copy Summary
           </Button>
 
-          <Button variant="outline" size="sm" onClick={handleShareableUrl}>
+          <Button 
+            variant="outline" 
+            size="sm" 
+            onClick={async () => {
+              try {
+                const shareUrl = `${window.location.origin}/shared/${interviewState.id}`;
+                await navigator.clipboard.writeText(shareUrl);
+                toast({ title: "Link copied to clipboard" });
+              } catch (error) {
+                toast({ title: "Error creating shareable link", variant: "destructive" });
+              }
+            }}
+          >
             <Share size={16} className="mr-2" />
             Get Shareable Link
           </Button>

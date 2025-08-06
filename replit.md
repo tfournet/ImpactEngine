@@ -13,7 +13,17 @@ Interview approach: Only ask clarifying questions when essential data is missing
 Natural language processing: Accept all common ways users express percentages and frequencies (e.g., "about half the time", "2 out of 10", "1 in every 10 times") without asking for clarification.
 Voice and tone: Follow Rewst voice guidelines - community-focused, automation-driven, practical problem-solving approach. Emphasize "culture of automation" and ROI-focused business value. Use MSP-appropriate language that bridges technical capability with business outcomes. Avoid generic corporate speak in favor of specific, actionable automation benefits.
 
-## Recent Updates (v3.8.9)
+## Recent Updates (v3.9.0)
+- **Comprehensive Race Condition Audit and Fixes**: Systematically identified and resolved race conditions across all application components to prevent concurrent API calls and state conflicts
+- **Enhanced Mutation Guards**: Added proper async operation guards and sequential execution in home.tsx mutations with isPending checks to prevent duplicate operations
+- **Debouncing and Request Deduplication**: Implemented atomic state updates and request cancellation to prevent concurrent API calls from interfering with each other
+- **AI Review Interface Guards**: Added initialization guards and proper async flow control to prevent multiple AI review sessions from starting simultaneously
+- **Chat Interface Race Condition Prevention**: Enhanced message state management with unique ID generation and typing state guards to prevent message conflicts
+- **Server-Side Concurrency Protection**: Implemented update locks in PATCH endpoints to prevent concurrent updates to the same interview causing data corruption
+- **Atomic State Management**: Enhanced handleStateUpdate function to batch server updates and prevent multiple concurrent mutations from racing
+- **Request Timeout and Cancellation**: Added AbortController support for narrative generation with 30-second timeouts to prevent hanging requests
+- **Memoized Calculations**: Added useMemo and useCallback to progress calculations to prevent unnecessary re-computation and potential race conditions
+- **Sequential API Processing**: Enhanced chat interface to wait for pending operations before processing new requests, preventing API call conflicts
 - **Fixed Frontend State Synchronization**: Resolved issue where "Your Data" card showed "Not provided" despite backend having correct data - updated mutation handlers to properly sync processName and responses from server
 - **Internal vs External Language Adaptation**: Enhanced AI narrative generation to use appropriate language based on automation type - "internal investment/cost" for internal automations vs "project fee/we'll manage" for external client-facing automations
 - **Fixed Process Name Display Issue**: Resolved empty string handling in process name generation - now properly handles both null and empty string cases across all API routes

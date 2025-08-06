@@ -1,3 +1,4 @@
+import { useMemo, useCallback } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -14,8 +15,9 @@ interface ProgressSidebarProps {
 }
 
 export default function ProgressSidebar({ interviewState, onReset, narrative }: ProgressSidebarProps) {
-  const completedSteps = getCompletedStepsCount(interviewState.responses);
-  const overallProgress = getOverallProgress(interviewState.responses);
+  // Memoize calculations to prevent unnecessary re-computation and potential race conditions
+  const completedSteps = useMemo(() => getCompletedStepsCount(interviewState.responses), [interviewState.responses]);
+  const overallProgress = useMemo(() => getOverallProgress(interviewState.responses), [interviewState.responses]);
   
   const formatCurrency = (value?: number) => {
     if (value === undefined || value === null) return "$0";
@@ -32,17 +34,17 @@ export default function ProgressSidebar({ interviewState, onReset, narrative }: 
     return `${value.toFixed(1)} months`;
   };
 
-  const getPhaseProgress = (phase: number) => {
+  const getPhaseProgress = useCallback((phase: number) => {
     const phaseSteps = IMPACT_STEPS.filter(step => step.phase === phase);
     const completedPhaseSteps = phaseSteps.filter(step => 
       isStepComplete(step.id, interviewState.responses)
     ).length;
     return { completed: completedPhaseSteps, total: phaseSteps.length };
-  };
+  }, [interviewState.responses]);
 
-  const phase1Progress = getPhaseProgress(1);
-  const phase2Progress = getPhaseProgress(2);
-  const phase3Progress = getPhaseProgress(3);
+  const phase1Progress = useMemo(() => getPhaseProgress(1), [getPhaseProgress]);
+  const phase2Progress = useMemo(() => getPhaseProgress(2), [getPhaseProgress]);
+  const phase3Progress = useMemo(() => getPhaseProgress(3), [getPhaseProgress]);
 
   return (
     <div className="space-y-6">

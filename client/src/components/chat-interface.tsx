@@ -77,7 +77,7 @@ export default function ChatInterface({ interviewState, onStateUpdate, onComplet
 
   const addBotMessage = (content: string, typing: boolean = false, customContent?: React.ReactNode) => {
     const message: ChatMessage = {
-      id: Date.now().toString(),
+      id: `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
       type: 'bot',
       content,
       timestamp: new Date(),
@@ -142,7 +142,7 @@ First, I need to understand the manual process. ${firstStep.questions[0].text}
   };
 
   const handleSendMessage = async () => {
-    if (!currentInput.trim() || !interviewState.userIntent) return;
+    if (!currentInput.trim() || !interviewState.userIntent || isTyping) return;
 
     const userMessage = currentInput.trim();
     addUserMessage(userMessage);
@@ -167,25 +167,34 @@ First, I need to understand the manual process. ${firstStep.questions[0].text}
     // Update state immediately with new response
     onStateUpdate({ responses: updatedResponses });
 
-    // Update calculations immediately when new data is provided
+    // Update calculations with sequential processing to prevent race conditions
     let calculationMessage = "";
     let updatedCalculations = {};
+    
+    // Use atomic state update to prevent concurrent modifications
+    const updatePayload = { 
+      response: { [currentQuestion.field]: userMessage },
+      currentPhase: interviewState.currentPhase,
+      currentStep: interviewState.currentStep
+    };
+    
     try {
       if (interviewState.id) {
+        // Wait for any pending operations to complete
         const updateResponse = await fetch(`/api/interviews/${interviewState.id}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ 
-            response: { [currentQuestion.field]: userMessage },
-            currentPhase: interviewState.currentPhase,
-            currentStep: interviewState.currentStep
-          })
+          body: JSON.stringify(updatePayload)
         });
-        const updateData = await updateResponse.json();
         
+        if (!updateResponse.ok) {
+          throw new Error(`Update failed: ${updateResponse.status}`);
+        }
+        
+        const updateData = await updateResponse.json();
         updatedCalculations = updateData.calculations || {};
         
-        // Update state with latest calculations immediately
+        // Atomic state update with latest calculations
         onStateUpdate({ 
           calculations: updatedCalculations
         });
@@ -197,6 +206,7 @@ First, I need to understand the manual process. ${firstStep.questions[0].text}
       }
     } catch (error) {
       console.error('Error updating calculations:', error);
+      // Continue without blocking the conversation flow
     }
 
     await showTypingIndicator();

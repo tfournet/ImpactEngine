@@ -690,95 +690,107 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Update interview with new response
+  // Update interview with new response (with concurrency protection)
+  const updateLocks = new Map<string, Promise<any>>();
+  
   app.patch("/api/interviews/:id", async (req, res) => {
     try {
-      const { response, currentPhase, currentStep } = req.body;
-      const interview = await storage.getInterview(req.params.id);
+      const interviewId = req.params.id;
       
-      if (!interview) {
-        return res.status(404).json({ message: "Interview not found" });
-      }
-
-      // Handle both single response updates and bulk updates
-      let updatedResponses = interview.responses as Record<string, any>;
-      let updatedCalculations = interview.calculations as any;
-      
-      console.log('🔍 PATCH Route hit - body keys:', Object.keys(req.body));
-      console.log('🔍 response param:', !!response);
-      console.log('🔍 req.body.responses:', !!req.body.responses);
-      console.log('🔍 req.body.calculations:', !!req.body.calculations);
-      
-      if (response) {
-        // Single response update (from chat interface)
-        console.log('🔍 Taking single response path');
-        updatedResponses = { ...updatedResponses, ...response };
-      } else if (req.body.responses) {
-        // Bulk response update (from test scripts)
-        console.log('🔍 Taking bulk response path');
-        updatedResponses = { ...updatedResponses, ...req.body.responses };
+      // Prevent concurrent updates to the same interview
+      if (updateLocks.has(interviewId)) {
+        await updateLocks.get(interviewId);
       }
       
-      // Generate AI process name if processDescription is provided
-      let processName = interview.processName;
-      if (updatedResponses.processDescription && (!processName || processName === "")) {
-        try {
-          processName = await AIService.generateProcessName(updatedResponses.processDescription);
-          console.log('✨ Generated process name:', processName);
-        } catch (error) {
-          console.error('Process name generation failed:', error);
-          processName = AIService.extractProcessName(updatedResponses.processDescription);
+      const updatePromise = (async () => {
+        const { response, currentPhase, currentStep } = req.body;
+        const interview = await storage.getInterview(interviewId);
+        
+        if (!interview) {
+          return res.status(404).json({ message: "Interview not found" });
         }
-      }
-      
-      // Always recalculate unless explicit calculations provided
-      if (req.body.calculations && Object.keys(req.body.calculations).length > 0) {
-        // Direct calculation override (only if calculations object has data)
-        console.log('🔍 Taking direct calculation override path');
-        updatedCalculations = { ...updatedCalculations, ...req.body.calculations };
-      } else {
-        // Recalculate using IMPACT framework
-        console.log('🔍 Taking recalculation path');
-        console.log('🧮 Recalculating with responses:', Object.keys(updatedResponses));
-        try {
-          const newCalculations = IMPACTCalculator.calculate(updatedResponses);
-          console.log('🧮 Calculated values:', Object.keys(newCalculations));
-          updatedCalculations = { ...updatedCalculations, ...newCalculations };
-        } catch (calcError: any) {
-          console.error('🔥 Calculation error:', calcError.message || calcError);
-          // Continue without calculations to avoid complete failure
-          console.log('🔄 Continuing without calculations due to error');
+        
+        console.log('🔍 PATCH Route hit - body keys:', Object.keys(req.body));
+        console.log('🔍 response param:', !!response);
+        console.log('🔍 req.body.responses:', !!req.body.responses);
+        console.log('🔍 req.body.calculations:', !!req.body.calculations);
+        
+        let updates: Partial<Interview> = {};
+        
+        // Direct calculations override
+        if (req.body.calculations) {
+          console.log('🔍 Taking direct calculation override path');
+          updates = {
+            calculations: req.body.calculations,
+            currentPhase: currentPhase || interview.currentPhase,
+            currentStep: currentStep || interview.currentStep
+          };
         }
-      }
+        // Handle single response
+        else if (response && !req.body.responses) {
+          console.log('🔍 Taking single response path');
+          const updatedResponses = {
+            ...interview.responses,
+            ...response
+          };
+          
+          updates = {
+            responses: updatedResponses,
+            currentPhase: currentPhase || interview.currentPhase,
+            currentStep: currentStep || interview.currentStep
+          };
+          
+          // Recalculate if we have enough data
+          console.log('🔍 Taking recalculation path');
+          const calculationResult = calculateImpactValues(updatedResponses);
+          if (Object.keys(calculationResult.calculations).length > 0) {
+            updates.calculations = calculationResult.calculations;
+          }
+          
+          // Generate process name if missing
+          if (!interview.processName) {
+            const processName = await AIService.generateProcessName(
+              updatedResponses.process_description || 
+              updatedResponses.processDescription ||
+              updatedResponses.processSteps ||
+              'Automation Process'
+            );
+            console.log('✨ Generated process name in PATCH route:', processName);
+            updates.processName = processName;
+          }
+        }
+        // Handle bulk responses
+        else if (req.body.responses) {
+          console.log('🔍 Taking bulk responses path');
+          const updatedResponses = {
+            ...interview.responses,
+            ...req.body.responses
+          };
+          
+          updates = {
+            responses: updatedResponses,
+            currentPhase: currentPhase || interview.currentPhase,
+            currentStep: currentStep || interview.currentStep
+          };
+          
+          // Recalculate with updated responses
+          const calculationResult = calculateImpactValues(updatedResponses);
+          if (Object.keys(calculationResult.calculations).length > 0) {
+            updates.calculations = calculationResult.calculations;
+          }
+        }
+        
+        const updated = await storage.updateInterview(interviewId, updates);
+        return res.json(updated);
+      })();
       
-      const updates = {
-        responses: updatedResponses,
-        calculations: updatedCalculations,
-        processName: processName || interview.processName,
-        currentPhase: currentPhase || req.body.currentPhase || interview.currentPhase,
-        currentStep: currentStep || req.body.currentStep || interview.currentStep,
-        isComplete: req.body.isComplete !== undefined ? req.body.isComplete : interview.isComplete,
-        updatedAt: new Date()
-      };
-
-      const updatedInterview = await storage.updateInterview(req.params.id, updates);
+      updateLocks.set(interviewId, updatePromise);
+      await updatePromise;
+      updateLocks.delete(interviewId);
       
-      // Generate formula explanations for the calculations
-      const formulaExplanations: string[] = [];
-      
-      if (updatedCalculations.monthly_time_cost) {
-        formulaExplanations.push(
-          `Monthly Labor Cost = ${updatedCalculations.task_frequency_per_month || 0} tasks × ${updatedCalculations.time_per_task_hours || 0} hours × $${updatedCalculations.primary_employee_hourly_rate || 0}/hour = $${updatedCalculations.monthly_time_cost.toFixed(0)}`
-        );
-      }
-      
-      res.json({
-        ...updatedInterview,
-        formulaExplanations
-      });
-    } catch (error: any) {
-      console.error('🔥 Update interview error:', error);
-      res.status(500).json({ message: "Failed to update interview", error: error?.message || 'Unknown error' });
+    } catch (error) {
+      console.error("Error updating interview:", error);
+      res.status(500).json({ message: "Failed to update interview" });
     }
   });
 

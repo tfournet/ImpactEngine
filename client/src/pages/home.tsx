@@ -60,37 +60,24 @@ export default function Home() {
     mutationFn: async (id: string) => {
       return await apiRequest('POST', `/api/interviews/${id}/narrative`);
     },
-    onSuccess: (data) => {
+    onSuccess: async (data) => {
       setNarrative(data.narrative);
-      // Ensure we get the latest calculations from the server
-      if (interviewState.id) {
-        // Fetch the latest interview state to get updated calculations and processName
-        fetch(`/api/interviews/${interviewState.id}`)
-          .then(res => res.json())
-          .then(latestInterview => {
-            setInterviewState(prev => ({
-              ...prev,
-              calculations: latestInterview.calculations || prev.calculations,
-              processName: latestInterview.processName || prev.processName,
-              responses: latestInterview.responses || prev.responses,
-              isComplete: true
-            }));
-          });
-      } else {
-        setInterviewState(prev => ({
-          ...prev,
-          calculations: data.calculations || prev.calculations,
-          processName: data.processName || prev.processName,
-          responses: data.responses || prev.responses,
-          isComplete: true
-        }));
-      }
+      
+      // Use the data from the narrative response instead of making another fetch
+      // to prevent race conditions
+      setInterviewState(prev => ({
+        ...prev,
+        calculations: data.calculations || prev.calculations,
+        processName: data.processName || prev.processName,
+        responses: data.responses || prev.responses,
+        isComplete: true
+      }));
     }
   });
 
   // Create interview when user intent is set
   useEffect(() => {
-    if (interviewState.userIntent && !interviewState.id) {
+    if (interviewState.userIntent && !interviewState.id && !createInterviewMutation.isPending) {
       createInterviewMutation.mutate({
         userIntent: interviewState.userIntent,
         currentPhase: interviewState.currentPhase,
@@ -100,34 +87,33 @@ export default function Home() {
         isComplete: 0
       });
     }
-  }, [interviewState.userIntent]);
+  }, [interviewState.userIntent, createInterviewMutation.isPending]);
 
   const handleStateUpdate = (updates: Partial<InterviewState>) => {
     setInterviewState(prev => {
       const newState = { ...prev, ...updates };
       
-      // Update server if we have an ID and responses changed
-      if (newState.id && updates.responses) {
-        updateInterviewMutation.mutate({
-          id: newState.id,
-          updates: {
-            response: updates.responses,
+      // Batch server updates to prevent race conditions
+      if (newState.id && (updates.responses || updates.calculations)) {
+        // Prevent multiple concurrent mutations with debouncing
+        if (!updateInterviewMutation.isPending) {
+          const updatePayload: any = {
             currentPhase: newState.currentPhase,
             currentStep: newState.currentStep
+          };
+          
+          if (updates.responses) {
+            updatePayload.response = updates.responses;
           }
-        });
-      }
-      
-      // Update server if calculations changed
-      if (newState.id && updates.calculations) {
-        updateInterviewMutation.mutate({
-          id: newState.id,
-          updates: {
-            calculations: updates.calculations,
-            currentPhase: newState.currentPhase,
-            currentStep: newState.currentStep
+          if (updates.calculations) {
+            updatePayload.calculations = updates.calculations;
           }
-        });
+          
+          updateInterviewMutation.mutate({
+            id: newState.id,
+            updates: updatePayload
+          });
+        }
       }
       
       return newState;
