@@ -355,7 +355,7 @@ export default function AIReviewInterface({ interviewState, onStateUpdate, onCom
               <div className="space-y-2 text-sm">
                 <div className="font-medium">Process:</div>
                 <div className="text-muted-foreground text-xs">
-                  {interviewState.processName || 'Not provided'}
+                  {(interviewState.processName && interviewState.processName !== "") ? interviewState.processName : 'Not provided'}
                 </div>
               </div>
               

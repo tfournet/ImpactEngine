@@ -721,7 +721,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Generate AI process name if processDescription is provided
       let processName = interview.processName;
-      if (updatedResponses.processDescription && !processName) {
+      if (updatedResponses.processDescription && (!processName || processName === "")) {
         try {
           processName = await AIService.generateProcessName(updatedResponses.processDescription);
           console.log('✨ Generated process name:', processName);
@@ -805,7 +805,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const interview = await storage.getInterview(interviewId);
       let processName = interview?.processName;
       
-      if (calculationData.processDescription && !processName) {
+      if (calculationData.processDescription && (!processName || processName === "")) {
         try {
           processName = await AIService.generateProcessName(calculationData.processDescription);
           console.log('✨ Generated process name in calculate route:', processName);
@@ -827,7 +827,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         calculations,
         interview: updatedInterview
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Calculation error:', error);
       console.error('Error stack:', error.stack);
       res.status(500).json({ error: 'Failed to calculate business metrics', details: error.message });
