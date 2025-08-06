@@ -350,9 +350,21 @@ Respond with ONLY a brief acknowledgment. Nothing else.`;
 
 CRITICAL: You MUST follow the unbreakable three-act story structure exactly as specified. This is the most important rule.
 
+AUTOMATION TYPE AND LANGUAGE REQUIREMENTS:
+${data.responses?.automationType === 'internal' ? 
+  `🏢 INTERNAL AUTOMATION - Writing as internal team member to leadership:
+  - Use "We", "our team", "our organization" throughout
+  - Cost terminology: "internal investment" (not "project fee"), "internal cost" (not "management fee")
+  - Management: "our team will manage" or "we will handle internally"
+  - Perspective: Internal efficiency improvement for our own operations` :
+  `🤝 EXTERNAL AUTOMATION - Writing as consultant to client:
+  - Use "You", "your team", "your organization" throughout  
+  - Cost terminology: "project fee" for upfront, "we'll manage this for you" for ongoing
+  - Management: "we'll handle this for you" or "our team will manage this"
+  - Perspective: Service provider offering automation solution to client`}
+
 AUTOMATION DATA:
 - Process: ${data.responses?.processDescription || 'process automation'}
-- Type: ${data.responses?.automationType === 'internal' ? 'Internal team efficiency' : 'Client-facing automation'}
 - Manual time per task: ${data.calculations?.manual_time_per_task || 0} minutes
 - Task frequency: ${data.calculations?.task_frequency_per_month || 0} times monthly
 - Monthly labor cost: $${data.calculations?.monthly_time_cost || 0}
@@ -397,13 +409,16 @@ Then add 1-2 paragraphs about specific automation capabilities and implementatio
 ACT 3: THE IMPACT (The "After" Snapshot)  
 Use this EXACT template - adapt the bracketed content to the specific data:
 
-"The financial case is clear: this automation will save you nearly $${data.calculations?.annual_savings || 0} next year alone and pay for itself in just ${(data.calculations?.payback_period_months || 0).toFixed(1)} months, delivering a first-year ROI of over ${data.calculations?.first_year_roi_percent || 0}%.
+"The financial case is clear: this automation will save ${data.responses?.automationType === 'internal' ? 'us' : 'you'} nearly **$${data.calculations?.annual_savings || 0}** next year alone and pay for itself in just **${(data.calculations?.payback_period_months || 0).toFixed(1)} months**, delivering a first-year ROI of over **${data.calculations?.first_year_roi_percent || 0}%**.
 
-But this is really about ${data.responses?.automationType === 'internal' ? 'team empowerment and strategic focus' : 'operational excellence and competitive advantage'}. This is about removing ${data.responses?.commonErrors ? 'error-prone manual processes' : 'administrative friction'} so your team can ${data.responses?.primaryPersonRole ? 'focus on high-value strategic work' : 'concentrate on what matters most'}."
+But this is really about ${data.responses?.automationType === 'internal' ? '**team empowerment and strategic focus**' : '**operational excellence and competitive advantage**'}. This is about removing ${data.responses?.commonErrors ? '**error-prone manual processes**' : '**administrative friction**'} so ${data.responses?.automationType === 'internal' ? 'our team' : 'your team'} can ${data.responses?.primaryPersonRole ? '**focus on high-value strategic work**' : '**concentrate on what matters most**'}."
 
-Then provide detailed financial breakdown with bullet points.
+Then provide detailed financial breakdown with bullet points using bold formatting.
 
-TONE: ${data.responses?.automationType === 'internal' ? 'Storyteller/Consultant style - persuasive, strategic focus, high-level details for executive audience' : 'Data-Driven Analyst style - logical, lead with ROI numbers, show calculations for financial leader'}
+TONE AND PERSPECTIVE: 
+${data.responses?.automationType === 'internal' ? 
+  '🏢 INTERNAL PROPOSAL TONE: Professional team member presenting to leadership - strategic focus, emphasize team efficiency and operational excellence' : 
+  '🤝 EXTERNAL PROPOSAL TONE: Expert consultant presenting to client - emphasize competitive advantage and business transformation'}
 
 VOICE GUIDELINES:
 - Focus on automation culture and community-driven differentiation
@@ -411,9 +426,16 @@ VOICE GUIDELINES:
 - Emphasize building automation maturity and solving real business problems
 - Avoid generic corporate speak - use specific, actionable automation benefits
 
-CRITICAL LANGUAGE RULES:
-- For internal automations: Use "internal investment" and "internal cost" language
-- For external automations: Use "project fee" and "we'll manage this" language
+🚨 CRITICAL LANGUAGE ENFORCEMENT:
+${data.responses?.automationType === 'internal' ? 
+  `INTERNAL AUTOMATION RULES:
+  ✅ Use: "We", "our team", "our organization", "internal investment", "internal cost"
+  ✅ Management: "our team will manage", "we will handle internally"  
+  ❌ NEVER use: "project fee", "we'll manage this for you", "your team"` :
+  `EXTERNAL AUTOMATION RULES:
+  ✅ Use: "You", "your team", "your organization", "project fee", "we'll manage this for you"
+  ✅ Management: "we'll handle this for you", "our team will manage this"
+  ❌ NEVER use: "internal investment", "our team spends", "we have identified"`}
 
 Return as JSON: {
   "executiveSummary": "Act 1 content without dollar costs",
