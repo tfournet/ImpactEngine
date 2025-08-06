@@ -5,6 +5,31 @@ export const VERSION_DATE = '2025-08-05';
 // Version history and changelog
 export const VERSION_HISTORY = [
   {
+    version: '3.10.2',
+    date: '2025-08-06',
+    features: [
+      'Fixed Share button 404 issue by correcting URL generation from /shared/ to /share/',
+      'Enhanced storytelling in Current State Analysis with compelling narrative flow',
+      'Replaced technical bullet points with human-centered business narrative',
+      'Wove financial figures naturally into story instead of technical terminology',
+      'Added business executive language for better stakeholder communication',
+      'Centralized version management to single source of truth in shared/version.ts',
+      'Removed duplicate version files and consolidated all version references'
+    ]
+  },
+  {
+    version: '3.10.1',
+    date: '2025-08-06',
+    features: [
+      'Enhanced Employee Onboarding Risk Assessment with security vulnerability messaging',
+      'Added specific "security vulnerabilities from incorrect permissions" to impact assessment',
+      'Clean narrative structure removed "Act X" and "Part Y" headers for professional presentation',
+      'Enhanced timeout handling with 60-second narrative generation timeout',
+      'Improved error recovery and user feedback during narrative generation',
+      'Updated Quick Fill dropdown to include enhanced security messaging'
+    ]
+  },
+  {
     version: '3.8.2',
     date: '2025-08-05',
     features: [
