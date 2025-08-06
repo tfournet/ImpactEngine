@@ -211,7 +211,7 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
         errorFrequency: "1 out of 10 times",
         fixingErrors: "Correct permissions, procure licenses, expedite system access",
         errorRecoveryTime: "1.5 hours",
-        errorImpact: "Employee productivity delays, client billing delays, frustrated new hires",
+        errorImpact: "Employee productivity delays, security vulnerabilities from incorrect permissions, compliance risks, and frustrated new hires",
         implementationTime: "20",
         implementationRate: "80",
         ongoingCostDescription: "",
