@@ -241,7 +241,7 @@ export default function FormInterface({ interviewState, onStateUpdate, onFormCom
         ongoingCostDescription: "",
         ongoingCost: "0",
         ongoingCostFrequency: "monthly",
-        maintenanceTimeHours: "1"
+        maintenanceTimeHours: "0.25"
       }
     },
     {
