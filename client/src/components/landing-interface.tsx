@@ -88,7 +88,7 @@ export default function LandingInterface({ onStartProposal, onStartCaseStudy }: 
                 <span>Professional proposal documentation</span>
               </div>
             </div>
-            <Button className="w-full" size="lg">
+            <Button className="w-full bg-primary hover:bg-primary/90 text-primary-foreground" variant="default" size="lg">
               Start Building Proposal
               <ArrowRight className="w-4 h-4 ml-2" />
             </Button>
@@ -123,7 +123,7 @@ export default function LandingInterface({ onStartProposal, onStartCaseStudy }: 
                 <span>Professional case study reports</span>
               </div>
             </div>
-            <Button className="w-full" variant="outline" size="lg">
+            <Button className="w-full bg-primary hover:bg-primary/90 text-primary-foreground" variant="default" size="lg">
               Create Case Study
               <ArrowRight className="w-4 h-4 ml-2" />
             </Button>
