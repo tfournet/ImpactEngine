@@ -1,9 +1,19 @@
 // Version management for IMPACT Business Case Builder
-export const APP_VERSION = '3.10.6';
+export const APP_VERSION = '3.10.7';
 export const VERSION_DATE = '2025-08-06';
 
 // Version history and changelog
 export const VERSION_HISTORY = [
+  {
+    version: '3.10.7',
+    date: '2025-08-06',
+    features: [
+      'Fixed "Completed Automation Case Study" branch to generate proper case studies instead of proposals',
+      'Added past-tense language and completed project framing for case study narratives',
+      'Updated PDF export to show case study headers and completed project language',
+      'Enhanced AI prompts to generate results-focused case study content'
+    ]
+  },
   {
     version: '3.10.6',
     date: '2025-08-06',

@@ -59,6 +59,7 @@ export default function ResultsSection({ interviewState, narrative, isLoadingNar
 
     const processName = interviewState.processName || 'Business Process Automation';
     const isInternal = interviewState.responses?.automationType === 'internal';
+    const isCaseStudy = interviewState.userIntent === 'case_study';
     
     // Create a clean, printable HTML document
     const printableHtml = `
@@ -207,9 +208,9 @@ export default function ResultsSection({ interviewState, narrative, isLoadingNar
 <body>
   <div class="container">
     <div class="header">
-      <h1>IMPACT Business Case Analysis</h1>
+      <h1>${isCaseStudy ? 'IMPACT Automation Case Study' : 'IMPACT Business Case Analysis'}</h1>
       <div class="subtitle">${processName}</div>
-      <div class="subtitle">${isInternal ? 'Internal Process Automation' : 'Client Process Automation'}</div>
+      <div class="subtitle">${isInternal ? 'Internal Process Automation' : 'Client Process Automation'}${isCaseStudy ? ' - Completed Project' : ''}</div>
     </div>
 
     <div class="metrics-summary">
@@ -234,30 +235,30 @@ export default function ResultsSection({ interviewState, narrative, isLoadingNar
     </div>
 
     <div class="section">
-      <div class="section-title">Executive Summary</div>
+      <div class="section-title">${isCaseStudy ? 'Executive Summary' : 'Executive Summary'}</div>
       <div class="section-content">
         ${narrative.executiveSummary || narrative.EXECUTIVE_SUMMARY || 'Executive summary not available.'}
       </div>
     </div>
 
     <div class="section">
-      <div class="section-title">Current State Analysis</div>
+      <div class="section-title">${isCaseStudy ? 'Challenge & Context' : 'Current State Analysis'}</div>
       <div class="section-content">
-        ${narrative.currentStateAnalysis || narrative.BUSINESS_CASE_ANALYSIS || 'Current state analysis not available.'}
+        ${narrative.currentStateAnalysis || narrative.BUSINESS_CASE_ANALYSIS || 'Analysis not available.'}
       </div>
     </div>
 
     <div class="section">
-      <div class="section-title">Proposed Solution</div>
+      <div class="section-title">${isCaseStudy ? 'Solution Implemented' : 'Proposed Solution'}</div>
       <div class="section-content">
-        ${narrative.proposedSolution || narrative.PROPOSED_SOLUTION || 'Proposed solution not available.'}
+        ${narrative.proposedSolution || narrative.PROPOSED_SOLUTION || 'Solution details not available.'}
       </div>
     </div>
 
     <div class="section">
-      <div class="section-title">Financial Impact & ROI Analysis</div>
+      <div class="section-title">${isCaseStudy ? 'Results & ROI Achieved' : 'Financial Impact & ROI Analysis'}</div>
       <div class="section-content">
-        ${narrative.financialImpact || narrative.futureState || narrative.FINANCIAL_IMPACT || 'Financial impact analysis not available.'}
+        ${narrative.financialImpact || narrative.futureState || narrative.FINANCIAL_IMPACT || 'Financial analysis not available.'}
       </div>
     </div>
 

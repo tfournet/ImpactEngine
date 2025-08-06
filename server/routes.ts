@@ -942,14 +942,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const responses = interview.responses as any;
       const userIntent = interview.userIntent;
       
-      // Use AI to generate professional business narrative
-      const narrative = await AIService.rewriteBusinessNarrative({
-        userIntent,
-        responses,
-        calculations: calc
-      });
-      
-      res.json({ narrative, calculations: calc });
+      // Generate appropriate narrative based on user intent
+      if (userIntent === 'case_study') {
+        // Generate case study narrative (past tense, completed project)
+        const caseStudy = await AIService.generateCaseStudyNarrative({
+          responses,
+          calculations: calc
+        });
+        
+        // Convert case study format to narrative format for consistency
+        const narrative = {
+          executiveSummary: caseStudy.executiveSummary,
+          currentStateAnalysis: `${caseStudy.challenge.situation} ${caseStudy.challenge.problems}`,
+          proposedSolution: `${caseStudy.solution.deployment} ${caseStudy.solution.operation}`,
+          financialImpact: `${caseStudy.results.savings} ${caseStudy.results.roi}`,
+          recommendations: caseStudy.lessons
+        };
+        
+        res.json({ narrative, calculations: calc });
+      } else {
+        // Generate proposal narrative (future tense, planned project)
+        const narrative = await AIService.rewriteBusinessNarrative({
+          userIntent,
+          responses,
+          calculations: calc
+        });
+        
+        res.json({ narrative, calculations: calc });
+      }
     } catch (error) {
       res.status(500).json({ message: "Failed to generate narrative" });
     }

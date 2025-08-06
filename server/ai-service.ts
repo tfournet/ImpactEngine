@@ -585,14 +585,20 @@ Return as JSON: {
 Process Details: ${JSON.stringify(data.responses, null, 2)}
 Financial Results: ${JSON.stringify(data.calculations, null, 2)}
 
+CRITICAL FORMATTING RULES:
+1. NEVER include section titles like "Executive Summary", "Challenge", etc. in your content - the UI already provides these headers
+2. Start each section with the actual content, not a title or header
+3. Use HTML formatting (<strong>, <p>, <ul>, <li>) for structure
+4. Write in past tense - this is a completed project case study
+
 IMPACT Framework Results (Past Tense - Project Successfully Completed):
 
 I - IDENTIFIED the Problem: We identified $${data.calculations?.total_monthly_manual_cost || 0}/month in manual processing costs
 M - MEASURED the Risks: We measured $${data.calculations?.total_monthly_risk_cost || 0}/month in error-related costs and operational risks
 P - PROJECTED the Investment: We projected $${data.calculations?.one_time_investment_cost || 0} in upfront development costs
 A - ACCOUNTED for Ongoing Costs: We accounted for $${data.calculations?.monthly_automation_cost || 0}/month in maintenance and operational costs
-C - CALCULATED the Savings: We calculated $${data.calculations?.net_monthly_savings || 0}/month net savings ($${data.calculations?.annual_savings || 0}/year)
-T - TRACKED the Results: We achieved payback in ${data.calculations?.payback_period_months || 0} months with ${data.calculations?.first_year_roi_percent || 0}% ROI
+C - CALCULATED the Savings: We achieved $${data.calculations?.net_monthly_savings || 0}/month net savings ($${data.calculations?.annual_savings || 0}/year)
+T - TRACKED the Results: We delivered payback in ${data.calculations?.payback_period_months || 0} months with ${data.calculations?.first_year_roi_percent || 0}% ROI
 
 Create a case study with these sections:
 

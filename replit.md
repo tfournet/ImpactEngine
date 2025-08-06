@@ -52,7 +52,7 @@ Voice and tone: Follow Rewst voice guidelines - community-focused, automation-dr
 - **AI-Powered Conversational Interface**: Utilizes OpenAI for intelligent response generation, contextual follow-up questions, and professional narrative rewriting.
 - **Real-time Calculation Display**: Cost calculations and ROI metrics are updated dynamically.
 - **Comprehensive Narrative Generation**: Generates rich, contextual business narratives with structured sections (Current State Analysis, Proposed Solution Overview, Financial Impact & ROI Analysis, Executive Recommendations).
-- **Case Study Generation**: Supports dual format (proposals and case studies) with language adjustment for completed projects.
+- **Case Study Generation**: Supports dual format with intelligent branching - "Future Automation" creates proposals with future-tense language, "Completed Automation" generates case studies with past-tense results-focused narratives.
 - **Advanced Calculation Engine**: Includes enhanced risk assessment, additional people costs, comprehensive ongoing costs, payback periods, annual savings, and risk costs.
 - **Natural Language Percentage Processing**: Accepts and converts natural language percentage expressions.
 - **Live Calculation Updates**: Calculations and formula explanations appear immediately.
