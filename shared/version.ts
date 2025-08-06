@@ -1,9 +1,20 @@
 // Version management for IMPACT Business Case Builder
-export const APP_VERSION = '3.11.5';
+export const APP_VERSION = '3.11.6';
 export const VERSION_DATE = '2025-08-06';
 
 // Version history and changelog
 export const VERSION_HISTORY = [
+  {
+    version: '3.11.6',
+    date: '2025-08-06',
+    features: [
+      'Updated Password Reset pre-built case with new rates and timing',
+      'Changed tech hourly rate from $35 to $50/hour',
+      'Reduced development time from 15 to 4 hours',
+      'Increased developer hourly rate from $125 to $80',
+      'Removed self-service password reset portal ongoing cost'
+    ]
+  },
   {
     version: '3.11.5',
     date: '2025-08-06',
