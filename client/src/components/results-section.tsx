@@ -513,10 +513,20 @@ export default function ResultsSection({ interviewState, narrative, isLoadingNar
             size="sm" 
             onClick={async () => {
               try {
-                const shareUrl = `${window.location.origin}/share/${interviewState.id}`;
-                await navigator.clipboard.writeText(shareUrl);
-                toast({ title: "Link copied to clipboard" });
+                // First save the business case for sharing
+                const shareResponse = await apiRequest('POST', `/api/interviews/${interviewState.id}/share`, {
+                  narrative: narrative,
+                  caseStudy: null // Add case study if available
+                });
+                
+                if (shareResponse.shareUrl) {
+                  await navigator.clipboard.writeText(shareResponse.shareUrl);
+                  toast({ title: "Shareable link copied to clipboard" });
+                } else {
+                  throw new Error('Failed to generate share URL');
+                }
               } catch (error) {
+                console.error('Share error:', error);
                 toast({ title: "Error creating shareable link", variant: "destructive" });
               }
             }}
