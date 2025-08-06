@@ -252,18 +252,28 @@ export default function ResultsSection({ interviewState, narrative, isLoadingNar
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-slate-100 text-base leading-relaxed prose prose-slate max-w-none"
+                <div className="text-slate-100 text-base leading-relaxed prose prose-slate max-w-none prose-headings:text-slate-100 prose-strong:text-slate-100 prose-ul:text-slate-100 prose-li:text-slate-100"
                      dangerouslySetInnerHTML={{
                        __html: (typeof (narrative.executiveSummary || narrative.EXECUTIVE_SUMMARY) === 'string' 
                          ? (narrative.executiveSummary || narrative.EXECUTIVE_SUMMARY)
                          : typeof (narrative.executiveSummary || narrative.EXECUTIVE_SUMMARY) === 'object'
                          ? Object.values(narrative.executiveSummary || narrative.EXECUTIVE_SUMMARY).join('\n\n')
                          : JSON.stringify(narrative.executiveSummary || narrative.EXECUTIVE_SUMMARY))
-                         .replace(/\*\*\$([0-9,]+)\*\*/g, '<strong class="text-green-600 font-bold text-lg">$$$1</strong>')
-                         .replace(/\*\*([0-9,]+\.?[0-9]*%?)\*\*/g, '<strong class="text-blue-600 font-bold text-lg">$1</strong>')
-                         .replace(/\*\*([0-9,]+\.?[0-9]*)\s*(months?|mo)\*\*/g, '<strong class="text-orange-600 font-bold text-lg">$1 $2</strong>')
-                         .replace(/\*\*(.*?)\*\*/g, '<strong class="text-foreground">$1</strong>')
+                         // Convert markdown to HTML if needed
+                         .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                         .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                         .replace(/### (.*?)\n/g, '<h3 class="text-lg font-semibold text-slate-100 mt-4 mb-2">$1</h3>')
+                         .replace(/## (.*?)\n/g, '<h2 class="text-xl font-bold text-slate-100 mt-6 mb-3">$1</h2>')
+                         // Enhanced formatting for financial figures
+                         .replace(/<strong>\$([0-9,]+)<\/strong>/g, '<strong class="text-green-400 font-bold">$$$1</strong>')
+                         .replace(/<strong>([0-9,]+\.?[0-9]*%)<\/strong>/g, '<strong class="text-blue-400 font-bold">$1</strong>')
+                         .replace(/<strong>([0-9,]+\.?[0-9]*)\s*(months?|mo)<\/strong>/g, '<strong class="text-orange-400 font-bold">$1 $2</strong>')
+                         // Handle line breaks
+                         .replace(/\n\n/g, '</p><p class="mb-4">')
                          .replace(/\n/g, '<br>')
+                         // Wrap in paragraph if not already wrapped
+                         .replace(/^(?!<[ph])/i, '<p class="mb-4">')
+                         .replace(/(?<!>)$/i, '</p>')
                      }}
                 />
               </CardContent>
@@ -280,15 +290,26 @@ export default function ResultsSection({ interviewState, narrative, isLoadingNar
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-slate-100 text-base leading-relaxed prose prose-slate max-w-none"
+                <div className="text-slate-100 text-base leading-relaxed prose prose-slate max-w-none prose-headings:text-slate-100 prose-strong:text-slate-100 prose-ul:text-slate-100 prose-li:text-slate-100"
                      dangerouslySetInnerHTML={{
                        __html: (typeof narrative.currentStateAnalysis === 'string' 
                          ? narrative.currentStateAnalysis
                          : JSON.stringify(narrative.currentStateAnalysis))
-                         .replace(/\*\*\$([0-9,]+)\*\*/g, '<strong class="text-green-600 font-bold">$$$1</strong>')
-                         .replace(/\*\*([0-9,]+\.?[0-9]*%?)\*\*/g, '<strong class="text-blue-600 font-bold">$1</strong>')
-                         .replace(/\*\*(.*?)\*\*/g, '<strong class="text-foreground">$1</strong>')
+                         // Convert markdown to HTML
+                         .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                         .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                         .replace(/### (.*?)\n/g, '<h3 class="text-lg font-semibold text-slate-100 mt-4 mb-2">$1</h3>')
+                         .replace(/• /g, '<li>')
+                         .replace(/(?:^|\n)([•*-] .*?)(?=\n|$)/gm, '<ul class="list-disc ml-4 text-slate-100">$1</ul>')
+                         // Enhanced formatting for financial figures
+                         .replace(/<strong>\$([0-9,]+)<\/strong>/g, '<strong class="text-green-400 font-bold">$$$1</strong>')
+                         .replace(/<strong>([0-9,]+\.?[0-9]*%?)<\/strong>/g, '<strong class="text-blue-400 font-bold">$1</strong>')
+                         .replace(/<strong>([^$]*?)<\/strong>/g, '<strong class="text-slate-100 font-semibold">$1</strong>')
+                         // Handle line breaks and paragraphs
+                         .replace(/\n\n/g, '</p><p class="mb-4">')
                          .replace(/\n/g, '<br>')
+                         .replace(/^(?!<[puh])/i, '<p class="mb-4">')
+                         .replace(/(?<!>)$/i, '</p>')
                      }}
                 />
               </CardContent>
@@ -305,15 +326,24 @@ export default function ResultsSection({ interviewState, narrative, isLoadingNar
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-slate-100 text-base leading-relaxed prose prose-slate max-w-none"
+                <div className="text-slate-100 text-base leading-relaxed prose prose-slate max-w-none prose-headings:text-slate-100 prose-strong:text-slate-100 prose-ul:text-slate-100 prose-li:text-slate-100"
                      dangerouslySetInnerHTML={{
                        __html: (typeof narrative.proposedSolution === 'string' 
                          ? narrative.proposedSolution
                          : JSON.stringify(narrative.proposedSolution))
-                         .replace(/\*\*\$([0-9,]+)\*\*/g, '<strong class="text-green-600 font-bold">$$$1</strong>')
-                         .replace(/\*\*([0-9,]+\.?[0-9]*%?)\*\*/g, '<strong class="text-blue-600 font-bold">$1</strong>')
-                         .replace(/\*\*(.*?)\*\*/g, '<strong class="text-foreground">$1</strong>')
+                         // Convert markdown to HTML
+                         .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                         .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                         .replace(/### (.*?)\n/g, '<h3 class="text-lg font-semibold text-slate-100 mt-4 mb-2">$1</h3>')
+                         // Enhanced formatting
+                         .replace(/<strong>\$([0-9,]+)<\/strong>/g, '<strong class="text-green-400 font-bold">$$$1</strong>')
+                         .replace(/<strong>([0-9,]+\.?[0-9]*%?)<\/strong>/g, '<strong class="text-blue-400 font-bold">$1</strong>')
+                         .replace(/<strong>([^$]*?)<\/strong>/g, '<strong class="text-slate-100 font-semibold">$1</strong>')
+                         // Handle line breaks and paragraphs
+                         .replace(/\n\n/g, '</p><p class="mb-4">')
                          .replace(/\n/g, '<br>')
+                         .replace(/^(?!<[puh])/i, '<p class="mb-4">')
+                         .replace(/(?<!>)$/i, '</p>')
                      }}
                 />
               </CardContent>
@@ -330,16 +360,26 @@ export default function ResultsSection({ interviewState, narrative, isLoadingNar
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-slate-100 text-base leading-relaxed prose prose-slate max-w-none"
+                <div className="text-slate-100 text-base leading-relaxed prose prose-slate max-w-none prose-headings:text-slate-100 prose-strong:text-slate-100 prose-ul:text-slate-100 prose-li:text-slate-100"
                      dangerouslySetInnerHTML={{
                        __html: (typeof narrative.financialImpact === 'string' 
                          ? narrative.financialImpact
                          : JSON.stringify(narrative.financialImpact))
-                         .replace(/\*\*\$([0-9,]+)\*\*/g, '<strong class="text-green-600 font-bold">$$$1</strong>')
-                         .replace(/\*\*([0-9,]+\.?[0-9]*%?)\*\*/g, '<strong class="text-blue-600 font-bold">$1</strong>')
-                         .replace(/\*\*([0-9,]+\.?[0-9]*)\s*(months?|mo)\*\*/g, '<strong class="text-orange-600 font-bold">$1 $2</strong>')
-                         .replace(/\*\*(.*?)\*\*/g, '<strong class="text-foreground">$1</strong>')
+                         // Convert markdown to HTML
+                         .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                         .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                         .replace(/### (.*?)\n/g, '<h3 class="text-lg font-semibold text-slate-100 mt-4 mb-2">$1</h3>')
+                         .replace(/• /g, '<li>')
+                         // Enhanced formatting for financial figures
+                         .replace(/<strong>\$([0-9,]+)<\/strong>/g, '<strong class="text-green-400 font-bold text-lg">$$$1</strong>')
+                         .replace(/<strong>([0-9,]+\.?[0-9]*%)<\/strong>/g, '<strong class="text-blue-400 font-bold text-lg">$1</strong>')
+                         .replace(/<strong>([0-9,]+\.?[0-9]*)\s*(months?|mo)<\/strong>/g, '<strong class="text-orange-400 font-bold text-lg">$1 $2</strong>')
+                         .replace(/<strong>([^$]*?)<\/strong>/g, '<strong class="text-slate-100 font-semibold">$1</strong>')
+                         // Handle line breaks and paragraphs
+                         .replace(/\n\n/g, '</p><p class="mb-4">')
                          .replace(/\n/g, '<br>')
+                         .replace(/^(?!<[puh])/i, '<p class="mb-4">')
+                         .replace(/(?<!>)$/i, '</p>')
                      }}
                 />
               </CardContent>

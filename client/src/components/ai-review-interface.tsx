@@ -70,8 +70,11 @@ export default function AIReviewInterface({ interviewState, onStateUpdate, onCom
 
     await showTypingIndicator();
     
+    const automationType = interviewState?.responses?.automationType || 'external';
+    const isInternal = automationType === 'internal';
+    
     addMessage(
-      "I am reviewing your business case data and initial calculations. If needed, I will ask a few clarifying questions to ensure we have the most accurate information for your report.",
+      `I am reviewing ${isInternal ? 'our' : 'your'} business case data and initial calculations. If needed, I will ask a few clarifying questions to ensure we have the most accurate information for ${isInternal ? 'our' : 'your'} report.`,
       'bot'
     );
 
@@ -86,7 +89,7 @@ export default function AIReviewInterface({ interviewState, onStateUpdate, onCom
         // No questions needed, can proceed to report generation
         await showTypingIndicator();
         addMessage(
-          "Your business case data looks comprehensive! I have all the information needed to generate your professional report. Would you like me to proceed?",
+          `${isInternal ? 'Our' : 'Your'} business case data looks comprehensive! I have all the information needed to generate ${isInternal ? 'our' : 'your'} professional report. Would you like me to proceed?`,
           'bot'
         );
         setReviewComplete(true);
@@ -94,7 +97,7 @@ export default function AIReviewInterface({ interviewState, onStateUpdate, onCom
     } catch (error) {
       console.error('Error starting AI review:', error);
       addMessage(
-        "I encountered an issue reviewing your data. Let me ask you directly: Is there anything about your process, costs, or automation solution you'd like to clarify or expand on?",
+        `I encountered an issue reviewing ${isInternal ? 'our' : 'your'} data. Let me ask ${isInternal ? 'us' : 'you'} directly: Is there anything about ${isInternal ? 'our' : 'your'} process, costs, or automation solution ${isInternal ? 'we' : 'you'}'d like to clarify or expand on?`,
         'bot'
       );
     }

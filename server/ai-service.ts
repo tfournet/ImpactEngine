@@ -426,6 +426,16 @@ VOICE GUIDELINES:
 - Emphasize building automation maturity and solving real business problems
 - Avoid generic corporate speak - use specific, actionable automation benefits
 
+FORMATTING INSTRUCTIONS:
+- Use HTML or Markdown formatting to enhance readability and emphasis
+- Use <strong> tags or **bold** for key financial figures, benefits, and important points
+- Use bullet points (• or <ul><li>) for lists and breakdowns
+- Use <em> or *italics* for emphasis on strategic concepts
+- Break content into clear paragraphs with proper spacing
+- Use headers like <h3> or ### for section organization where appropriate
+- Format dollar amounts, percentages, and timeframes with bold formatting
+- Create visual hierarchy with formatting to guide reader attention
+
 🚨 CRITICAL LANGUAGE ENFORCEMENT:
 ${data.responses?.automationType === 'internal' ? 
   `INTERNAL AUTOMATION RULES:
@@ -438,10 +448,10 @@ ${data.responses?.automationType === 'internal' ?
   ❌ NEVER use: "internal investment", "our team spends", "we have identified"`}
 
 Return as JSON: {
-  "executiveSummary": "Act 1 content without dollar costs",
-  "currentStateAnalysis": "Current process analysis with role involvement, error patterns, AND detailed dollar costs breakdown showing: monthly labor cost ($X), monthly risk cost ($X), total monthly burden ($X). For internal automations, show costs as employee hourly rate × invested hours.",
-  "proposedSolution": "Act 2 content with proper internal/external language without quotation marks", 
-  "financialImpact": "Act 3 content with financial breakdown and bold formatting"
+  "executiveSummary": "Act 1 content without dollar costs - use HTML/markdown formatting for emphasis and structure",
+  "currentStateAnalysis": "Current process analysis with role involvement, error patterns, AND detailed dollar costs breakdown. Use HTML/markdown formatting for financial breakdowns, bullet points, and emphasis. For internal automations, show costs as employee hourly rate × invested hours.",
+  "proposedSolution": "Act 2 content with proper internal/external language - use HTML/markdown formatting for solution benefits and capabilities", 
+  "financialImpact": "Act 3 content with comprehensive financial breakdown using HTML/markdown formatting for tables, bullet points, and emphasis on key ROI metrics"
 }`;
 
     try {
@@ -450,7 +460,7 @@ Return as JSON: {
         messages: [
           {
             role: "system",
-            content: "You are a strategic business consultant. Follow the exact templates provided. Return only valid JSON with the 5 required sections. Use the exact opening phrases specified."
+            content: "You are a strategic business consultant. Follow the exact templates provided. Return only valid JSON with the 4 required sections. Use HTML or Markdown formatting to enhance readability - bold key figures, use bullet points for lists, create visual hierarchy. Use the exact opening phrases specified."
           },
           {
             role: "user", 
