@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { FileText, FileSpreadsheet, Share, DollarSign, Calendar, TrendingUp, Copy, Loader2 } from "lucide-react";
+import { FileText, FileSpreadsheet, Share, DollarSign, Calendar, TrendingUp, Copy, Loader2, RotateCcw } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import type { InterviewState } from "@/types/interview";
@@ -458,29 +458,6 @@ export default function ResultsSection({ interviewState, narrative, isLoadingNar
             variant="outline" 
             size="sm" 
             onClick={() => {
-              const exportData = {
-                interview: interviewState,
-                narrative,
-                calculations: calc,
-                exportDate: new Date().toISOString()
-              };
-              const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
-              const url = URL.createObjectURL(blob);
-              const a = document.createElement('a');
-              a.href = url;
-              a.download = `business-case-${new Date().toISOString().split('T')[0]}.json`;
-              a.click();
-              URL.revokeObjectURL(url);
-            }}
-          >
-            <FileText size={16} className="mr-2" />
-            Export Data
-          </Button>
-
-          <Button 
-            variant="outline" 
-            size="sm" 
-            onClick={() => {
               // Generate PDF export functionality
               window.print();
             }}
@@ -493,19 +470,11 @@ export default function ResultsSection({ interviewState, narrative, isLoadingNar
             variant="outline" 
             size="sm" 
             onClick={() => {
-              // Generate Excel export
-              const csvData = `Process,Value\nMonthly Labor Cost,${calc.monthly_time_cost || 0}\nMonthly Risk Cost,${calc.total_monthly_risk_cost || 0}\nTotal Monthly Burden,${calc.total_monthly_manual_cost || 0}\nOne-time Investment,${calc.one_time_investment_cost || 0}\nMonthly Automation Cost,${calc.monthly_automation_cost || 0}\nNet Monthly Savings,${calc.net_monthly_savings || 0}\nAnnual Savings,${calc.annual_savings || 0}\nPayback Period (months),${calc.payback_period_months || 0}\nFirst-year ROI,${calc.first_year_roi_percent || 0}%`;
-              const blob = new Blob([csvData], { type: 'text/csv' });
-              const url = URL.createObjectURL(blob);
-              const a = document.createElement('a');
-              a.href = url;
-              a.download = `business-case-analysis-${new Date().toISOString().split('T')[0]}.csv`;
-              a.click();
-              URL.revokeObjectURL(url);
+              window.location.href = '/';
             }}
           >
-            <FileSpreadsheet size={16} className="mr-2" />
-            Export to Excel
+            <RotateCcw size={16} className="mr-2" />
+            Start Over
           </Button>
 
           <Button 
