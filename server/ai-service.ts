@@ -383,7 +383,11 @@ Use this EXACT template - adapt the bracketed content to the specific data:
 
 Right now, ${data.responses?.automationType === 'internal' ? 'our team spends' : 'your team spends'} **${data.calculations?.manual_time_per_task || 0} minutes** on this task, occurring **${data.calculations?.task_frequency_per_month || 0} times monthly**. The real cost is the ${data.responses?.commonErrors ? '**errors and rework**' : '**friction and inefficiency**'} it creates, along with the **lost productivity** and **operational bottlenecks** that ripple through ${data.responses?.automationType === 'internal' ? 'our' : 'your'} business operations.
 
-${data.responses?.errorFrequency ? 'Error correction and rework create additional operational burden' : 'Process inefficiencies compound monthly'}, affecting ${data.responses?.errorImpact || '**team productivity and business outcomes**'}."
+${data.responses?.errorFrequency ? 'Error correction and rework create additional operational burden' : 'Process inefficiencies compound monthly'}, affecting ${
+  data.responses?.processDescription?.toLowerCase().includes('onboarding') || data.responses?.processDescription?.toLowerCase().includes('employee') || data.responses?.processDescription?.toLowerCase().includes('user') || data.responses?.processDescription?.toLowerCase().includes('account') ? 
+  '**employee productivity delays, security vulnerabilities from incorrect permissions, compliance risks, and frustrated new hires**' :
+  data.responses?.errorImpact || '**team productivity and business outcomes**'
+}."
 
 Then add ONE paragraph about automation culture and strategic value.
 

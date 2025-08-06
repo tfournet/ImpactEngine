@@ -14,6 +14,7 @@ Natural language processing: Accept all common ways users express percentages an
 Voice and tone: Follow Rewst voice guidelines - community-focused, automation-driven, practical problem-solving approach. Emphasize "culture of automation" and ROI-focused business value. Use MSP-appropriate language that bridges technical capability with business outcomes. Avoid generic corporate speak in favor of specific, actionable automation benefits.
 
 ## Recent Updates (v3.10.1)
+- **Enhanced Employee Onboarding Risk Assessment**: Added specific security risk messaging for employee onboarding processes, highlighting security vulnerabilities from incorrect permissions
 - **Clean Narrative Structure**: Removed structural headings like "Act X" and "Part Y" for cleaner, more professional business case presentations
 - **Enhanced Timeout Handling**: Increased narrative generation timeout to 60 seconds with improved error recovery and user feedback
 - **Future State Section Enhancement**: Replaced "Financial Impact & ROI Analysis" section with comprehensive "Future State & Strategic Impact" section following strategic proposal methodology
