@@ -317,7 +317,7 @@ export default function ResultsSection({ interviewState, narrative, isLoadingNar
           )}
 
           {/* Proposed Solution Section */}
-          {(narrative?.proposedSolution) && (
+          {(narrative?.proposedSolution || narrative?.proposedSolutionText) && (
             <Card className="bg-card border-border">
               <CardHeader>
                 <CardTitle className="text-foreground flex items-center gap-2 text-xl">
@@ -328,9 +328,9 @@ export default function ResultsSection({ interviewState, narrative, isLoadingNar
               <CardContent>
                 <div className="text-slate-100 text-base leading-relaxed prose prose-slate max-w-none prose-headings:text-slate-100 prose-strong:text-slate-100 prose-ul:text-slate-100 prose-li:text-slate-100"
                      dangerouslySetInnerHTML={{
-                       __html: (typeof narrative.proposedSolution === 'string' 
-                         ? narrative.proposedSolution
-                         : JSON.stringify(narrative.proposedSolution))
+                       __html: (typeof (narrative.proposedSolutionText || narrative.proposedSolution) === 'string' 
+                         ? (narrative.proposedSolutionText || narrative.proposedSolution)
+                         : JSON.stringify(narrative.proposedSolutionText || narrative.proposedSolution))
                          // Convert markdown to HTML
                          .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
                          .replace(/\*(.*?)\*/g, '<em>$1</em>')
@@ -350,21 +350,21 @@ export default function ResultsSection({ interviewState, narrative, isLoadingNar
             </Card>
           )}
 
-          {/* Financial Impact & ROI Analysis Section */}
-          {(narrative?.financialImpact) && (
+          {/* Future State Section */}
+          {(narrative?.futureState || narrative?.financialImpact) && (
             <Card className="bg-card border-border">
               <CardHeader>
                 <CardTitle className="text-foreground flex items-center gap-2 text-xl">
                   <Calendar className="h-5 w-5 text-green-500" />
-                  Financial Impact & ROI Analysis
+                  Future State & Strategic Impact
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="text-slate-100 text-base leading-relaxed prose prose-slate max-w-none prose-headings:text-slate-100 prose-strong:text-slate-100 prose-ul:text-slate-100 prose-li:text-slate-100"
                      dangerouslySetInnerHTML={{
-                       __html: (typeof narrative.financialImpact === 'string' 
-                         ? narrative.financialImpact
-                         : JSON.stringify(narrative.financialImpact))
+                       __html: (typeof (narrative.futureState || narrative.financialImpact) === 'string' 
+                         ? (narrative.futureState || narrative.financialImpact)
+                         : JSON.stringify(narrative.futureState || narrative.financialImpact))
                          // Convert markdown to HTML
                          .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
                          .replace(/\*(.*?)\*/g, '<em>$1</em>')

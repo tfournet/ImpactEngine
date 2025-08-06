@@ -406,14 +406,33 @@ When automationType is 'external', use language like:
 
 Then add 1-2 paragraphs about specific automation capabilities and implementation approach.
 
-ACT 3: THE IMPACT (The "After" Snapshot)  
-Use this EXACT template - adapt the bracketed content to the specific data:
+ACT 3: THE FUTURE STATE (The "After" Snapshot)  
+Use this EXACT two-part structure:
 
-"The financial case is clear: this automation will save ${data.responses?.automationType === 'internal' ? 'us' : 'you'} nearly **$${data.calculations?.annual_savings || 0}** next year alone and pay for itself in just **${(data.calculations?.payback_period_months || 0).toFixed(1)} months**, delivering a first-year ROI of over **${data.calculations?.first_year_roi_percent || 0}%**.
+**PART A: Lead with Financial IMPACT**
+"The financial case is clear: this automation will save ${data.responses?.automationType === 'internal' ? 'us' : 'you'} **$${data.calculations?.annual_savings || 0}** next year alone and pay for itself in just **${(data.calculations?.payback_period_months || 0).toFixed(1)} months**, delivering a first-year ROI of over **${data.calculations?.first_year_roi_percent || 0}%**."
 
-But this is really about ${data.responses?.automationType === 'internal' ? '**team empowerment and strategic focus**' : '**operational excellence and competitive advantage**'}. This is about removing ${data.responses?.commonErrors ? '**error-prone manual processes**' : '**administrative friction**'} so ${data.responses?.automationType === 'internal' ? 'our team' : 'your team'} can ${data.responses?.primaryPersonRole ? '**focus on high-value strategic work**' : '**concentrate on what matters most**'}."
+**PART B: Pivot to Strategic Vision**
+Choose the most relevant core benefit and connect to unlocked potential:
 
-Then provide detailed financial breakdown with bullet points using bold formatting.
+${data.responses?.commonErrors ? 
+  `"But this is really about **accuracy and reliability**. This is about removing **error-prone manual processes** so ${data.responses?.automationType === 'internal' ? 'our team has' : 'your team has'} **100% confidence** in ${data.responses?.processDescription?.includes('billing') ? 'billing' : 'operations'} and can focus on ${data.responses?.automationType === 'internal' ? 'strategic initiatives' : 'client relationships'} without worrying about costly mistakes."` :
+  
+  data.responses?.primaryPersonRole?.toLowerCase().includes('creative') || data.responses?.processDescription?.includes('design') ?
+  `"But this is really about **speed and innovation**. This is about removing **every ounce of administrative friction** so ${data.responses?.automationType === 'internal' ? 'our creative team' : 'your creative team'} can go from concept to execution in minutes, not hours."` :
+  
+  data.responses?.primaryPersonRole?.toLowerCase().includes('manager') || data.responses?.primaryPersonRole?.toLowerCase().includes('director') ?
+  `"But this is really about **strategic focus**. This is about removing **tedious manual tasks** so ${data.responses?.automationType === 'internal' ? 'our leadership team' : 'your management team'} can focus on high-value strategic work that drives growth."` :
+  
+  `"But this is really about **${data.responses?.automationType === 'internal' ? 'team empowerment' : 'operational excellence'}**. This is about removing **administrative friction** so ${data.responses?.automationType === 'internal' ? 'our team' : 'your team'} can focus on the engaging, high-value work ${data.responses?.automationType === 'internal' ? 'we' : 'you'} hired them to do."`
+}
+
+Then provide comprehensive future state benefits including:
+- Financial improvements with bullet points
+- Operational improvements (speed, accuracy, reliability)
+- Strategic benefits (team focus, competitive advantage)
+- Employee satisfaction improvements
+Use HTML/markdown formatting for emphasis and structure.
 
 TONE AND PERSPECTIVE: 
 ${data.responses?.automationType === 'internal' ? 
@@ -451,7 +470,7 @@ Return as JSON: {
   "executiveSummary": "Act 1 content without dollar costs - use HTML/markdown formatting for emphasis and structure",
   "currentStateAnalysis": "Current process analysis with role involvement, error patterns, AND detailed dollar costs breakdown. Use HTML/markdown formatting for financial breakdowns, bullet points, and emphasis. For internal automations, show costs as employee hourly rate × invested hours.",
   "proposedSolution": "Act 2 content with proper internal/external language - use HTML/markdown formatting for solution benefits and capabilities", 
-  "financialImpact": "Act 3 content with comprehensive financial breakdown using HTML/markdown formatting for tables, bullet points, and emphasis on key ROI metrics"
+  "futureState": "Act 3 content following the two-part structure: Part A (financial impact) + Part B (strategic vision). Include comprehensive future state benefits: financial improvements, operational improvements (speed/accuracy/reliability), strategic benefits (team focus/competitive advantage), and employee satisfaction. Use HTML/markdown formatting for emphasis and structure."
 }`;
 
     try {
@@ -460,7 +479,7 @@ Return as JSON: {
         messages: [
           {
             role: "system",
-            content: "You are a strategic business consultant. Follow the exact templates provided. Return only valid JSON with the 4 required sections. Use HTML or Markdown formatting to enhance readability - bold key figures, use bullet points for lists, create visual hierarchy. Use the exact opening phrases specified."
+            content: "You are a strategic business consultant. Follow the exact templates provided. Return only valid JSON with the 4 required sections: executiveSummary, currentStateAnalysis, proposedSolution, and futureState. Use HTML or Markdown formatting to enhance readability - bold key figures, use bullet points for lists, create visual hierarchy. Use the exact opening phrases specified."
           },
           {
             role: "user", 

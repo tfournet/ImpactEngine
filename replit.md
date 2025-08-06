@@ -13,7 +13,19 @@ Interview approach: Only ask clarifying questions when essential data is missing
 Natural language processing: Accept all common ways users express percentages and frequencies (e.g., "about half the time", "2 out of 10", "1 in every 10 times") without asking for clarification.
 Voice and tone: Follow Rewst voice guidelines - community-focused, automation-driven, practical problem-solving approach. Emphasize "culture of automation" and ROI-focused business value. Use MSP-appropriate language that bridges technical capability with business outcomes. Avoid generic corporate speak in favor of specific, actionable automation benefits.
 
-## Recent Updates (v3.9.0)
+## Recent Updates (v3.10.0)
+- **Future State Section Enhancement**: Replaced "Financial Impact & ROI Analysis" section with comprehensive "Future State & Strategic Impact" section following strategic proposal methodology
+- **Two-Part Future State Structure**: Implemented Part A (Financial IMPACT with clear ROI numbers) + Part B (Strategic Vision with core benefits and unlocked potential)
+- **Dynamic Core Benefit Selection**: AI now intelligently selects most relevant strategic benefit based on automation context:
+  - Accuracy/Reliability for error-prone processes
+  - Speed/Innovation for creative teams
+  - Strategic Focus for management roles
+  - Team Empowerment for general automation
+- **Comprehensive Future State Benefits**: Enhanced narrative generation to include financial improvements, operational improvements (speed/accuracy/reliability), strategic benefits (team focus/competitive advantage), and employee satisfaction improvements
+- **Enhanced AI Formatting Control**: AI can now use HTML/Markdown formatting for better readability including bold financial figures, bullet points, headers, and visual hierarchy
+- **Improved Internal vs External Language Awareness**: Enhanced AI prompts with detailed language enforcement rules and clear do's/don'ts for proper pronoun usage and cost terminology
+
+## Previous Updates (v3.9.0)
 - **Comprehensive Race Condition Audit and Fixes**: Systematically identified and resolved race conditions across all application components to prevent concurrent API calls and state conflicts
 - **Enhanced Mutation Guards**: Added proper async operation guards and sequential execution in home.tsx mutations with isPending checks to prevent duplicate operations
 - **Debouncing and Request Deduplication**: Implemented atomic state updates and request cancellation to prevent concurrent API calls from interfering with each other
@@ -52,7 +64,8 @@ Voice and tone: Follow Rewst voice guidelines - community-focused, automation-dr
 - **Chat-based UX**: A conversational interface is employed to make complex business calculations more accessible and user-friendly.
 - **Real-time Calculations**: A server-side calculation engine ensures accuracy and provides immediate feedback to users.
 - **Framework-based Methodology**: The IMPACT framework provides a structured approach to business case development.
-- **Rich Narrative Engine**: An advanced storytelling system generates compelling business cases by transforming user responses into professional narratives.
+- **Rich Narrative Engine**: An advanced storytelling system generates compelling business cases by transforming user responses into professional narratives with Future State strategic vision.
+- **Two-Part Future State Framework**: Part A leads with financial IMPACT, Part B pivots to strategic benefits and unlocked potential.
 - **Dual Intent Support**: The system supports both future proposals and completed case study documentation from a single framework.
 
 ### Frontend Architecture

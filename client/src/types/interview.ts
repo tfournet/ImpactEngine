@@ -126,4 +126,10 @@ export interface BusinessCaseNarrative {
   problem?: string;
   solution_simple?: string;
   impact_simple?: string;
+  
+  // Modern AI-generated narrative sections
+  currentStateAnalysis?: string;
+  proposedSolutionText?: string;
+  financialImpact?: string;
+  futureState?: string; // New future state section
 }
