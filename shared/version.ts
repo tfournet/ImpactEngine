@@ -1,9 +1,19 @@
 // Version management for IMPACT Business Case Builder
-export const APP_VERSION = '3.10.3';
+export const APP_VERSION = '3.10.4';
 export const VERSION_DATE = '2025-08-06';
 
 // Version history and changelog
 export const VERSION_HISTORY = [
+  {
+    version: '3.10.4',
+    date: '2025-08-06',
+    features: [
+      'Fixed duplicate section titles issue by updating AI prompts to exclude headers',
+      'Enhanced title removal function to catch more problematic patterns',
+      'Improved narrative generation instructions to prevent UI conflicts',
+      'Added comprehensive header cleanup for better presentation'
+    ]
+  },
   {
     version: '3.10.3',
     date: '2025-08-06',

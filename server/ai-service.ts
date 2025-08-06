@@ -348,7 +348,11 @@ Respond with ONLY a brief acknowledgment. Nothing else.`;
   }> {
     const prompt = `You are a strategic consultant writing a persuasive automation proposal. Your primary goal is to shift the conversation away from cost toward value delivered using the IMPACT framework data.
 
-CRITICAL: You MUST follow the unbreakable three-act story structure exactly as specified. This is the most important rule.
+CRITICAL FORMATTING RULES:
+1. You MUST follow the unbreakable three-act story structure exactly as specified
+2. NEVER include section titles like "Executive Summary", "Current State Analysis", etc. in your content - the UI already provides these headers
+3. Start each section with the actual content, not a title or header
+4. Do not use H1, H2, H3 tags or markdown headers - use only formatting within paragraphs
 
 AUTOMATION TYPE AND LANGUAGE REQUIREMENTS:
 ${data.responses?.automationType === 'internal' ? 
@@ -472,10 +476,10 @@ ${data.responses?.automationType === 'internal' ?
   ❌ NEVER use: "internal investment", "our team spends", "we have identified"`}
 
 Return as JSON: {
-  "executiveSummary": "Problem statement content without dollar costs - use HTML/markdown formatting for emphasis and structure",
-  "currentStateAnalysis": "Tell the current state story as a compelling narrative about real people doing real work. Start with who is involved and what they're actually doing day-to-day. Paint the picture of the manual process, then reveal the true cost impact with financial figures woven naturally into the story. Avoid technical terminology - write like you're explaining to a business executive. Use HTML/markdown formatting for financial emphasis.",
-  "proposedSolution": "Solution content with proper internal/external language - use HTML/markdown formatting for solution benefits and capabilities", 
-  "futureState": "Future state content following the two-part structure: financial impact followed by strategic vision. Include comprehensive future state benefits: financial improvements, operational improvements (speed/accuracy/reliability), strategic benefits (team focus/competitive advantage), and employee satisfaction. Use HTML/markdown formatting for emphasis and structure."
+  "executiveSummary": "Problem statement content without dollar costs - NO SECTION TITLES, start immediately with content. Use HTML/markdown formatting for emphasis and structure",
+  "currentStateAnalysis": "Tell the current state story as a compelling narrative about real people doing real work. NO SECTION TITLES OR HEADERS. Start immediately with who is involved and what they're actually doing day-to-day. Paint the picture of the manual process, then reveal the true cost impact with financial figures woven naturally into the story. Avoid technical terminology - write like you're explaining to a business executive. Use HTML/markdown formatting for financial emphasis.",
+  "proposedSolution": "Solution content with proper internal/external language - NO SECTION TITLES OR HEADERS like 'The Solution'. Start immediately with the actual solution content. Use HTML/markdown formatting for solution benefits and capabilities", 
+  "futureState": "Future state content following the two-part structure: financial impact followed by strategic vision. NO SECTION TITLES OR HEADERS. Start immediately with the financial case content. Include comprehensive future state benefits: financial improvements, operational improvements (speed/accuracy/reliability), strategic benefits (team focus/competitive advantage), and employee satisfaction. Use HTML/markdown formatting for emphasis and structure."
 }`;
 
     try {
@@ -484,7 +488,7 @@ Return as JSON: {
         messages: [
           {
             role: "system",
-            content: "You are a strategic business consultant. Follow the exact templates provided. Return only valid JSON with the 4 required sections: executiveSummary, currentStateAnalysis, proposedSolution, and futureState. Use HTML or Markdown formatting to enhance readability - bold key figures, use bullet points for lists, create visual hierarchy. Use the exact opening phrases specified."
+            content: "You are a strategic business consultant. Follow the exact templates provided. Return only valid JSON with the 4 required sections: executiveSummary, currentStateAnalysis, proposedSolution, and futureState. Use HTML or Markdown formatting to enhance readability - bold key figures, use bullet points for lists, create visual hierarchy. CRITICAL: Do not include section titles or headers in the content - start each section with the actual content immediately. The UI already provides section headers."
           },
           {
             role: "user", 
@@ -504,6 +508,17 @@ Return as JSON: {
       let narrative;
       try {
         narrative = JSON.parse(content);
+        
+        // Clean up any duplicate titles in the generated content
+        if (narrative && typeof narrative === 'object') {
+          narrative = {
+            executiveSummary: this.removeDuplicateTitles(narrative.executiveSummary || '', 'Executive Summary'),
+            currentStateAnalysis: this.removeDuplicateTitles(narrative.currentStateAnalysis || '', 'Current State Analysis'),
+            proposedSolution: this.removeDuplicateTitles(narrative.proposedSolution || '', 'Proposed Solution'),
+            financialImpact: this.removeDuplicateTitles(narrative.financialImpact || narrative.futureState || '', 'Financial Impact'),
+            recommendations: this.removeDuplicateTitles(narrative.recommendations || '', 'Recommendations')
+          };
+        }
       } catch (parseError) {
         console.error('JSON Parse Error:', parseError);
         console.error('Raw content:', content);
@@ -665,7 +680,7 @@ Return as JSON with the exact structure: { title, executiveSummary, challenge: {
     return '';
   }
 
-  // Utility function to remove duplicate titles
+  // Utility function to remove duplicate titles and unwanted headers
   static removeDuplicateTitles(content: string, expectedTitle: string): string {
     if (!content) return content;
     
@@ -681,6 +696,18 @@ Return as JSON with the exact structure: { title, executiveSummary, challenge: {
     content = content.replace(/<h[1-6][^>]*>\s*THE PROBLEM\s*<\/h[1-6]>/gi, '');
     content = content.replace(/<h[1-6][^>]*>\s*THE SOLUTION\s*<\/h[1-6]>/gi, '');
     content = content.replace(/<h[1-6][^>]*>\s*THE FUTURE STATE\s*<\/h[1-6]>/gi, '');
+    
+    // Remove specific problematic headers from the screenshots
+    content = content.replace(/<h[1-6][^>]*>\s*The Solution: Automation as an Enabler\s*<\/h[1-6]>/gi, '');
+    content = content.replace(/<h[1-6][^>]*>\s*The Challenge We Face\s*<\/h[1-6]>/gi, '');
+    content = content.replace(/<h[1-6][^>]*>\s*Identifying Our Operational Challenge\s*<\/h[1-6]>/gi, '');
+    
+    // Remove any markdown headers at the start of content
+    content = content.replace(/^#+\s*[^\n]+\n/gm, '');
+    
+    // Remove headers that start with common patterns
+    content = content.replace(/<h[1-6][^>]*>\s*The\s+[^<]+<\/h[1-6]>/gi, '');
+    content = content.replace(/<h[1-6][^>]*>\s*Our\s+[^<]+<\/h[1-6]>/gi, '');
     
     return content.trim();
   }
