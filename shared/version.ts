@@ -1,9 +1,19 @@
 // Version management for IMPACT Business Case Builder
-export const APP_VERSION = '3.12.4';
+export const APP_VERSION = '3.12.5';
 export const VERSION_DATE = '2025-08-06';
 
 // Version history and changelog
 export const VERSION_HISTORY = [
+  {
+    version: '3.12.5',
+    date: '2025-08-06',
+    features: [
+      'Updated Password Reset pre-built case error handling details',
+      'Changed error fixing process to "We have to work the whole process again"',
+      'Reduced error recovery time from 30 minutes to 15 minutes for consistency',
+      'More accurate representation of password reset error scenarios'
+    ]
+  },
   {
     version: '3.12.4',
     date: '2025-08-06',
