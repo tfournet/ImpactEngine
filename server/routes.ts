@@ -715,7 +715,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.log('🔍 req.body.responses:', !!req.body.responses);
         console.log('🔍 req.body.calculations:', !!req.body.calculations);
         
-        let updates: Partial<Interview> = {};
+        let updates: any = {};
         
         // Direct calculations override
         if (req.body.calculations) {
@@ -730,7 +730,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         else if (response && !req.body.responses) {
           console.log('🔍 Taking single response path');
           const updatedResponses = {
-            ...interview.responses,
+            ...(interview.responses as any || {}),
             ...response
           };
           
@@ -742,9 +742,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           
           // Recalculate if we have enough data
           console.log('🔍 Taking recalculation path');
-          const calculationResult = calculateImpactValues(updatedResponses);
-          if (Object.keys(calculationResult.calculations).length > 0) {
-            updates.calculations = calculationResult.calculations;
+          const calculationResult = IMPACTCalculator.calculate(updatedResponses);
+          if (Object.keys(calculationResult).length > 0) {
+            updates.calculations = calculationResult;
           }
           
           // Generate process name if missing
@@ -763,7 +763,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         else if (req.body.responses) {
           console.log('🔍 Taking bulk responses path');
           const updatedResponses = {
-            ...interview.responses,
+            ...(interview.responses as any || {}),
             ...req.body.responses
           };
           
@@ -774,9 +774,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           };
           
           // Recalculate with updated responses
-          const calculationResult = calculateImpactValues(updatedResponses);
-          if (Object.keys(calculationResult.calculations).length > 0) {
-            updates.calculations = calculationResult.calculations;
+          const calculationResult = IMPACTCalculator.calculate(updatedResponses);
+          if (Object.keys(calculationResult).length > 0) {
+            updates.calculations = calculationResult;
           }
         }
         

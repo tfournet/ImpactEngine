@@ -122,9 +122,9 @@ export default function AIReviewInterface({ interviewState, onStateUpdate, onCom
       } else if (response.nextQuestion) {
         addMessage(response.nextQuestion, 'bot');
       } else {
-        // Ask for key points before completing review
+        // Ask for optional key points
         addMessage(
-          "Perfect! Before I generate your business case report, are there any other key points, benefits, or important details about this automation idea you'd like me to include in the analysis? This could be strategic benefits, competitive advantages, or specific outcomes you want to highlight.",
+          "Perfect! I have all the information needed for your business case. Before I generate the report, would you like to share any additional key points, benefits, or strategic details about this automation? This is optional - I can proceed with the current data.",
           'bot'
         );
         setReviewComplete(true);
@@ -133,6 +133,19 @@ export default function AIReviewInterface({ interviewState, onStateUpdate, onCom
       // Update interview state with any new responses
       if (response.updatedResponses) {
         onStateUpdate({ responses: { ...interviewState.responses, ...response.updatedResponses } });
+      }
+      
+      // Handle key points storage
+      if (reviewComplete && userMessage.trim()) {
+        // Store the key points in responses for AI narrative generation
+        const keyPoints = userMessage.trim();
+        onStateUpdate({ 
+          responses: { 
+            ...interviewState.responses, 
+            keyPoints: keyPoints 
+          } 
+        });
+        addMessage("Thank you! I've noted those key points and will include them in your business case analysis.", 'bot');
       }
     } catch (error) {
       console.error('Error in AI review:', error);
@@ -312,19 +325,39 @@ export default function AIReviewInterface({ interviewState, onStateUpdate, onCom
             {/* Input Area */}
             <div className="border-t p-4">
               {reviewComplete ? (
-                <div className="flex justify-center">
-                  <Button
-                    onClick={handleGenerateReport}
-                    disabled={isGeneratingReport}
-                    size="lg"
-                    className="w-full md:w-auto"
-                  >
-                    {isGeneratingReport ? (
-                      <>Generating Report... <div className="ml-2 animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div></>
-                    ) : (
-                      <>Generate Business Case Report <FileText className="w-4 h-4 ml-2" /></>
-                    )}
-                  </Button>
+                <div className="space-y-3">
+                  <div className="flex gap-2">
+                    <Textarea
+                      value={currentInput}
+                      onChange={(e) => setCurrentInput(e.target.value)}
+                      onKeyDown={handleKeyDown}
+                      placeholder="Share any additional key points about this automation (optional)..."
+                      className="flex-1 min-h-[60px] max-h-[120px] resize-none"
+                      disabled={isTyping || isGeneratingReport}
+                    />
+                    <Button 
+                      onClick={handleSendMessage}
+                      disabled={!currentInput.trim() || isTyping || isGeneratingReport}
+                      className="px-3 shrink-0"
+                      variant="outline"
+                    >
+                      <Send className="w-4 h-4" />
+                    </Button>
+                  </div>
+                  <div className="flex justify-center">
+                    <Button
+                      onClick={handleGenerateReport}
+                      disabled={isGeneratingReport}
+                      size="lg"
+                      className="w-full md:w-auto"
+                    >
+                      {isGeneratingReport ? (
+                        <>Generating Report... <div className="ml-2 animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div></>
+                      ) : (
+                        <>Generate Business Case Report <FileText className="w-4 h-4 ml-2" /></>
+                      )}
+                    </Button>
+                  </div>
                 </div>
               ) : (
                 <div className="flex gap-2">

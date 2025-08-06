@@ -159,7 +159,10 @@ export default function SharedView() {
               <CardTitle>Executive Summary</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-foreground leading-relaxed">{narrative.executiveSummary}</p>
+              <div 
+                className="text-foreground leading-relaxed prose prose-sm max-w-none dark:prose-invert"
+                dangerouslySetInnerHTML={{ __html: narrative.executiveSummary }}
+              />
             </CardContent>
           </Card>
         )}
@@ -220,28 +223,40 @@ export default function SharedView() {
               {narrative.currentStateAnalysis && (
                 <div>
                   <h3 className="font-semibold text-lg mb-3">Current State Analysis</h3>
-                  <p className="text-muted-foreground leading-relaxed">{narrative.currentStateAnalysis}</p>
+                  <div 
+                    className="text-muted-foreground leading-relaxed prose prose-sm max-w-none dark:prose-invert"
+                    dangerouslySetInnerHTML={{ __html: narrative.currentStateAnalysis }}
+                  />
                 </div>
               )}
               
               {narrative.proposedSolution && (
                 <div>
                   <h3 className="font-semibold text-lg mb-3">Proposed Solution</h3>
-                  <p className="text-muted-foreground leading-relaxed">{narrative.proposedSolution}</p>
+                  <div 
+                    className="text-muted-foreground leading-relaxed prose prose-sm max-w-none dark:prose-invert"
+                    dangerouslySetInnerHTML={{ __html: narrative.proposedSolution }}
+                  />
                 </div>
               )}
               
               {narrative.financialImpact && (
                 <div>
                   <h3 className="font-semibold text-lg mb-3">Financial Impact</h3>
-                  <p className="text-muted-foreground leading-relaxed">{narrative.financialImpact}</p>
+                  <div 
+                    className="text-muted-foreground leading-relaxed prose prose-sm max-w-none dark:prose-invert"
+                    dangerouslySetInnerHTML={{ __html: narrative.financialImpact }}
+                  />
                 </div>
               )}
               
               {narrative.recommendations && (
                 <div>
                   <h3 className="font-semibold text-lg mb-3">Recommendations</h3>
-                  <p className="text-muted-foreground leading-relaxed">{narrative.recommendations}</p>
+                  <div 
+                    className="text-muted-foreground leading-relaxed prose prose-sm max-w-none dark:prose-invert"
+                    dangerouslySetInnerHTML={{ __html: narrative.recommendations }}
+                  />
                 </div>
               )}
             </CardContent>
