@@ -1,9 +1,18 @@
 // Version management for IMPACT Business Case Builder
-export const APP_VERSION = '3.10.8';
+export const APP_VERSION = '3.10.9';
 export const VERSION_DATE = '2025-08-06';
 
 // Version history and changelog
 export const VERSION_HISTORY = [
+  {
+    version: '3.10.9',
+    date: '2025-08-06',
+    features: [
+      'Changed "Convert to Case Study" button text to "Win Card" for better branding alignment',
+      'Updated loading state text from "Converting..." to "Generating..." for consistency',
+      'Improved button terminology to match business communication style'
+    ]
+  },
   {
     version: '3.10.8',
     date: '2025-08-06',

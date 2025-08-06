@@ -753,12 +753,12 @@ export default function ResultsSection({ interviewState, narrative, isLoadingNar
               {isGeneratingCaseStudy ? (
                 <>
                   <Loader2 size={16} className="mr-2 animate-spin" />
-                  Converting...
+                  Generating...
                 </>
               ) : (
                 <>
                   <FileSpreadsheet size={16} className="mr-2" />
-                  Convert to Case Study
+                  Win Card
                 </>
               )}
             </Button>
