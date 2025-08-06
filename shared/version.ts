@@ -1,9 +1,20 @@
 // Version management for IMPACT Business Case Builder
-export const APP_VERSION = '3.10.12';
+export const APP_VERSION = '3.11.0';
 export const VERSION_DATE = '2025-08-06';
 
 // Version history and changelog
 export const VERSION_HISTORY = [
+  {
+    version: '3.11.0',
+    date: '2025-08-06',
+    features: [
+      'NEW: Created comprehensive IMPACT Framework explanation page',
+      'Added detailed three-phase methodology breakdown with visual design',
+      'Made "IMPACT Framework" text clickable link to new educational page',
+      'Added three-act story structure explanation and best practices',
+      'Enhanced user education with professional framework documentation'
+    ]
+  },
   {
     version: '3.10.12',
     date: '2025-08-06',
