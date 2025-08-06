@@ -1,9 +1,19 @@
 // Version management for IMPACT Business Case Builder
-export const APP_VERSION = '3.11.4';
+export const APP_VERSION = '3.11.5';
 export const VERSION_DATE = '2025-08-06';
 
 // Version history and changelog
 export const VERSION_HISTORY = [
+  {
+    version: '3.11.5',
+    date: '2025-08-06',
+    features: [
+      'Updated top-right header text from "Business Case Builder" to "rewst.io"',
+      'Added external link to https://rewst.io with proper target and security attributes',
+      'Enhanced branding alignment with rewst.io platform',
+      'Improved hover effects for the rewst.io link'
+    ]
+  },
   {
     version: '3.11.4',
     date: '2025-08-06',

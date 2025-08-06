@@ -162,7 +162,9 @@ export default function Home() {
             </div>
             <div className="flex items-center space-x-4">
               <div className="text-sm text-muted-foreground">
-                <span className="font-medium gradient-text">Business Case Builder</span>
+                <a href="https://rewst.io" target="_blank" rel="noopener noreferrer" className="font-medium gradient-text hover:text-primary transition-colors">
+                  rewst.io
+                </a>
               </div>
             </div>
           </div>
