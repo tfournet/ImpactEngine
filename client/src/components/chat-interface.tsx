@@ -47,7 +47,7 @@ export default function ChatInterface({ interviewState, onStateUpdate, onComplet
             </Button>
             <Button
               onClick={() => handleIntentSelection('case_study')}
-              className="bg-green-600 hover:bg-green-700 text-white w-full justify-start"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground w-full justify-start"
               size="lg"
             >
               <div className="w-5 h-5 mr-3 text-lg">📈</div>
