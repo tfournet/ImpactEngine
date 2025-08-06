@@ -40,3 +40,6 @@ externalPort = 80
 
 [agent]
 integrations = ["javascript_log_in_with_replit==1.0.0", "javascript_database==1.0.0", "javascript_openai==1.0.0"]
+
+[objectStorage]
+defaultBucketID = "replit-objstore-5846f697-3a13-416a-b482-e0a179240e6e"

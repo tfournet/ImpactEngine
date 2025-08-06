@@ -296,49 +296,32 @@ Respond with ONLY a brief acknowledgment. Nothing else.`;
     financialImpact: string;
     recommendations: string;
   }> {
-    const prompt = `Create a comprehensive IMPACT framework business narrative using this automation project data.
+    const prompt = `You are writing a strategic business proposal. Follow the three-act structure exactly as specified.
 
-VOICE & TONE GUIDELINES:
-- Follow Rewst's mission to enable MSPs to differentiate through automation driven by vibrant community
-- Emphasize "culture of automation" - approaching processes with an eye toward reducing manual steps
-- Use community-first approach, transparent process improvement, and reliability focus
-- Provide ROC-star support that bridges tooling and knowledge gaps
-- Focus on automation maturity, solving real business problems with practical solutions
-- Avoid generic corporate speak - use specific, actionable automation benefits
-- MSP-appropriate language that bridges technical capability with business outcomes
+CONTEXT:
+- Process: ${data.responses?.processDescription || 'process automation'}
+- Type: ${data.responses?.automationType === 'internal' ? 'Internal automation' : 'Client automation'}
+- Manual time: ${data.calculations?.manual_time_per_task || 0} minutes per task
+- Frequency: ${data.calculations?.task_frequency_per_month || 0} times monthly
+- Labor cost: $${data.calculations?.monthly_time_cost || 0}/month
+- Risk cost: $${data.calculations?.total_monthly_risk_cost || 0}/month
+- Total burden: $${data.calculations?.total_monthly_manual_cost || 0}/month
+- Investment: $${data.calculations?.one_time_investment_cost || 0}
+- Ongoing cost: $${data.calculations?.monthly_automation_cost || 0}/month
+- Annual savings: $${data.calculations?.annual_savings || 0}
+- Payback: ${(data.calculations?.payback_period_months || 0).toFixed(1)} months
+- ROI: ${data.calculations?.first_year_roi_percent || 0}%
 
-User Intent: ${data.userIntent}
-Process Details: ${JSON.stringify(data.responses, null, 2)}
-Financial Calculations: ${JSON.stringify(data.calculations, null, 2)}
+Create exactly these 5 sections. Use the exact opening sentences provided. Return valid JSON with no extra characters or explanations.
 
-IMPACT Framework Analysis:
-I - Identify Manual Costs: $${data.calculations?.monthly_time_cost || 0}/month in labor
-M - Measure Risk Costs: $${data.calculations?.total_monthly_risk_cost || 0}/month in errors/rework  
-P - Plan Investment: $${data.calculations?.one_time_investment_cost || 0} upfront
-A - Assess Automation Costs: $${data.calculations?.monthly_automation_cost || 0}/month ongoing
-C - Calculate Savings: $${data.calculations?.net_monthly_savings || 0}/month net savings
-T - Timeline: ${data.calculations?.payback_period_months || 0} months payback, ${data.calculations?.first_year_roi_percent || 0}% ROI
+EXECUTIVE SUMMARY - Start with this exact text:
+"I'm writing to propose a solution to a challenge that directly impacts your ${data.responses?.automationType === 'internal' ? 'team\'s operational efficiency' : 'business operations'}: the manual process of ${data.responses?.processDescription || 'process automation'}.
 
-Create these sections:
+Right now, your team spends ${data.calculations?.manual_time_per_task || 0} minutes on this task, occurring ${data.calculations?.task_frequency_per_month || 0} times monthly. This costs you nearly $${data.calculations?.monthly_time_cost || 0} a month in direct labor, but the real cost is the ${data.responses?.commonErrors ? 'errors and rework' : 'friction and inefficiency'} it creates. We estimate ${data.responses?.errorFrequency ? 'error correction and rework' : 'process inefficiencies'} costs you another $${data.calculations?.total_monthly_risk_cost || 0} a month in ${data.responses?.errorImpact || 'lost productivity'}.
 
-1. EXECUTIVE SUMMARY 
-   Generate a concise, compelling executive summary using the actual data provided. Keep this short and focused - approximately 2 paragraphs maximum. Create a dynamic narrative that:
-   
-   - Opens with the specific process being automated (${data.responses?.processDescription}) and its current inefficiencies
-   - Briefly mentions the transformation opportunity without detailed financial figures (save numbers for Business Case Analysis and Financial Analysis sections)
-   - References the automation approach and strategic value
-   - Emphasizes the business opportunity and automation culture benefits
-   
-   Apply Rewst voice guidelines:
-   - Emphasize building a "culture of automation" and automation maturity
-   - Focus on practical problem-solving that drives real business value
-   - Use community-focused approach emphasizing differentiation through automation
-   - Bridge technical capability with business outcomes
-   - Show how this automation solves real business problems
-   
-   The tone should be ${data.responses?.automationType === 'internal' ? 'internal proposal focused on strategic partnership, team efficiency, and automation culture' : 'client-facing business case emphasizing operational improvement and automation differentiation'}.
-   
-   Keep this section brief and high-level - the detailed numbers will be covered in later sections.
+All told, you have a problem worth over $${data.calculations?.total_monthly_manual_cost || 0} every single month."
+
+Then add one paragraph about building automation culture and strategic capability.
 
 2. **BUSINESS CASE ANALYSIS**
    Detail the I-Identify and M-Measure components:
@@ -347,11 +330,10 @@ Create these sections:
    - **Error patterns** and frequency (${data.responses?.errorFrequency}, ${data.responses?.commonErrors})
    - **Implementation approach** (${data.responses?.implementationTime} hours at **$${data.responses?.implementationRate}**/hour)
 
-3. **PROPOSED SOLUTION OVERVIEW**
-   Explain P-Plan and A-Assess components:
-   - **Comprehensive automation approach** eliminating manual ${data.responses?.processDescription || 'process'} steps
-   - **Investment requirement** of **$${data.calculations?.one_time_investment_cost || 0}** for complete solution development
-   - **Ongoing operations** requiring only **$${data.calculations?.monthly_automation_cost || 0}/month** for maintenance and monitoring
+PROPOSED SOLUTION - Start with this exact text:
+"We can make this entire process ${data.responses?.processDescription?.includes('instant') ? 'instant and flawless' : 'automated and reliable'}. For a one-time project fee of $${data.calculations?.one_time_investment_cost || 0}, we will build ${data.responses?.automationType === 'internal' ? 'an internal automation system' : 'a comprehensive automation solution'} for you. When activated, the automation will ${data.responses?.processSteps ? 'handle the complete workflow' : 'eliminate manual steps'}, every single time. We'll manage this for you for a simple $${data.calculations?.monthly_automation_cost || 0} per month."
+
+Then add 1-2 paragraphs about automation capabilities and implementation.
 
 4. **EXECUTIVE RECOMMENDATIONS**
    - Lead with business justification and automation culture benefits
@@ -359,23 +341,19 @@ Create these sections:
    - Recommend **immediate implementation** to begin building automation maturity
    - Emphasize strategic value beyond just cost savings
 
-5. **FINANCIAL IMPACT & ROI ANALYSIS** (Move to bottom)
-   - Emphasize ROI prominently: "This project delivers an **exceptional ${data.calculations?.first_year_roi_percent || 0}% return on investment**"
-   - **Manual process costs:** **$${data.calculations?.monthly_time_cost || 0}/month in labor costs**
-   - **Risk assessment:** **$${data.calculations?.total_monthly_risk_cost || 0}/month in error-related expenses**
-   - **Total current burden:** **$${data.calculations?.total_monthly_manual_cost || 0}/month** affecting operational efficiency
-   - **Monthly savings:** **$${data.calculations?.net_monthly_savings || 0} net benefit** every month
-   - **Annual impact:** **$${data.calculations?.annual_savings || 0} in cost reduction** annually
-   - **Payback timeline:** Investment recovered in **${(data.calculations?.payback_period_months || 0).toFixed(1)} months**
-   - Show **IMPACT formula validation** with specific dollar amounts demonstrating **clear business value**
+FINANCIAL IMPACT - Start with this exact text:
+"The financial case is clear: this automation will save you nearly $${data.calculations?.annual_savings || 0} next year alone and pay for itself in just ${(data.calculations?.payback_period_months || 0).toFixed(1)} months, delivering a first-year ROI of over ${data.calculations?.first_year_roi_percent || 0}%.
 
-Requirements:
-- MUST emphasize ROI prominently in Executive Summary and Financial Impact sections
-- Must mention "IMPACT framework" methodology specifically  
-- Include all financial figures with ROI emphasized multiple times
-- Write in ${data.userIntent === 'case_study' ? 'past tense (completed project)' : 'future tense (proposal)'}
-- Reference how the IMPACT analysis validated the business case with strong ROI
-- Use "ROI" explicitly at least 3 times throughout the narrative
+But this is really about ${data.responses?.automationType === 'internal' ? 'team empowerment and strategic focus' : 'operational excellence and competitive advantage'}. This is about removing ${data.responses?.commonErrors ? 'error-prone manual processes' : 'administrative friction'} so your team can ${data.responses?.primaryPersonRole ? 'focus on high-value strategic work' : 'concentrate on what matters most'}."
+
+Then provide financial breakdown:
+- Manual process costs: $${data.calculations?.monthly_time_cost || 0}/month in labor
+- Risk assessment: $${data.calculations?.total_monthly_risk_cost || 0}/month in error expenses
+- Total current burden: $${data.calculations?.total_monthly_manual_cost || 0}/month
+- Monthly savings: $${data.calculations?.net_monthly_savings || 0} net benefit
+- Annual impact: $${data.calculations?.annual_savings || 0} in cost reduction
+
+CRITICAL: Start each section with the EXACT opening text. Return valid JSON only.
 - Apply Rewst voice guidelines: focus on automation culture, community-driven differentiation, and practical problem-solving
 - Emphasize how this automation builds automation maturity and solves real business problems
 - Use MSP-appropriate language that bridges technical automation with clear business outcomes
@@ -386,23 +364,52 @@ Return as JSON with the five sections as properties: executiveSummary, currentSt
     try {
       const completion = await openai.chat.completions.create({
         model: "gpt-4o-mini",
-        messages: [{ role: "user", content: prompt }],
-        max_tokens: 1500,
+        messages: [
+          {
+            role: "system",
+            content: "You are a strategic business consultant. Follow the exact templates provided. Return only valid JSON with the 5 required sections. Use the exact opening phrases specified."
+          },
+          {
+            role: "user", 
+            content: prompt
+          }
+        ],
+        max_tokens: 2500,
         temperature: 0.3,
+        response_format: { type: "json_object" }
       });
 
-      const content = completion.choices[0]?.message?.content || '{}';
-      // Clean up common JSON formatting issues from AI responses
-      const cleanContent = content.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
-      return JSON.parse(cleanContent);
+      const content = completion.choices[0]?.message?.content;
+      if (!content) {
+        throw new Error('No response from OpenAI');
+      }
+
+      let narrative;
+      try {
+        narrative = JSON.parse(content);
+      } catch (parseError) {
+        console.error('JSON Parse Error:', parseError);
+        console.error('Raw content:', content);
+        // Use the strategic proposal template as fallback with exact three-act structure
+        narrative = {
+          executiveSummary: `I'm writing to propose a solution to a challenge that directly impacts your ${data.responses?.automationType === 'internal' ? 'team\'s operational efficiency' : 'business operations'}: the manual process of ${data.responses?.processDescription || 'process automation'}.\n\nRight now, your team spends ${data.calculations?.manual_time_per_task || 0} minutes on this task, occurring ${data.calculations?.task_frequency_per_month || 0} times monthly. This costs you nearly $${data.calculations?.monthly_time_cost || 0} a month in direct labor, but the real cost is the ${data.responses?.commonErrors ? 'errors and rework' : 'friction and inefficiency'} it creates. We estimate ${data.responses?.errorFrequency ? 'error correction and rework' : 'process inefficiencies'} costs you another $${data.calculations?.total_monthly_risk_cost || 0} a month in ${data.responses?.errorImpact || 'lost productivity'}.\n\nAll told, you have a problem worth over $${data.calculations?.total_monthly_manual_cost || 0} every single month.\n\nThis automation initiative represents a strategic opportunity to build automation maturity and differentiate through operational excellence, enabling your team to focus on high-value strategic work while fostering a culture of automation that drives real business value.`,
+          currentStateAnalysis: `Current process analysis reveals significant operational inefficiencies in ${data.responses?.processDescription || 'the manual workflow'}. The ${data.responses?.primaryPersonRole || 'responsible team member'} spends ${data.calculations?.manual_time_per_task || 0} minutes per task, with ${data.calculations?.task_frequency_per_month || 0} monthly occurrences. Error patterns include ${data.responses?.commonErrors || 'process inconsistencies'} occurring ${data.responses?.errorFrequency || 'periodically'}, creating additional rework and operational risk. This manual approach represents a total monthly burden of $${data.calculations?.total_monthly_manual_cost || 0} in direct and indirect costs.`,
+          proposedSolution: `We can make this entire process ${data.responses?.processDescription?.includes('instant') ? 'instant and flawless' : 'automated and reliable'}. For a one-time project fee of $${data.calculations?.one_time_investment_cost || 0}, we will build ${data.responses?.automationType === 'internal' ? 'an internal automation system' : 'a comprehensive automation solution'} for you. When activated, the automation will ${data.responses?.processSteps ? 'handle the complete workflow' : 'eliminate manual steps'}, every single time. We'll manage this for you for a simple $${data.calculations?.monthly_automation_cost || 0} per month.\n\nThe automation solution will provide comprehensive workflow management, intelligent error handling, and seamless integration with existing systems. Our implementation approach follows proven methodologies to ensure reliable deployment and optimal performance from day one.`,
+          financialImpact: `The financial case is clear: this automation will save you nearly $${data.calculations?.annual_savings || 0} next year alone and pay for itself in just ${(data.calculations?.payback_period_months || 0).toFixed(1)} months, delivering a first-year ROI of over ${data.calculations?.first_year_roi_percent || 0}%.\n\nBut this is really about ${data.responses?.automationType === 'internal' ? 'team empowerment and strategic focus' : 'operational excellence and competitive advantage'}. This is about removing ${data.responses?.commonErrors ? 'error-prone manual processes' : 'administrative friction'} so your team can ${data.responses?.primaryPersonRole ? 'focus on high-value strategic work' : 'concentrate on what matters most'}.\n\n**Financial Analysis:**\n• Manual process costs: $${data.calculations?.monthly_time_cost || 0}/month in labor\n• Risk assessment: $${data.calculations?.total_monthly_risk_cost || 0}/month in error expenses\n• Total current burden: $${data.calculations?.total_monthly_manual_cost || 0}/month\n• Monthly savings: $${data.calculations?.net_monthly_savings || 0} net benefit\n• Annual impact: $${data.calculations?.annual_savings || 0} in cost reduction`,
+          recommendations: `We recommend immediate implementation to begin building automation maturity and realize these compelling business benefits. The IMPACT methodology validates this as a strategic investment with measurable returns, positioning your organization for sustainable competitive advantage through automation-driven operational excellence. This project represents more than cost savings—it's an investment in building a culture of automation that enables continuous improvement and strategic differentiation in your market.`
+        };
+      }
+
+      return narrative;
     } catch (error) {
       console.error('Narrative generation error:', error);
+      // Fallback with strategic proposal template
       return {
-        executiveSummary: "This automation project presents a significant opportunity for operational efficiency and cost reduction.",
-        currentStateAnalysis: "The current manual process requires substantial time investment and presents risk exposure.",
-        proposedSolution: "The proposed automation solution will streamline operations and reduce manual intervention.",
-        financialImpact: "The financial analysis demonstrates positive ROI and reasonable payback period.",
-        recommendations: "We recommend proceeding with implementation to realize these benefits."
+        executiveSummary: `I'm writing to propose a solution to a challenge that directly impacts your ${data.responses?.automationType === 'internal' ? 'team\'s operational efficiency' : 'business operations'}: the manual process of ${data.responses?.processDescription || 'process automation'}.\n\nRight now, your team spends ${data.calculations?.manual_time_per_task || 0} minutes on this task, occurring ${data.calculations?.task_frequency_per_month || 0} times monthly. This costs you nearly $${data.calculations?.monthly_time_cost || 0} a month in direct labor, but the real cost is friction and inefficiency. All told, you have a problem worth over $${data.calculations?.total_monthly_manual_cost || 0} every single month.\n\nThis automation initiative represents a strategic opportunity to build automation maturity and operational excellence.`,
+        currentStateAnalysis: `Current process analysis shows ${data.calculations?.manual_time_per_task || 0} minutes per task with ${data.calculations?.task_frequency_per_month || 0} monthly occurrences. Role involvement includes ${data.responses?.primaryPersonRole || 'key personnel'} spending significant time on manual tasks.`,
+        proposedSolution: `We can make this entire process automated and reliable. For a one-time project fee of $${data.calculations?.one_time_investment_cost || 0}, we will build ${data.responses?.automationType === 'internal' ? 'an internal automation system' : 'a comprehensive automation solution'} for you. When activated, the automation will eliminate manual steps, every single time. We'll manage this for you for a simple $${data.calculations?.monthly_automation_cost || 0} per month.`,
+        financialImpact: `The financial case is clear: this automation will save you nearly $${data.calculations?.annual_savings || 0} next year alone and pay for itself in just ${(data.calculations?.payback_period_months || 0).toFixed(1)} months, delivering a first-year ROI of over ${data.calculations?.first_year_roi_percent || 0}%. But this is really about ${data.responses?.automationType === 'internal' ? 'team empowerment and strategic focus' : 'operational excellence and competitive advantage'}.`,
+        recommendations: `We recommend immediate implementation to begin building automation maturity. The IMPACT methodology validates this as a strategic investment with measurable returns.`
       };
     }
   }
