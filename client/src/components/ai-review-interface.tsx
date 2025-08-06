@@ -161,43 +161,57 @@ export default function AIReviewInterface({ interviewState, onStateUpdate, onCom
       // Generate the comprehensive narrative with request cancellation
       console.log('Generating narrative for interview:', interviewState.id);
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 30000); // 30s timeout
-      
-      const narrativeResponse = await fetch(`/api/interviews/${interviewState.id}/narrative`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        signal: controller.signal
-      });
-      
-      clearTimeout(timeoutId);
-      
-      if (!narrativeResponse.ok) {
-        throw new Error(`Narrative generation failed: ${narrativeResponse.status}`);
+      const timeoutId = setTimeout(() => {
+        controller.abort('Request timeout after 60 seconds');
+      }, 60000); // Increased to 60s timeout
+      try {
+        const narrativeResponse = await fetch(`/api/interviews/${interviewState.id}/narrative`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            userIntent: interviewState.userIntent || 'proposal',
+            responses: interviewState.responses,
+            calculations: interviewState.calculations
+          }),
+          signal: controller.signal
+        });
+        
+        clearTimeout(timeoutId);
+        
+        if (!narrativeResponse.ok) {
+          throw new Error(`Narrative generation failed: ${narrativeResponse.status}`);
+        }
+        
+        const responseData = await narrativeResponse.json();
+        console.log('Narrative generation response:', responseData);
+        
+        // Atomic state update to prevent race conditions
+        const completedState = { 
+          isComplete: true,
+          currentPhase: 4 as const,
+          currentStep: 'complete' as const
+        };
+        onStateUpdate(completedState);
+        
+        // Show completion message
+        addMessage("Your business case report has been generated successfully! You'll now see the complete analysis with all sections populated.", 'bot');
+        
+        // Navigate to results with controlled timing
+        setTimeout(() => {
+          onComplete();
+        }, 1000);
+        
+      } catch (fetchError: any) {
+        clearTimeout(timeoutId);
+        throw fetchError;
       }
-      
-      const responseData = await narrativeResponse.json();
-      console.log('Narrative generation response:', responseData);
-      
-      // Atomic state update to prevent race conditions
-      const completedState = { 
-        isComplete: true,
-        currentPhase: 4 as const,
-        currentStep: 'complete' as const
-      };
-      onStateUpdate(completedState);
-      
-      // Show completion message
-      addMessage("Your business case report has been generated successfully! You'll now see the complete analysis with all sections populated.", 'bot');
-      
-      // Navigate to results with controlled timing
-      setTimeout(() => {
-        onComplete();
-      }, 1000);
       
     } catch (error: any) {
       console.error('Failed to generate report:', error);
       if (error.name === 'AbortError') {
-        addMessage("The report generation timed out. Please try again.", 'bot');
+        addMessage("The report generation is taking longer than expected. Please try again or check your connection.", 'bot');
       } else {
         addMessage(`I encountered an error generating your report: ${error.message || 'Unknown error'}. Please try again.`, 'bot');
       }
