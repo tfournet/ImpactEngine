@@ -7,6 +7,7 @@ export interface InterviewState {
   currentStep: string;
   responses: Record<string, string>;
   calculations: Calculations;
+  processName?: string;
   isComplete: boolean;
   narrative?: string;
 }

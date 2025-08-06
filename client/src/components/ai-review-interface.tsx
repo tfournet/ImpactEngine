@@ -173,7 +173,7 @@ export default function AIReviewInterface({ interviewState, onStateUpdate, onCom
         onComplete();
       }, 500);
       
-    } catch (error) {
+    } catch (error: any) {
       console.error('Failed to generate report:', error);
       addMessage(`I encountered an error generating your report: ${error.message || 'Unknown error'}. Please try again.`, 'bot');
     } finally {
@@ -355,7 +355,7 @@ export default function AIReviewInterface({ interviewState, onStateUpdate, onCom
               <div className="space-y-2 text-sm">
                 <div className="font-medium">Process:</div>
                 <div className="text-muted-foreground text-xs">
-                  {interviewState.responses?.processDescription || interviewState.responses?.process_description || 'Not provided'}
+                  {interviewState.processName || 'Not provided'}
                 </div>
               </div>
               

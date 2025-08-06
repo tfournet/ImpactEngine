@@ -13,12 +13,15 @@ Interview approach: Only ask clarifying questions when essential data is missing
 Natural language processing: Accept all common ways users express percentages and frequencies (e.g., "about half the time", "2 out of 10", "1 in every 10 times") without asking for clarification.
 Voice and tone: Follow Rewst voice guidelines - community-focused, automation-driven, practical problem-solving approach. Emphasize "culture of automation" and ROI-focused business value. Use MSP-appropriate language that bridges technical capability with business outcomes. Avoid generic corporate speak in favor of specific, actionable automation benefits.
 
-## Recent Updates (v3.8.3)
+## Recent Updates (v3.8.4)
+- **AI-Powered Process Name Generation**: Fixed "Process" field in "Your Data" card to display AI-generated process names instead of "not provided"
+- **Enhanced AI Service**: Added generateProcessName() function with GPT-4o-mini integration for intelligent process naming based on user descriptions
+- **Smart Fallback Logic**: Implemented extractProcessName() fallback that creates professional names from key words when AI generation fails
+- **Database Schema Enhancement**: Added processName field to interviews table with proper TypeScript support and storage integration
 - **Strategic Proposal Framework Integration**: Implemented professional proposal building guide with three-act story structure (Problem → Solution → IMPACT) following strategic consultant methodology
 - **Enhanced AI Templates**: Added exact template compliance with strategic opening phrases: "I'm writing to propose a solution...", "We can make this entire process...", "The financial case is clear..."
 - **Improved JSON Handling**: Fixed narrative generation with robust error handling and fallback templates that maintain three-act structure
 - **Comprehensive Testing Infrastructure**: Added unit tests, integration tests, and E2E testing with 3 core automation scenarios validated
-- **Fixed Data References**: AI Review interface displays accurate calculation values (ROI, payback period, costs) and calculation endpoints resolved
 - **Professional Business Case Generation**: Enhanced narrative quality with MSP-focused language, automation culture emphasis, and compelling ROI-driven arguments
 
 ## System Architecture

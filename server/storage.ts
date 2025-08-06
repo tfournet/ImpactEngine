@@ -40,6 +40,7 @@ export class MemStorage implements IStorage {
       currentStep: insertInterview.currentStep ?? 'I',
       responses: insertInterview.responses ?? {},
       calculations: insertInterview.calculations ?? {},
+      processName: insertInterview.processName ?? null,
       isComplete: insertInterview.isComplete ?? 0,
       createdAt: new Date(),
       updatedAt: new Date()

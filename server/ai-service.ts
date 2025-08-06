@@ -5,6 +5,56 @@ const openai = new OpenAI({
 });
 
 export class AIService {
+  static async generateProcessName(processDescription: string): Promise<string> {
+    if (!processDescription || processDescription.trim().length === 0) {
+      return "Manual Process";
+    }
+
+    try {
+      const completion = await openai.chat.completions.create({
+        model: "gpt-4o-mini",
+        messages: [
+          {
+            role: "system",
+            content: "Generate a concise, professional process name (2-4 words max) based on the user's description. Return only the process name, no extra text or quotes."
+          },
+          {
+            role: "user",
+            content: `Create a professional process name for: "${processDescription}"`
+          }
+        ],
+        max_tokens: 20,
+        temperature: 0.3,
+      });
+
+      const processName = completion.choices[0]?.message?.content?.trim();
+      return processName || this.extractProcessName(processDescription);
+    } catch (error) {
+      console.error('AI process name generation failed:', error);
+      return this.extractProcessName(processDescription);
+    }
+  }
+
+  static extractProcessName(processDescription: string): string {
+    if (!processDescription) return "Manual Process";
+    
+    // Extract key words and create a concise name
+    const words = processDescription.toLowerCase()
+      .replace(/[^\w\s]/g, ' ')
+      .split(' ')
+      .filter(word => word.length > 2)
+      .filter(word => !['the', 'and', 'for', 'with', 'manual', 'process'].includes(word));
+    
+    if (words.length === 0) return "Manual Process";
+    
+    // Take first 2-3 meaningful words and capitalize
+    const processName = words.slice(0, 3)
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ');
+    
+    return processName || "Manual Process";
+  }
+
   static convertFrequencyToMonthly(frequencyText: string): { value: number; explanation: string } {
     const text = frequencyText.toLowerCase().trim();
     

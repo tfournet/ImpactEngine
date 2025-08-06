@@ -719,6 +719,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         updatedResponses = { ...updatedResponses, ...req.body.responses };
       }
       
+      // Generate AI process name if processDescription is provided
+      let processName = interview.processName;
+      if (updatedResponses.processDescription && !processName) {
+        try {
+          processName = await AIService.generateProcessName(updatedResponses.processDescription);
+          console.log('✨ Generated process name:', processName);
+        } catch (error) {
+          console.error('Process name generation failed:', error);
+          processName = AIService.extractProcessName(updatedResponses.processDescription);
+        }
+      }
+      
       // Always recalculate unless explicit calculations provided
       if (req.body.calculations && Object.keys(req.body.calculations).length > 0) {
         // Direct calculation override (only if calculations object has data)
@@ -732,8 +744,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const newCalculations = IMPACTCalculator.calculate(updatedResponses);
           console.log('🧮 Calculated values:', Object.keys(newCalculations));
           updatedCalculations = { ...updatedCalculations, ...newCalculations };
-        } catch (calcError) {
-          console.error('🔥 Calculation error:', calcError);
+        } catch (calcError: any) {
+          console.error('🔥 Calculation error:', calcError.message || calcError);
           // Continue without calculations to avoid complete failure
           console.log('🔄 Continuing without calculations due to error');
         }
@@ -742,6 +754,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const updates = {
         responses: updatedResponses,
         calculations: updatedCalculations,
+        processName: processName || interview.processName,
         currentPhase: currentPhase || req.body.currentPhase || interview.currentPhase,
         currentStep: currentStep || req.body.currentStep || interview.currentStep,
         isComplete: req.body.isComplete !== undefined ? req.body.isComplete : interview.isComplete,

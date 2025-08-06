@@ -10,6 +10,7 @@ export const interviews = pgTable("interviews", {
   currentStep: text("current_step").notNull().default("I"),
   responses: jsonb("responses").notNull().default({}),
   calculations: jsonb("calculations").notNull().default({}),
+  processName: text("process_name"), // AI-generated process name
   isComplete: integer("is_complete").notNull().default(0), // 0 or 1 for boolean
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
@@ -21,6 +22,7 @@ export const insertInterviewSchema = createInsertSchema(interviews).pick({
   currentStep: true,
   responses: true,
   calculations: true,
+  processName: true,
   isComplete: true,
 });
 
