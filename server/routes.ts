@@ -857,24 +857,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: 'Interview not found' });
       }
 
-      // Sample clarification questions
-      const clarificationQuestions = [
-        "Could you provide more detail about the error rate? For example, what percentage of tasks need to be redone or corrected?",
-        "Regarding the implementation time - is this the time to build the automation, or does it include testing and deployment?",
-        "For the maintenance cost, does this include monitoring, updates, and ongoing support?",
-        "When you mention additional people involved, could you specify their roles and typical time contribution?",
-        "Are there any compliance or security requirements that might affect the automation approach?",
-        "What's the typical cost impact when errors occur in this process?"
-      ];
+      const responses = interview.responses || {};
+      const calculations = interview.calculations || {};
 
       if (userResponse) {
-        // Use AI service to analyze response clarity
-        const clarityAnalysis = AIService.analyzeResponseClarity('review', userResponse, 'general');
+        // AI-powered response analysis and follow-up generation
+        const followUpResult = await AIService.generateContextualFollowUp(
+          responses,
+          userResponse,
+          calculations
+        );
         
-        if (!clarityAnalysis.isValid) {
+        if (followUpResult.needsFollowUp) {
           return res.json({
             needsClarification: true,
-            clarificationQuestion: clarityAnalysis.reaskQuestion || "Could you provide a bit more detail?"
+            clarificationQuestion: followUpResult.question
           });
         } else {
           return res.json({
@@ -883,18 +880,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
           });
         }
       } else {
-        // Initial review
-        const responses = interview.responses || {};
-        const missingInfo = [];
+        // AI-powered initial review
+        const reviewResult = await AIService.generateContextualReview(responses, calculations);
         
-        if (!(responses as any).errorFrequency) missingInfo.push('error rate');
-        if (!(responses as any).commonErrors && !(responses as any).errorImpact) missingInfo.push('risk assessment');
-        if (!(responses as any).ongoingCost) missingInfo.push('ongoing maintenance costs');
-        
-        if (missingInfo.length > 0) {
-          const question = `I notice we could use more detail on ${missingInfo[0]}. ${clarificationQuestions[0]}`;
+        if (reviewResult.needsQuestions && reviewResult.questions.length > 0) {
           return res.json({
-            questions: [question]
+            questions: reviewResult.questions
           });
         } else {
           return res.json({

@@ -1,9 +1,22 @@
 // Version management for IMPACT Business Case Builder
-export const APP_VERSION = '3.11.6';
+export const APP_VERSION = '3.12.0';
 export const VERSION_DATE = '2025-08-06';
 
 // Version history and changelog
 export const VERSION_HISTORY = [
+  {
+    version: '3.12.0',
+    date: '2025-08-06',
+    features: [
+      'Enhanced Roy (AI Business Case Consultant) to be truly AI-powered and context-specific',
+      'Replaced generic field-checking with AI analysis of actual user responses',
+      'Roy now generates targeted questions based on specific user data rather than pre-written templates',
+      'Added generateContextualReview() for initial data analysis with specific clarification questions',
+      'Added generateContextualFollowUp() for analyzing user responses and generating relevant follow-ups',
+      'AI questions now reference actual user data (e.g., "You mentioned 45 password resets monthly...")',
+      'Improved ROI calculation accuracy through more precise data gathering'
+    ]
+  },
   {
     version: '3.11.6',
     date: '2025-08-06',

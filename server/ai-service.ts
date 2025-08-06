@@ -178,6 +178,116 @@ export class AIService {
     return { isValid: true };
   }
 
+  static async generateContextualReview(responses: any, calculations: any): Promise<{
+    needsQuestions: boolean;
+    questions: string[];
+  }> {
+    const automationType = responses.automationType || 'external';
+    const isInternal = automationType === 'internal';
+    
+    const prompt = `You are Roy, a business case consultant. Analyze this ${isInternal ? 'internal' : 'client'} automation data and identify what specific information needs clarification for accurate ROI calculations.
+
+AUTOMATION DATA:
+Process: ${responses.processDescription || 'Not provided'}
+Steps: ${responses.processSteps || 'Not provided'}
+Current Time: ${responses.currentTimePerTask} ${responses.currentTimeUnit} per task
+Task Frequency: ${responses.taskFrequency} times per month
+Primary Person: ${responses.primaryPersonRole} at $${responses.primaryPersonRate}/hour
+Error Frequency: ${responses.errorFrequency || 'Not provided'}
+Error Impact: ${responses.errorImpact || 'Not provided'}
+Implementation Time: ${responses.implementationTime} hours at $${responses.implementationRate}/hour
+Ongoing Costs: ${responses.ongoingCostDescription} - $${responses.ongoingCost}/${responses.ongoingCostFrequency}
+
+CALCULATIONS:
+Monthly Labor Cost: $${calculations.monthlyLaborCost || 'Not calculated'}
+Annual Savings: $${calculations.annualSavings || 'Not calculated'}
+Payback Period: ${calculations.paybackMonths || 'Not calculated'} months
+
+INSTRUCTIONS:
+1. If ALL data is clear and sufficient for accurate ROI calculations, respond with: {"needsQuestions": false, "questions": []}
+2. If you need specific clarification, generate 1-2 targeted questions that reference the actual data provided
+3. Focus on gaps that significantly impact ROI accuracy (time estimates, frequency, error costs, implementation scope)
+4. Make questions specific to their data, not generic
+
+Examples of GOOD specific questions:
+- "You mentioned password resets take 15 minutes each and happen 45 times monthly. Are these business hours only, or do some require after-hours support at premium rates?"
+- "For the $50/hour Help Desk Technician role - does this include benefits and overhead, or is this just base salary?"
+- "You noted errors happen '1 in 20 times' - when a password reset fails, does the user typically call back the same day, creating a second 15-minute task?"
+
+Respond with valid JSON only:`;
+
+    try {
+      const completion = await openai.chat.completions.create({
+        model: "gpt-4o-mini",
+        messages: [{ role: "user", content: prompt }],
+        max_tokens: 400,
+        temperature: 0.3,
+        response_format: { type: "json_object" }
+      });
+
+      const result = JSON.parse(completion.choices[0]?.message?.content || '{"needsQuestions": false, "questions": []}');
+      
+      return {
+        needsQuestions: result.needsQuestions || false,
+        questions: result.questions || []
+      };
+    } catch (error) {
+      console.error('AI contextual review failed:', error);
+      return {
+        needsQuestions: false,
+        questions: []
+      };
+    }
+  }
+
+  static async generateContextualFollowUp(responses: any, userResponse: string, calculations: any): Promise<{
+    needsFollowUp: boolean;
+    question?: string;
+  }> {
+    const automationType = responses.automationType || 'external';
+    const isInternal = automationType === 'internal';
+    
+    const prompt = `You are Roy, a business case consultant. The user just provided this response: "${userResponse}"
+
+CONTEXT - ${isInternal ? 'Internal' : 'Client'} automation project:
+Process: ${responses.processDescription || 'Not provided'}
+Current calculations show: $${calculations.monthlyLaborCost || 0}/month labor cost, $${calculations.annualSavings || 0}/year savings
+
+INSTRUCTIONS:
+1. Analyze if the user's response is clear and sufficient, or needs specific follow-up
+2. If clear and sufficient, respond: {"needsFollowUp": false}
+3. If unclear or missing critical details for ROI accuracy, generate ONE specific follow-up question
+4. Reference their exact words and ask about specific details that impact calculations
+
+Examples of GOOD follow-ups:
+- "You mentioned 'sometimes after hours' - roughly how many of those 45 monthly password resets happen outside business hours? This affects the true labor cost since after-hours work might be at premium rates."
+- "When you say 'pretty quick' - could you estimate if it's closer to 5 minutes, 15 minutes, or 30 minutes? The time difference significantly impacts the ROI calculation."
+
+Respond with valid JSON only:`;
+
+    try {
+      const completion = await openai.chat.completions.create({
+        model: "gpt-4o-mini",
+        messages: [{ role: "user", content: prompt }],
+        max_tokens: 300,
+        temperature: 0.3,
+        response_format: { type: "json_object" }
+      });
+
+      const result = JSON.parse(completion.choices[0]?.message?.content || '{"needsFollowUp": false}');
+      
+      return {
+        needsFollowUp: result.needsFollowUp || false,
+        question: result.question
+      };
+    } catch (error) {
+      console.error('AI contextual follow-up failed:', error);
+      return {
+        needsFollowUp: false
+      };
+    }
+  }
+
   static generateClarificationQuestion(originalQuestion: string, type: string): string {
     const alternatives = {
       vague: [
