@@ -48,7 +48,9 @@ export default function Home() {
     onSuccess: (data) => {
       setInterviewState(prev => ({
         ...prev,
-        calculations: data.calculations || prev.calculations || {}
+        calculations: data.calculations || prev.calculations || {},
+        processName: data.processName || prev.processName,
+        responses: data.responses || prev.responses || {}
       }));
     }
   });
@@ -62,13 +64,15 @@ export default function Home() {
       setNarrative(data.narrative);
       // Ensure we get the latest calculations from the server
       if (interviewState.id) {
-        // Fetch the latest interview state to get updated calculations
+        // Fetch the latest interview state to get updated calculations and processName
         fetch(`/api/interviews/${interviewState.id}`)
           .then(res => res.json())
           .then(latestInterview => {
             setInterviewState(prev => ({
               ...prev,
               calculations: latestInterview.calculations || prev.calculations,
+              processName: latestInterview.processName || prev.processName,
+              responses: latestInterview.responses || prev.responses,
               isComplete: true
             }));
           });
@@ -76,6 +80,8 @@ export default function Home() {
         setInterviewState(prev => ({
           ...prev,
           calculations: data.calculations || prev.calculations,
+          processName: data.processName || prev.processName,
+          responses: data.responses || prev.responses,
           isComplete: true
         }));
       }
