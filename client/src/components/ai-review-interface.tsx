@@ -69,7 +69,7 @@ export default function AIReviewInterface({ interviewState, onStateUpdate, onCom
     await showTypingIndicator();
     
     addMessage(
-      "I've reviewed your business case data and initial calculations. Let me ask a few clarifying questions to ensure we have the most accurate information for your report.",
+      "I am reviewing your business case data and initial calculations. If needed, I will ask a few clarifying questions to ensure we have the most accurate information for your report.",
       'bot'
     );
 

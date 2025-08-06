@@ -13,7 +13,8 @@ Interview approach: Only ask clarifying questions when essential data is missing
 Natural language processing: Accept all common ways users express percentages and frequencies (e.g., "about half the time", "2 out of 10", "1 in every 10 times") without asking for clarification.
 Voice and tone: Follow Rewst voice guidelines - community-focused, automation-driven, practical problem-solving approach. Emphasize "culture of automation" and ROI-focused business value. Use MSP-appropriate language that bridges technical capability with business outcomes. Avoid generic corporate speak in favor of specific, actionable automation benefits.
 
-## Recent Updates (v3.8.5)
+## Recent Updates (v3.8.6)
+- **Updated AI Assistant Greeting**: Modified greeting message to be less presumptuous - changed from "I've reviewed... Let me ask..." to "I am reviewing... If needed, I will ask..." to better reflect the conditional nature of follow-up questions
 - **Fixed Primary Person Data Display**: Resolved missing "Primary Person" field in "Your Data" card by ensuring process name generation in calculate route
 - **Complete AI Process Name Integration**: Fixed process name generation across all API routes (PATCH and calculate) with comprehensive testing
 - **Enhanced Calculate Route**: Added AI-powered process name generation to /calculate endpoint ensuring consistency across form submission paths
