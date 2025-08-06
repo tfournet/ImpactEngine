@@ -13,7 +13,8 @@ Interview approach: Only ask clarifying questions when essential data is missing
 Natural language processing: Accept all common ways users express percentages and frequencies (e.g., "about half the time", "2 out of 10", "1 in every 10 times") without asking for clarification.
 Voice and tone: Follow Rewst voice guidelines - community-focused, automation-driven, practical problem-solving approach. Emphasize "culture of automation" and ROI-focused business value. Use MSP-appropriate language that bridges technical capability with business outcomes. Avoid generic corporate speak in favor of specific, actionable automation benefits.
 
-## Recent Updates (v3.8.7)
+## Recent Updates (v3.8.8)
+- **Internal vs External Language Adaptation**: Enhanced AI narrative generation to use appropriate language based on automation type - "internal investment/cost" for internal automations vs "project fee/we'll manage" for external client-facing automations
 - **Fixed Process Name Display Issue**: Resolved empty string handling in process name generation - now properly handles both null and empty string cases across all API routes
 - **Enhanced Frontend Display Logic**: Updated "Your Data" card to properly display process names and primary person data instead of "Not provided"
 - **IMPACT Framework Validation**: Confirmed narrative generation follows proper three-act structure (Problem → Solution → IMPACT) with strategic opening phrases
