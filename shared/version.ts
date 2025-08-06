@@ -1,9 +1,19 @@
 // Version management for IMPACT Business Case Builder
-export const APP_VERSION = '3.10.4';
+export const APP_VERSION = '3.10.5';
 export const VERSION_DATE = '2025-08-06';
 
 // Version history and changelog
 export const VERSION_HISTORY = [
+  {
+    version: '3.10.5',
+    date: '2025-08-06',
+    features: [
+      'Fixed Roy (AI) being overly strict and asking for "more concrete answers" inappropriately',
+      'Made response validation much more lenient to accept reasonable user responses',
+      'Updated clarification questions to be more friendly and less demanding',
+      'Improved user experience by reducing unnecessary re-questioning'
+    ]
+  },
   {
     version: '3.10.4',
     date: '2025-08-06',

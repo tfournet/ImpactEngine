@@ -869,13 +869,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       if (userResponse) {
         // Use AI service to analyze response clarity
-        const needsClarification = AIService.analyzeResponseClarity(userResponse, 'process');
+        const clarityAnalysis = AIService.analyzeResponseClarity('review', userResponse, 'general');
         
-        if (needsClarification) {
-          const clarificationQuestion = AIService.generateClarificationQuestion('process', userResponse);
+        if (!clarityAnalysis.isValid) {
           return res.json({
             needsClarification: true,
-            clarificationQuestion
+            clarificationQuestion: clarityAnalysis.reaskQuestion || "Could you provide a bit more detail?"
           });
         } else {
           return res.json({

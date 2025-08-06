@@ -119,8 +119,8 @@ export class AIService {
   } {
     const cleanResponse = response.toLowerCase().trim();
     
-    // Accept any response that contains basic information - avoid being too strict
-    if (cleanResponse.length < 3) {
+    // Only reject truly empty responses
+    if (cleanResponse.length < 1) {
       return {
         isValid: false,
         reason: 'Response too short',
@@ -128,7 +128,7 @@ export class AIService {
       };
     }
     
-    // Don't be overly strict about vague responses - accept contextual answers
+    // Accept most user responses - be lenient to avoid annoying users
     return { isValid: true };
     
     // Check for time-related questions
@@ -181,9 +181,14 @@ export class AIService {
   static generateClarificationQuestion(originalQuestion: string, type: string): string {
     const alternatives = {
       vague: [
-        "Let me ask this a different way - could you give me a specific estimate?",
-        "I need a more concrete answer to calculate accurately. Can you provide your best guess?",
-        "Even a rough estimate would be helpful. What would you say?"
+        "Could you provide a bit more detail on that?",
+        "That helps! Could you give me a rough estimate?",
+        "What would be your best guess on that?"
+      ],
+      short: [
+        "Could you provide a bit more detail?",
+        "I'd like to understand that better - could you elaborate?",
+        "What would you say about that?"
       ],
       time: [
         "I need to know the time this takes. For example, would you say 30 minutes, 2 hours, or something else?",
