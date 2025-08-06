@@ -204,15 +204,15 @@ Annual Savings: $${calculations.annualSavings || 'Not calculated'}
 Payback Period: ${calculations.paybackMonths || 'Not calculated'} months
 
 INSTRUCTIONS:
-1. If ALL data is clear and sufficient for accurate ROI calculations, respond with: {"needsQuestions": false, "questions": []}
-2. If you need specific clarification, generate 1-2 targeted questions that reference the actual data provided
-3. Focus on gaps that significantly impact ROI accuracy (time estimates, frequency, error costs, implementation scope)
-4. Make questions specific to their data, not generic
+1. ONLY ask questions if missing data would significantly impact ROI calculation accuracy by 20%+ 
+2. If ALL core data exists for reliable calculations, respond with: {"needsQuestions": false, "questions": []}
+3. Accept reasonable estimates - don't ask for precision when estimates are sufficient
+4. Generate maximum 1 targeted question that references actual user data
+5. Focus ONLY on critical gaps: unclear time estimates, missing frequency data, or ambiguous error costs that substantially affect calculations
 
-Examples of GOOD specific questions:
-- "You mentioned password resets take 15 minutes each and happen 45 times monthly. Are these business hours only, or do some require after-hours support at premium rates?"
-- "For the $50/hour Help Desk Technician role - does this include benefits and overhead, or is this just base salary?"
-- "You noted errors happen '1 in 20 times' - when a password reset fails, does the user typically call back the same day, creating a second 15-minute task?"
+Examples of questions ONLY ask if they significantly impact calculations:
+- "You mentioned password resets happen 45 times monthly - are any of these after-hours at premium rates, or are they all during regular business hours?" (ONLY if after-hours rates would materially change costs)
+- "When errors happen '1 in 20 times' and require 30 minutes to fix - does this mean 30 minutes of additional work, or does it replace the original 15-minute task?" (ONLY if error handling method significantly changes cost calculation)
 
 Respond with valid JSON only:`;
 
@@ -254,14 +254,14 @@ Process: ${responses.processDescription || 'Not provided'}
 Current calculations show: $${calculations.monthlyLaborCost || 0}/month labor cost, $${calculations.annualSavings || 0}/year savings
 
 INSTRUCTIONS:
-1. Analyze if the user's response is clear and sufficient, or needs specific follow-up
-2. If clear and sufficient, respond: {"needsFollowUp": false}
-3. If unclear or missing critical details for ROI accuracy, generate ONE specific follow-up question
-4. Reference their exact words and ask about specific details that impact calculations
+1. ONLY follow up if the response is truly unclear and missing critical calculation data
+2. If sufficient for reasonable ROI estimates, respond: {"needsFollowUp": false}
+3. Accept vague responses if they don't materially impact calculations by 20%+
+4. Generate follow-up ONLY when essential data is genuinely missing for accurate calculations
 
-Examples of GOOD follow-ups:
-- "You mentioned 'sometimes after hours' - roughly how many of those 45 monthly password resets happen outside business hours? This affects the true labor cost since after-hours work might be at premium rates."
-- "When you say 'pretty quick' - could you estimate if it's closer to 5 minutes, 15 minutes, or 30 minutes? The time difference significantly impacts the ROI calculation."
+Examples of follow-ups (ONLY when essential):
+- "You mentioned 'sometimes after hours' - roughly what percentage? This only matters if after-hours rates are significantly different." (ONLY if premium rates apply)
+- "When you say 'pretty quick' for a process that happens 100+ times monthly - is it closer to 2 minutes or 20 minutes? The scale makes precision important for accurate ROI." (ONLY for high-frequency tasks where time precision matters)
 
 Respond with valid JSON only:`;
 

@@ -1,9 +1,21 @@
 // Version management for IMPACT Business Case Builder
-export const APP_VERSION = '3.12.0';
+export const APP_VERSION = '3.12.1';
 export const VERSION_DATE = '2025-08-06';
 
 // Version history and changelog
 export const VERSION_HISTORY = [
+  {
+    version: '3.12.1',
+    date: '2025-08-06',
+    features: [
+      'Refined Roy to only ask questions when necessary for accurate calculations',
+      'Added 20%+ impact threshold - only asks questions if missing data significantly affects ROI',
+      'Roy now accepts reasonable estimates instead of seeking unnecessary precision',
+      'Limited to maximum 1 targeted question per review to avoid over-questioning',
+      'Enhanced AI prompts to focus only on critical gaps that substantially affect calculations',
+      'Improved user experience by reducing unnecessary clarification requests'
+    ]
+  },
   {
     version: '3.12.0',
     date: '2025-08-06',
