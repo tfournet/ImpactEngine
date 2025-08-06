@@ -235,28 +235,28 @@ export default function ResultsSection({ interviewState, narrative, isLoadingNar
     </div>
 
     <div class="section">
-      <div class="section-title">${isCaseStudy ? 'Executive Summary' : 'Executive Summary'}</div>
+      <div class="section-title">${isCaseStudy ? 'Project Results Summary' : 'Executive Summary'}</div>
       <div class="section-content">
         ${narrative.executiveSummary || narrative.EXECUTIVE_SUMMARY || 'Executive summary not available.'}
       </div>
     </div>
 
     <div class="section">
-      <div class="section-title">${isCaseStudy ? 'Challenge & Context' : 'Current State Analysis'}</div>
+      <div class="section-title">${isCaseStudy ? 'The Challenge We Solved' : 'Current State Analysis'}</div>
       <div class="section-content">
         ${narrative.currentStateAnalysis || narrative.BUSINESS_CASE_ANALYSIS || 'Analysis not available.'}
       </div>
     </div>
 
     <div class="section">
-      <div class="section-title">${isCaseStudy ? 'Solution Implemented' : 'Proposed Solution'}</div>
+      <div class="section-title">${isCaseStudy ? 'How We Implemented the Solution' : 'Proposed Solution'}</div>
       <div class="section-content">
         ${narrative.proposedSolution || narrative.PROPOSED_SOLUTION || 'Solution details not available.'}
       </div>
     </div>
 
     <div class="section">
-      <div class="section-title">${isCaseStudy ? 'Results & ROI Achieved' : 'Financial Impact & ROI Analysis'}</div>
+      <div class="section-title">${isCaseStudy ? 'ROI & Benefits Delivered' : 'Financial Impact & ROI Analysis'}</div>
       <div class="section-content">
         ${narrative.financialImpact || narrative.futureState || narrative.FINANCIAL_IMPACT || 'Financial analysis not available.'}
       </div>
@@ -487,7 +487,7 @@ export default function ResultsSection({ interviewState, narrative, isLoadingNar
               <CardHeader>
                 <CardTitle className="text-foreground flex items-center gap-2 text-xl">
                   <FileText className="h-5 w-5 text-primary" />
-                  Executive Summary
+                  {interviewState.userIntent === 'case_study' ? 'Project Results Summary' : 'Executive Summary'}
                   {(isLoadingNarrative || !isNarrativeComplete) && (
                     <Loader2 className="h-4 w-4 animate-spin text-primary" />
                   )}
@@ -528,7 +528,7 @@ export default function ResultsSection({ interviewState, narrative, isLoadingNar
               <CardHeader>
                 <CardTitle className="text-foreground flex items-center gap-2 text-xl">
                   <TrendingUp className="h-5 w-5 text-red-500" />
-                  Current State Analysis
+                  {interviewState.userIntent === 'case_study' ? 'The Challenge We Solved' : 'Current State Analysis'}
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -564,7 +564,7 @@ export default function ResultsSection({ interviewState, narrative, isLoadingNar
               <CardHeader>
                 <CardTitle className="text-foreground flex items-center gap-2 text-xl">
                   <DollarSign className="h-5 w-5 text-blue-500" />
-                  Proposed Solution
+                  {interviewState.userIntent === 'case_study' ? 'How We Implemented the Solution' : 'Proposed Solution'}
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -598,7 +598,7 @@ export default function ResultsSection({ interviewState, narrative, isLoadingNar
               <CardHeader>
                 <CardTitle className="text-foreground flex items-center gap-2 text-xl">
                   <Calendar className="h-5 w-5 text-green-500" />
-                  Future State & Strategic Impact
+                  {interviewState.userIntent === 'case_study' ? 'ROI & Benefits Delivered' : 'Future State & Strategic Impact'}
                 </CardTitle>
               </CardHeader>
               <CardContent>
