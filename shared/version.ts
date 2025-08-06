@@ -1,9 +1,21 @@
 // Version management for IMPACT Business Case Builder
-export const APP_VERSION = '3.12.2';
+export const APP_VERSION = '3.12.3';
 export const VERSION_DATE = '2025-08-06';
 
 // Version history and changelog
 export const VERSION_HISTORY = [
+  {
+    version: '3.12.3',
+    date: '2025-08-06',
+    features: [
+      'Enhanced action button layout and styling with better colors and positioning',
+      'Export to PDF now uses teal primary button with hover effects and shadows',
+      'Get Shareable Link uses blue outline button with enhanced styling',
+      'Start Over moved to right side with subtle ghost button styling',
+      'Added responsive flexbox layout with background container and improved spacing',
+      'Enhanced button sizes and added smooth transition animations'
+    ]
+  },
   {
     version: '3.12.2',
     date: '2025-08-06',

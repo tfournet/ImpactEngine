@@ -695,75 +695,83 @@ export default function ResultsSection({ interviewState, narrative, isLoadingNar
         </Card>
 
         {/* Action Buttons */}
-        <div className="flex flex-wrap gap-3 justify-center">
-          <Button 
-            variant="outline" 
-            size="sm" 
-            onClick={handleExportToPDF}
-          >
-            <FileText size={16} className="mr-2" />
-            Export to PDF
-          </Button>
+        <div className="flex flex-col sm:flex-row justify-between items-center gap-4 p-4 bg-gray-900/50 rounded-xl border border-gray-800">
+          <div className="flex flex-wrap gap-3 justify-center sm:justify-start">
+            <Button 
+              variant="default" 
+              size="default"
+              className="bg-teal-600 hover:bg-teal-700 text-white font-medium px-6 py-3 rounded-lg transition-all duration-200 hover:shadow-lg hover:shadow-teal-600/25"
+              onClick={handleExportToPDF}
+            >
+              <FileText size={18} className="mr-2" />
+              Export to PDF
+            </Button>
+
+            <Button 
+              variant="outline" 
+              size="default"
+              className="border-2 border-blue-600 text-blue-400 hover:bg-blue-600 hover:text-white font-medium px-6 py-3 rounded-lg transition-all duration-200 hover:shadow-lg hover:shadow-blue-600/25"
+              onClick={async () => {
+                try {
+                  // First save the business case for sharing
+                  const shareResponse = await apiRequest('POST', `/api/interviews/${interviewState.id}/share`, {
+                    narrative: narrative,
+                    caseStudy: null // Add case study if available
+                  });
+                  
+                  if (shareResponse.shareUrl) {
+                    await navigator.clipboard.writeText(shareResponse.shareUrl);
+                    toast({ title: "Shareable link copied to clipboard" });
+                  } else {
+                    throw new Error('Failed to generate share URL');
+                  }
+                } catch (error) {
+                  console.error('Share error:', error);
+                  toast({ title: "Error creating shareable link", variant: "destructive" });
+                }
+              }}
+            >
+              <Share size={18} className="mr-2" />
+              Get Shareable Link
+            </Button>
+          </div>
 
           <Button 
-            variant="outline" 
-            size="sm" 
+            variant="ghost" 
+            size="default"
+            className="text-gray-400 hover:text-gray-200 hover:bg-gray-800 font-medium px-6 py-3 rounded-lg transition-all duration-200"
             onClick={() => {
               window.location.href = '/';
             }}
           >
-            <RotateCcw size={16} className="mr-2" />
+            <RotateCcw size={18} className="mr-2" />
             Start Over
           </Button>
+        </div>
 
-          <Button 
-            variant="outline" 
-            size="sm" 
-            onClick={async () => {
-              try {
-                // First save the business case for sharing
-                const shareResponse = await apiRequest('POST', `/api/interviews/${interviewState.id}/share`, {
-                  narrative: narrative,
-                  caseStudy: null // Add case study if available
-                });
-                
-                if (shareResponse.shareUrl) {
-                  await navigator.clipboard.writeText(shareResponse.shareUrl);
-                  toast({ title: "Shareable link copied to clipboard" });
-                } else {
-                  throw new Error('Failed to generate share URL');
-                }
-              } catch (error) {
-                console.error('Share error:', error);
-                toast({ title: "Error creating shareable link", variant: "destructive" });
-              }
-            }}
-          >
-            <Share size={16} className="mr-2" />
-            Get Shareable Link
-          </Button>
-
-          {isNarrativeComplete && (
+        {isNarrativeComplete && (
+          <div className="flex justify-center mt-4">
             <Button 
               variant="default" 
-              size="sm" 
+              size="default"
+              className="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white font-medium px-8 py-3 rounded-lg transition-all duration-200 hover:shadow-lg hover:shadow-purple-600/25"
               onClick={handleConvertToCaseStudy}
               disabled={isGeneratingCaseStudy}
             >
               {isGeneratingCaseStudy ? (
                 <>
-                  <Loader2 size={16} className="mr-2 animate-spin" />
+                  <Loader2 size={18} className="mr-2 animate-spin" />
                   Generating...
                 </>
               ) : (
                 <>
-                  <FileSpreadsheet size={16} className="mr-2" />
+                  <FileSpreadsheet size={18} className="mr-2" />
                   Win Card
                 </>
               )}
             </Button>
-          )}
-        </div>
+          </div>
+        )}
       </CardContent>
     </Card>
   );
