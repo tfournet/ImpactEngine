@@ -1,9 +1,19 @@
 // Version management for IMPACT Business Case Builder
-export const APP_VERSION = '3.11.0';
+export const APP_VERSION = '3.11.1';
 export const VERSION_DATE = '2025-08-06';
 
 // Version history and changelog
 export const VERSION_HISTORY = [
+  {
+    version: '3.11.1',
+    date: '2025-08-06',
+    features: [
+      'Improved IMPACT Framework page typography for better readability',
+      'Changed font weights from bold/semibold to medium/normal throughout',
+      'Enhanced text legibility while maintaining visual hierarchy',
+      'Applied consistent lighter font styling across all page sections'
+    ]
+  },
   {
     version: '3.11.0',
     date: '2025-08-06',
