@@ -1,9 +1,20 @@
 // Version management for IMPACT Business Case Builder
-export const APP_VERSION = '3.12.3';
+export const APP_VERSION = '3.12.4';
 export const VERSION_DATE = '2025-08-06';
 
 // Version history and changelog
 export const VERSION_HISTORY = [
+  {
+    version: '3.12.4',
+    date: '2025-08-06',
+    features: [
+      'Updated internal automation language to use engineering time investment',
+      'Changed "For a one-time internal investment of $320" to "For an engineering time investment of 4 hours"',
+      'Applied consistent language across all narrative generation templates',
+      'Internal automations now emphasize time investment rather than monetary cost',
+      'Maintains external automation language using "one-time project fee"'
+    ]
+  },
   {
     version: '3.12.3',
     date: '2025-08-06',
