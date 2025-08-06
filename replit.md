@@ -13,7 +13,13 @@ Interview approach: Only ask clarifying questions when essential data is missing
 Natural language processing: Accept all common ways users express percentages and frequencies (e.g., "about half the time", "2 out of 10", "1 in every 10 times") without asking for clarification.
 Voice and tone: Follow Rewst voice guidelines - community-focused, automation-driven, practical problem-solving approach. Emphasize "culture of automation" and ROI-focused business value. Use MSP-appropriate language that bridges technical capability with business outcomes. Avoid generic corporate speak in favor of specific, actionable automation benefits.
 
-## Recent Updates (v3.10.1)
+## Recent Updates (v3.10.2)
+- **Fixed Share Button 404 Issue**: Corrected URL generation from `/shared/` to `/share/` to match server routing, resolving 404 errors when sharing business cases
+- **Enhanced Storytelling in Current State Analysis**: Completely rewrote current state section to use compelling narrative storytelling instead of technical bullet points:
+  - Focuses on real people doing real work day-to-day
+  - Weaves financial figures naturally into the story
+  - Uses business executive language instead of technical terminology
+  - Creates human-centered narrative flow that paints the picture before revealing costs
 - **Enhanced Employee Onboarding Risk Assessment**: Added specific security risk messaging for employee onboarding processes, highlighting security vulnerabilities from incorrect permissions
 - **Clean Narrative Structure**: Removed structural headings like "Act X" and "Part Y" for cleaner, more professional business case presentations
 - **Enhanced Timeout Handling**: Increased narrative generation timeout to 60 seconds with improved error recovery and user feedback

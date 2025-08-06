@@ -513,7 +513,7 @@ export default function ResultsSection({ interviewState, narrative, isLoadingNar
             size="sm" 
             onClick={async () => {
               try {
-                const shareUrl = `${window.location.origin}/shared/${interviewState.id}`;
+                const shareUrl = `${window.location.origin}/share/${interviewState.id}`;
                 await navigator.clipboard.writeText(shareUrl);
                 toast({ title: "Link copied to clipboard" });
               } catch (error) {
