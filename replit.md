@@ -13,9 +13,11 @@ Interview approach: Only ask clarifying questions when essential data is missing
 Natural language processing: Accept all common ways users express percentages and frequencies (e.g., "about half the time", "2 out of 10", "1 in every 10 times") without asking for clarification.
 Voice and tone: Follow Rewst voice guidelines - community-focused, automation-driven, practical problem-solving approach. Emphasize "culture of automation" and ROI-focused business value. Use MSP-appropriate language that bridges technical capability with business outcomes. Avoid generic corporate speak in favor of specific, actionable automation benefits.
 
-## Recent Updates (v3.10.0)
+## Recent Updates (v3.10.1)
+- **Clean Narrative Structure**: Removed structural headings like "Act X" and "Part Y" for cleaner, more professional business case presentations
+- **Enhanced Timeout Handling**: Increased narrative generation timeout to 60 seconds with improved error recovery and user feedback
 - **Future State Section Enhancement**: Replaced "Financial Impact & ROI Analysis" section with comprehensive "Future State & Strategic Impact" section following strategic proposal methodology
-- **Two-Part Future State Structure**: Implemented Part A (Financial IMPACT with clear ROI numbers) + Part B (Strategic Vision with core benefits and unlocked potential)
+- **Two-Part Future State Structure**: Implemented financial IMPACT first, then strategic vision with core benefits and unlocked potential
 - **Dynamic Core Benefit Selection**: AI now intelligently selects most relevant strategic benefit based on automation context:
   - Accuracy/Reliability for error-prone processes
   - Speed/Innovation for creative teams

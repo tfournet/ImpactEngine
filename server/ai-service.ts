@@ -376,7 +376,7 @@ AUTOMATION DATA:
 - Payback period: ${(data.calculations?.payback_period_months || 0).toFixed(1)} months
 - First-year ROI: ${data.calculations?.first_year_roi_percent || 0}%
 
-ACT 1: THE PROBLEM (The "Before" Snapshot)
+THE PROBLEM (The "Before" Snapshot)
 Use this EXACT template - adapt the bracketed content to the specific data:
 
 "${data.responses?.automationType === 'internal' ? 'We have identified' : 'I\'m writing to propose'} a solution to a challenge that directly impacts ${data.responses?.automationType === 'internal' ? 'our team\'s operational efficiency' : 'your business operations'}: the manual process of ${data.responses?.processDescription || 'process automation'}.
@@ -387,7 +387,7 @@ ${data.responses?.errorFrequency ? 'Error correction and rework create additiona
 
 Then add ONE paragraph about automation culture and strategic value.
 
-ACT 2: THE SOLUTION (The Investment as an Enabler)
+THE SOLUTION (The Investment as an Enabler)
 Use this EXACT template - adapt the bracketed content to the specific data:
 
 "We can make this entire process ${data.responses?.processDescription?.includes('instant') ? '**instant and flawless**' : '**automated and reliable**'}. ${data.responses?.automationType === 'internal' 
@@ -406,13 +406,13 @@ When automationType is 'external', use language like:
 
 Then add 1-2 paragraphs about specific automation capabilities and implementation approach.
 
-ACT 3: THE FUTURE STATE (The "After" Snapshot)  
+THE FUTURE STATE (The "After" Snapshot)  
 Use this EXACT two-part structure:
 
-**PART A: Lead with Financial IMPACT**
+**Lead with Financial IMPACT**
 "The financial case is clear: this automation will save ${data.responses?.automationType === 'internal' ? 'us' : 'you'} **$${data.calculations?.annual_savings || 0}** next year alone and pay for itself in just **${(data.calculations?.payback_period_months || 0).toFixed(1)} months**, delivering a first-year ROI of over **${data.calculations?.first_year_roi_percent || 0}%**."
 
-**PART B: Pivot to Strategic Vision**
+**Pivot to Strategic Vision**
 Choose the most relevant core benefit and connect to unlocked potential:
 
 ${data.responses?.commonErrors ? 
@@ -467,10 +467,10 @@ ${data.responses?.automationType === 'internal' ?
   ❌ NEVER use: "internal investment", "our team spends", "we have identified"`}
 
 Return as JSON: {
-  "executiveSummary": "Act 1 content without dollar costs - use HTML/markdown formatting for emphasis and structure",
+  "executiveSummary": "Problem statement content without dollar costs - use HTML/markdown formatting for emphasis and structure",
   "currentStateAnalysis": "Current process analysis with role involvement, error patterns, AND detailed dollar costs breakdown. Use HTML/markdown formatting for financial breakdowns, bullet points, and emphasis. For internal automations, show costs as employee hourly rate × invested hours.",
-  "proposedSolution": "Act 2 content with proper internal/external language - use HTML/markdown formatting for solution benefits and capabilities", 
-  "futureState": "Act 3 content following the two-part structure: Part A (financial impact) + Part B (strategic vision). Include comprehensive future state benefits: financial improvements, operational improvements (speed/accuracy/reliability), strategic benefits (team focus/competitive advantage), and employee satisfaction. Use HTML/markdown formatting for emphasis and structure."
+  "proposedSolution": "Solution content with proper internal/external language - use HTML/markdown formatting for solution benefits and capabilities", 
+  "futureState": "Future state content following the two-part structure: financial impact followed by strategic vision. Include comprehensive future state benefits: financial improvements, operational improvements (speed/accuracy/reliability), strategic benefits (team focus/competitive advantage), and employee satisfaction. Use HTML/markdown formatting for emphasis and structure."
 }`;
 
     try {
