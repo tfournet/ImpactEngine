@@ -1,9 +1,20 @@
 // Version management for IMPACT Business Case Builder
-export const APP_VERSION = '3.12.5';
+export const APP_VERSION = '3.12.6';
 export const VERSION_DATE = '2025-08-06';
 
 // Version history and changelog
 export const VERSION_HISTORY = [
+  {
+    version: '3.12.6',
+    date: '2025-08-06',
+    features: [
+      'Enhanced currency formatting to show 2 decimal places when needed',
+      'Updated formatCurrency functions across all components to handle decimals properly',
+      'Fixed display of values like $20.5 to show as $20.50',
+      'Whole dollar amounts like $20 remain without decimal places',
+      'Applied consistent currency formatting in narratives and all UI components'
+    ]
+  },
   {
     version: '3.12.5',
     date: '2025-08-06',

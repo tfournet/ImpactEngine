@@ -21,7 +21,13 @@ export default function ProgressSidebar({ interviewState, onReset, narrative }: 
   
   const formatCurrency = (value?: number) => {
     if (value === undefined || value === null) return "$0";
-    return `$${value.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
+    // Check if the number has meaningful decimals
+    const hasDecimals = (value % 1) !== 0;
+    if (hasDecimals) {
+      return `$${value.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
+    } else {
+      return `$${value.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
+    }
   };
 
   const formatPercent = (value?: number) => {

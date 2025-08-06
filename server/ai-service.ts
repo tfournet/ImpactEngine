@@ -450,6 +450,17 @@ Respond with ONLY a brief acknowledgment. Nothing else.`;
     return { isValid: true }; // Default to valid if we can't determine
   }
 
+  static formatCurrency(value: number): string {
+    if (value === undefined || value === null) return "0";
+    // Check if the number has meaningful decimals
+    const hasDecimals = (value % 1) !== 0;
+    if (hasDecimals) {
+      return value.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    } else {
+      return value.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+  }
+
   static async rewriteBusinessNarrative(data: {
     userIntent: string;
     responses: any;
@@ -486,12 +497,12 @@ AUTOMATION DATA:
 - Process: ${data.responses?.processDescription || 'process automation'}
 - Manual time per task: ${data.calculations?.manual_time_per_task || 0} minutes
 - Task frequency: ${data.calculations?.task_frequency_per_month || 0} times monthly
-- Monthly labor cost: $${data.calculations?.monthly_time_cost || 0}
-- Monthly risk cost: $${data.calculations?.total_monthly_risk_cost || 0}
-- Total monthly burden: $${data.calculations?.total_monthly_manual_cost || 0}
-- One-time investment: $${data.calculations?.one_time_investment_cost || 0}
-- Monthly automation cost: $${data.calculations?.monthly_automation_cost || 0}
-- Annual savings: $${data.calculations?.annual_savings || 0}
+- Monthly labor cost: $${this.formatCurrency(data.calculations?.monthly_time_cost || 0)}
+- Monthly risk cost: $${this.formatCurrency(data.calculations?.total_monthly_risk_cost || 0)}
+- Total monthly burden: $${this.formatCurrency(data.calculations?.total_monthly_manual_cost || 0)}
+- One-time investment: $${this.formatCurrency(data.calculations?.one_time_investment_cost || 0)}
+- Monthly automation cost: $${this.formatCurrency(data.calculations?.monthly_automation_cost || 0)}
+- Annual savings: $${this.formatCurrency(data.calculations?.annual_savings || 0)}
 - Payback period: ${(data.calculations?.payback_period_months || 0).toFixed(1)} months
 - First-year ROI: ${data.calculations?.first_year_roi_percent || 0}%
 ${data.responses?.keyPoints ? `- Additional Key Points: ${data.responses.keyPoints}` : ''}
@@ -534,7 +545,7 @@ THE FUTURE STATE (The "After" Snapshot)
 Use this EXACT two-part structure:
 
 **Lead with Financial IMPACT**
-"The financial case is clear: this automation will save ${data.responses?.automationType === 'internal' ? 'us' : 'you'} **$${data.calculations?.annual_savings || 0}** next year alone and pay for itself in just **${(data.calculations?.payback_period_months || 0).toFixed(1)} months**, delivering a first-year ROI of over **${data.calculations?.first_year_roi_percent || 0}%**."
+"The financial case is clear: this automation will save ${data.responses?.automationType === 'internal' ? 'us' : 'you'} **$${this.formatCurrency(data.calculations?.annual_savings || 0)}** next year alone and pay for itself in just **${(data.calculations?.payback_period_months || 0).toFixed(1)} months**, delivering a first-year ROI of over **${data.calculations?.first_year_roi_percent || 0}%**."
 
 **Pivot to Strategic Vision**
 Choose the most relevant core benefit and connect to unlocked potential:

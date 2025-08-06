@@ -20,6 +20,17 @@ export default function ResultsSection({ interviewState, narrative, isLoadingNar
   const [isGeneratingCaseStudy, setIsGeneratingCaseStudy] = useState(false);
   const [isNarrativeComplete, setIsNarrativeComplete] = useState(false);
 
+  const formatCurrency = (value?: number) => {
+    if (value === undefined || value === null) return "$0";
+    // Check if the number has meaningful decimals
+    const hasDecimals = (value % 1) !== 0;
+    if (hasDecimals) {
+      return `$${value.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
+    } else {
+      return `$${value.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
+    }
+  };
+
   // Monitor narrative completion
   useEffect(() => {
     if (narrative && !isLoadingNarrative) {
@@ -392,10 +403,7 @@ export default function ResultsSection({ interviewState, narrative, isLoadingNar
     }
   };
   
-  const formatCurrency = (value?: number) => {
-    if (value === undefined || value === null) return "$0";
-    return `$${value.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
-  };
+
 
   const formatPercent = (value?: number) => {
     if (value === undefined || value === null) return "0%";

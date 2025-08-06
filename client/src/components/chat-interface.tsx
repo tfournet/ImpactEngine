@@ -427,7 +427,15 @@ First, I need to understand the manual process. ${firstStep.questions[0].text}
           </p>
           {interviewState.calculations?.net_monthly_savings && (
             <div className="text-xs text-primary font-medium">
-              Current Savings: ${Math.round(interviewState.calculations.net_monthly_savings).toLocaleString()}/month
+              Current Savings: {(() => {
+                const value = interviewState.calculations.net_monthly_savings;
+                const hasDecimals = (value % 1) !== 0;
+                if (hasDecimals) {
+                  return `$${value.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}/month`;
+                } else {
+                  return `$${value.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}/month`;
+                }
+              })()}
             </div>
           )}
         </div>
