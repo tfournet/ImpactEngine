@@ -296,70 +296,66 @@ Respond with ONLY a brief acknowledgment. Nothing else.`;
     financialImpact: string;
     recommendations: string;
   }> {
-    const prompt = `You are writing a strategic business proposal. Follow the three-act structure exactly as specified.
+    const prompt = `You are a strategic consultant writing a persuasive automation proposal. Your primary goal is to shift the conversation away from cost toward value delivered using the IMPACT framework data.
 
-CONTEXT:
+CRITICAL: You MUST follow the unbreakable three-act story structure exactly as specified. This is the most important rule.
+
+AUTOMATION DATA:
 - Process: ${data.responses?.processDescription || 'process automation'}
-- Type: ${data.responses?.automationType === 'internal' ? 'Internal automation' : 'Client automation'}
-- Manual time: ${data.calculations?.manual_time_per_task || 0} minutes per task
-- Frequency: ${data.calculations?.task_frequency_per_month || 0} times monthly
-- Labor cost: $${data.calculations?.monthly_time_cost || 0}/month
-- Risk cost: $${data.calculations?.total_monthly_risk_cost || 0}/month
-- Total burden: $${data.calculations?.total_monthly_manual_cost || 0}/month
-- Investment: $${data.calculations?.one_time_investment_cost || 0}
-- Ongoing cost: $${data.calculations?.monthly_automation_cost || 0}/month
+- Type: ${data.responses?.automationType === 'internal' ? 'Internal team efficiency' : 'Client-facing automation'}
+- Manual time per task: ${data.calculations?.manual_time_per_task || 0} minutes
+- Task frequency: ${data.calculations?.task_frequency_per_month || 0} times monthly
+- Monthly labor cost: $${data.calculations?.monthly_time_cost || 0}
+- Monthly risk cost: $${data.calculations?.total_monthly_risk_cost || 0}
+- Total monthly burden: $${data.calculations?.total_monthly_manual_cost || 0}
+- One-time investment: $${data.calculations?.one_time_investment_cost || 0}
+- Monthly automation cost: $${data.calculations?.monthly_automation_cost || 0}
 - Annual savings: $${data.calculations?.annual_savings || 0}
-- Payback: ${(data.calculations?.payback_period_months || 0).toFixed(1)} months
-- ROI: ${data.calculations?.first_year_roi_percent || 0}%
+- Payback period: ${(data.calculations?.payback_period_months || 0).toFixed(1)} months
+- First-year ROI: ${data.calculations?.first_year_roi_percent || 0}%
 
-Create exactly these 5 sections. Use the exact opening sentences provided. Return valid JSON with no extra characters or explanations.
+ACT 1: THE PROBLEM (The "Before" Snapshot)
+Use this EXACT template - adapt the bracketed content to the specific data:
 
-EXECUTIVE SUMMARY - Start with this exact text:
 "I'm writing to propose a solution to a challenge that directly impacts your ${data.responses?.automationType === 'internal' ? 'team\'s operational efficiency' : 'business operations'}: the manual process of ${data.responses?.processDescription || 'process automation'}.
 
 Right now, your team spends ${data.calculations?.manual_time_per_task || 0} minutes on this task, occurring ${data.calculations?.task_frequency_per_month || 0} times monthly. This costs you nearly $${data.calculations?.monthly_time_cost || 0} a month in direct labor, but the real cost is the ${data.responses?.commonErrors ? 'errors and rework' : 'friction and inefficiency'} it creates. We estimate ${data.responses?.errorFrequency ? 'error correction and rework' : 'process inefficiencies'} costs you another $${data.calculations?.total_monthly_risk_cost || 0} a month in ${data.responses?.errorImpact || 'lost productivity'}.
 
 All told, you have a problem worth over $${data.calculations?.total_monthly_manual_cost || 0} every single month."
 
-Then add one paragraph about building automation culture and strategic capability.
+Then add ONE paragraph about automation culture and strategic value.
 
-2. **BUSINESS CASE ANALYSIS**
-   Detail the I-Identify and M-Measure components:
-   - **Current process analysis** showing specific time spent (${data.calculations?.manual_time_per_task} minutes per task, ${data.calculations?.task_frequency_per_month} times monthly)
-   - **Role involvement** and current inefficiencies (${data.responses?.primaryPersonRole})
-   - **Error patterns** and frequency (${data.responses?.errorFrequency}, ${data.responses?.commonErrors})
-   - **Implementation approach** (${data.responses?.implementationTime} hours at **$${data.responses?.implementationRate}**/hour)
+ACT 2: THE SOLUTION (The Investment as an Enabler)
+Use this EXACT template - adapt the bracketed content to the specific data:
 
-PROPOSED SOLUTION - Start with this exact text:
 "We can make this entire process ${data.responses?.processDescription?.includes('instant') ? 'instant and flawless' : 'automated and reliable'}. For a one-time project fee of $${data.calculations?.one_time_investment_cost || 0}, we will build ${data.responses?.automationType === 'internal' ? 'an internal automation system' : 'a comprehensive automation solution'} for you. When activated, the automation will ${data.responses?.processSteps ? 'handle the complete workflow' : 'eliminate manual steps'}, every single time. We'll manage this for you for a simple $${data.calculations?.monthly_automation_cost || 0} per month."
 
-Then add 1-2 paragraphs about automation capabilities and implementation.
+Then add 1-2 paragraphs about specific automation capabilities and implementation approach.
 
-4. **EXECUTIVE RECOMMENDATIONS**
-   - Lead with business justification and automation culture benefits
-   - Reference how the **IMPACT methodology validates** this as a **strategic investment with measurable returns**
-   - Recommend **immediate implementation** to begin building automation maturity
-   - Emphasize strategic value beyond just cost savings
+ACT 3: THE IMPACT (The "After" Snapshot)  
+Use this EXACT template - adapt the bracketed content to the specific data:
 
-FINANCIAL IMPACT - Start with this exact text:
 "The financial case is clear: this automation will save you nearly $${data.calculations?.annual_savings || 0} next year alone and pay for itself in just ${(data.calculations?.payback_period_months || 0).toFixed(1)} months, delivering a first-year ROI of over ${data.calculations?.first_year_roi_percent || 0}%.
 
 But this is really about ${data.responses?.automationType === 'internal' ? 'team empowerment and strategic focus' : 'operational excellence and competitive advantage'}. This is about removing ${data.responses?.commonErrors ? 'error-prone manual processes' : 'administrative friction'} so your team can ${data.responses?.primaryPersonRole ? 'focus on high-value strategic work' : 'concentrate on what matters most'}."
 
-Then provide financial breakdown:
-- Manual process costs: $${data.calculations?.monthly_time_cost || 0}/month in labor
-- Risk assessment: $${data.calculations?.total_monthly_risk_cost || 0}/month in error expenses
-- Total current burden: $${data.calculations?.total_monthly_manual_cost || 0}/month
-- Monthly savings: $${data.calculations?.net_monthly_savings || 0} net benefit
-- Annual impact: $${data.calculations?.annual_savings || 0} in cost reduction
+Then provide detailed financial breakdown with bullet points.
 
-CRITICAL: Start each section with the EXACT opening text. Return valid JSON only.
-- Apply Rewst voice guidelines: focus on automation culture, community-driven differentiation, and practical problem-solving
-- Emphasize how this automation builds automation maturity and solves real business problems
-- Use MSP-appropriate language that bridges technical automation with clear business outcomes
-- Show how this supports Rewst's mission to enable MSP differentiation through automation
+TONE: ${data.responses?.automationType === 'internal' ? 'Storyteller/Consultant style - persuasive, strategic focus, high-level details for executive audience' : 'Data-Driven Analyst style - logical, lead with ROI numbers, show calculations for financial leader'}
 
-Return as JSON with the five sections as properties: executiveSummary, currentStateAnalysis, proposedSolution, financialImpact, recommendations.`;
+VOICE GUIDELINES:
+- Focus on automation culture and community-driven differentiation
+- Use MSP-appropriate language bridging technical capability with business outcomes
+- Emphasize building automation maturity and solving real business problems
+- Avoid generic corporate speak - use specific, actionable automation benefits
+
+Return as JSON: {
+  "executiveSummary": "Act 1 content",
+  "currentStateAnalysis": "Current process analysis with role involvement and error patterns",
+  "proposedSolution": "Act 2 content", 
+  "financialImpact": "Act 3 content with financial breakdown",
+  "recommendations": "Implementation recommendations emphasizing IMPACT methodology validation"
+}`;
 
     try {
       const completion = await openai.chat.completions.create({
