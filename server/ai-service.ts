@@ -375,6 +375,7 @@ AUTOMATION DATA:
 - Annual savings: $${data.calculations?.annual_savings || 0}
 - Payback period: ${(data.calculations?.payback_period_months || 0).toFixed(1)} months
 - First-year ROI: ${data.calculations?.first_year_roi_percent || 0}%
+${data.responses?.keyPoints ? `- Additional Key Points: ${data.responses.keyPoints}` : ''}
 
 THE PROBLEM (The "Before" Snapshot)
 Use this EXACT template - adapt the bracketed content to the specific data:
@@ -662,5 +663,25 @@ Return as JSON with the exact structure: { title, executiveSummary, challenge: {
       return `🎯 **Savings**: $${calc.net_monthly_savings.toFixed(0)}/month`;
     }
     return '';
+  }
+
+  // Utility function to remove duplicate titles
+  static removeDuplicateTitles(content: string, expectedTitle: string): string {
+    if (!content) return content;
+    
+    // Remove HTML title tags that duplicate the section headers
+    content = content.replace(/<h[1-6][^>]*>\s*Executive Summary\s*<\/h[1-6]>/gi, '');
+    content = content.replace(/<h[1-6][^>]*>\s*Current State Analysis\s*<\/h[1-6]>/gi, '');
+    content = content.replace(/<h[1-6][^>]*>\s*Proposed Solution\s*<\/h[1-6]>/gi, '');
+    content = content.replace(/<h[1-6][^>]*>\s*Financial Impact\s*<\/h[1-6]>/gi, '');
+    content = content.replace(/<h[1-6][^>]*>\s*Recommendations\s*<\/h[1-6]>/gi, '');
+    
+    // Remove other potential instruction headers
+    content = content.replace(/<h[1-6][^>]*>\s*Pivot to Strategic Vision\s*<\/h[1-6]>/gi, '');
+    content = content.replace(/<h[1-6][^>]*>\s*THE PROBLEM\s*<\/h[1-6]>/gi, '');
+    content = content.replace(/<h[1-6][^>]*>\s*THE SOLUTION\s*<\/h[1-6]>/gi, '');
+    content = content.replace(/<h[1-6][^>]*>\s*THE FUTURE STATE\s*<\/h[1-6]>/gi, '');
+    
+    return content.trim();
   }
 }

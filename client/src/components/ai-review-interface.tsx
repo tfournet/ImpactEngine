@@ -122,9 +122,9 @@ export default function AIReviewInterface({ interviewState, onStateUpdate, onCom
       } else if (response.nextQuestion) {
         addMessage(response.nextQuestion, 'bot');
       } else {
-        // Review complete
+        // Ask for key points before completing review
         addMessage(
-          "Perfect! I now have all the information needed for your business case. Your data shows strong ROI potential. Ready to generate your professional report?",
+          "Perfect! Before I generate your business case report, are there any other key points, benefits, or important details about this automation idea you'd like me to include in the analysis? This could be strategic benefits, competitive advantages, or specific outcomes you want to highlight.",
           'bot'
         );
         setReviewComplete(true);

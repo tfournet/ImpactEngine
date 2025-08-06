@@ -1,9 +1,21 @@
 // Version management for IMPACT Business Case Builder
-export const APP_VERSION = '3.10.2';
-export const VERSION_DATE = '2025-08-05';
+export const APP_VERSION = '3.10.3';
+export const VERSION_DATE = '2025-08-06';
 
 // Version history and changelog
 export const VERSION_HISTORY = [
+  {
+    version: '3.10.3',
+    date: '2025-08-06',
+    features: [
+      'Removed Export Data button and added Start Over navigation for better UX',
+      'Fixed Share functionality to properly save business case before generating URLs',
+      'Added AI key points collection in chat interface for enhanced analysis',
+      'Fixed duplicate section titles in business case generation',
+      'Fixed HTML rendering issues in shared business case links',
+      'Enhanced narrative generation to avoid internal instruction headers'
+    ]
+  },
   {
     version: '3.10.2',
     date: '2025-08-06',
