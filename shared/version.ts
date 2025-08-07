@@ -1,9 +1,20 @@
 // Version management for IMPACT Business Case Builder
-export const APP_VERSION = '3.12.6';
+export const APP_VERSION = '3.12.7';
 export const VERSION_DATE = '2025-08-06';
 
 // Version history and changelog
 export const VERSION_HISTORY = [
+  {
+    version: '3.12.7',
+    date: '2025-08-06',
+    features: [
+      'Fixed bullet point font brightness in IMPACT Framework documentation',
+      'Changed all bullet points from dim text-gray-200/text-muted-foreground to bright text-gray-100',
+      'Updated Phase 1, Phase 2, and Phase 3 bullet points for better visibility',
+      'Improved readability of Direct Labor Costs, Hidden Risk Costs, Solution Design, Investment Calculation, Financial Projections, and Strategic Outcomes sections',
+      'Consistent bright white text styling across all documentation bullet points'
+    ]
+  },
   {
     version: '3.12.6',
     date: '2025-08-06',

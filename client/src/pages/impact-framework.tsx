@@ -74,7 +74,7 @@ export default function ImpactFrameworkPage() {
               <div className="grid md:grid-cols-2 gap-6">
                 <div className="space-y-3">
                   <h4 className="font-semibold text-gray-50 dark:text-gray-50">Direct Labor Costs</h4>
-                  <ul className="space-y-2 text-sm text-gray-200 dark:text-gray-200 font-normal">
+                  <ul className="space-y-2 text-sm text-gray-100 dark:text-gray-100 font-normal">
                     <li className="flex items-center gap-2">
                       <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0" />
                       Time spent on repetitive tasks
@@ -92,7 +92,7 @@ export default function ImpactFrameworkPage() {
                 
                 <div className="space-y-3">
                   <h4 className="font-semibold text-gray-50 dark:text-gray-50">Hidden Risk Costs</h4>
-                  <ul className="space-y-2 text-sm text-gray-200 dark:text-gray-200 font-normal">
+                  <ul className="space-y-2 text-sm text-gray-100 dark:text-gray-100 font-normal">
                     <li className="flex items-center gap-2">
                       <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0" />
                       Error rates and correction time
@@ -140,8 +140,8 @@ export default function ImpactFrameworkPage() {
               
               <div className="grid md:grid-cols-2 gap-6">
                 <div className="space-y-3">
-                  <h4 className="font-semibold text-foreground">Solution Design</h4>
-                  <ul className="space-y-2 text-sm text-muted-foreground">
+                  <h4 className="font-semibold text-gray-50 dark:text-gray-50">Solution Design</h4>
+                  <ul className="space-y-2 text-sm text-gray-100 dark:text-gray-100 font-normal">
                     <li className="flex items-center gap-2">
                       <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0" />
                       Process automation scope
@@ -158,8 +158,8 @@ export default function ImpactFrameworkPage() {
                 </div>
                 
                 <div className="space-y-3">
-                  <h4 className="font-semibold text-foreground">Investment Calculation</h4>
-                  <ul className="space-y-2 text-sm text-muted-foreground">
+                  <h4 className="font-semibold text-gray-50 dark:text-gray-50">Investment Calculation</h4>
+                  <ul className="space-y-2 text-sm text-gray-100 dark:text-gray-100 font-normal">
                     <li className="flex items-center gap-2">
                       <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0" />
                       Development and setup costs
@@ -207,8 +207,8 @@ export default function ImpactFrameworkPage() {
               
               <div className="grid md:grid-cols-2 gap-6">
                 <div className="space-y-3">
-                  <h4 className="font-semibold text-foreground">Financial Projections</h4>
-                  <ul className="space-y-2 text-sm text-muted-foreground">
+                  <h4 className="font-semibold text-gray-50 dark:text-gray-50">Financial Projections</h4>
+                  <ul className="space-y-2 text-sm text-gray-100 dark:text-gray-100 font-normal">
                     <li className="flex items-center gap-2">
                       <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0" />
                       Monthly and annual savings
@@ -225,8 +225,8 @@ export default function ImpactFrameworkPage() {
                 </div>
                 
                 <div className="space-y-3">
-                  <h4 className="font-semibold text-foreground">Strategic Outcomes</h4>
-                  <ul className="space-y-2 text-sm text-muted-foreground">
+                  <h4 className="font-semibold text-gray-50 dark:text-gray-50">Strategic Outcomes</h4>
+                  <ul className="space-y-2 text-sm text-gray-100 dark:text-gray-100 font-normal">
                     <li className="flex items-center gap-2">
                       <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0" />
                       Operational efficiency gains
